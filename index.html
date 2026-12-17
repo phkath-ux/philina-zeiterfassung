@@ -297,6 +297,63 @@
       margin-top: 10px;
     }
 
+    /* Address Lookup */
+    .addr-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .btn-lookup {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1.5px solid #d7c3de;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .addr-suggestions {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      overflow: hidden;
+      display: none;
+    }
+
+    .addr-suggestion-item {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: 0;
+      border-bottom: 1px solid #f0e6f4;
+    }
+
+    .addr-suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .addr-suggestion-item:hover {
+      background: var(--primary-soft);
+    }
+
+    .addr-status {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .addr-status.ok {
+      color: var(--green-dark);
+    }
+
     /* Trip Type Selector */
     .trip-types {
       display: grid;
@@ -765,7 +822,12 @@
             </div>
             <div>
               <label for="newClientAddr">Anschrift (für Maps &amp; Kontakte)</label>
-              <input type="text" id="newClientAddr" placeholder="z. B. Ringstraße 16, 29525 Uelzen" />
+              <div class="addr-input-row">
+                <input type="text" id="newClientAddr" placeholder="z. B. Ringstraße 16, 29525 Uelzen" onblur="verifyClientAddress()" />
+                <button type="button" class="btn-lookup" onclick="lookupClientAddress()">📍 Prüfen</button>
+              </div>
+              <div id="newClientAddrSuggestions" class="addr-suggestions"></div>
+              <div id="newClientAddrStatus" class="addr-status">Tipp: Straße, Hausnummer &amp; PLZ eingeben und prüfen.</div>
             </div>
             <div>
               <label for="newClientPhone">Telefon</label>
@@ -893,6 +955,7 @@
     let tripType = 'Anfahrt';
     let tripBillable = false;
     let routePreview = { distanceKm: 0, mapsRouteUrl: '', startAddress: '', endAddress: '' };
+    let verifiedAddressValue = '';
 
     // Einsatz-Timer & Pause
     let timerRunning = false;
@@ -1015,6 +1078,111 @@
       if (tabName === 'einsatz') {
         requestAnimationFrame(resizeSignatureCanvas);
       }
+    }
+
+    // Adress-Abgleich (Nominatim DE + optional Google Maps über Apps Script)
+    function formatNominatimAddress(item) {
+      const a = item && item.address ? item.address : {};
+      const street = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].filter(Boolean).join(' ').trim();
+      const city = a.city || a.town || a.village || a.municipality || '';
+      const postcodeCity = [a.postcode || '', city].filter(Boolean).join(' ').trim();
+      const parts = [street, postcodeCity].filter(Boolean);
+      return parts.length ? parts.join(', ') : (item.display_name || '');
+    }
+
+    async function fetchAddressCandidates(query) {
+      const q = String(query || '').trim();
+      if (q.length < 4) return [];
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=5&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Adressdienst nicht erreichbar');
+      const items = await res.json();
+      const seen = new Set();
+      return (items || []).map(it => ({
+        formatted: formatNominatimAddress(it),
+        raw: it
+      })).filter(x => {
+        if (!x.formatted || seen.has(x.formatted)) return false;
+        seen.add(x.formatted);
+        return true;
+      });
+    }
+
+    function renderAddressSuggestions(candidates) {
+      const box = document.getElementById('newClientAddrSuggestions');
+      if (!candidates || !candidates.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = candidates.map(c =>
+        `<button type="button" class="addr-suggestion-item" onclick="applySuggestedAddress(${JSON.stringify(escapeHtml(c.formatted))})">📍 ${escapeHtml(c.formatted)}</button>`
+      ).join('');
+      box.style.display = 'block';
+    }
+
+    function applySuggestedAddress(addr) {
+      const decoded = addr.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+      const input = document.getElementById('newClientAddr');
+      input.value = decoded;
+      verifiedAddressValue = decoded;
+      renderAddressSuggestions([]);
+      setAddrStatus(`✓ Adresse geprüft & übernommen: ${decoded}`, true);
+    }
+
+    function setAddrStatus(msg, isOk) {
+      const el = document.getElementById('newClientAddrStatus');
+      el.textContent = msg;
+      el.className = isOk ? 'addr-status ok' : 'addr-status';
+    }
+
+    async function lookupClientAddress() {
+      const input = document.getElementById('newClientAddr');
+      const q = input.value.trim();
+      if (q.length < 4) {
+        setAddrStatus('Bitte erst Straße, Hausnummer und Ort/PLZ eingeben.', false);
+        return;
+      }
+      setAddrStatus('Suche passende Adresse...', false);
+      try {
+        const candidates = await fetchAddressCandidates(q);
+        if (!candidates.length) {
+          setAddrStatus('Kein Treffer gefunden – bitte Schreibweise prüfen.', false);
+          renderAddressSuggestions([]);
+          return;
+        }
+        if (candidates.length === 1) {
+          input.value = candidates[0].formatted;
+          verifiedAddressValue = candidates[0].formatted;
+          renderAddressSuggestions([]);
+          setAddrStatus(`✓ Adresse bestätigt: ${candidates[0].formatted}`, true);
+        } else {
+          setAddrStatus('Bitte den passenden Vorschlag antippen:', false);
+          renderAddressSuggestions(candidates);
+        }
+      } catch (err) {
+        setAddrStatus('Adressprüfung gerade nicht möglich – Eingabe wird trotzdem übernommen.', false);
+      }
+    }
+
+    async function verifyClientAddress() {
+      const input = document.getElementById('newClientAddr');
+      const q = input.value.trim();
+      if (!q || q === verifiedAddressValue || q.length < 6) return;
+      try {
+        const candidates = await fetchAddressCandidates(q);
+        if (candidates.length === 1 && candidates[0].formatted.toLowerCase() !== q.toLowerCase()) {
+          input.value = candidates[0].formatted;
+          verifiedAddressValue = candidates[0].formatted;
+          setAddrStatus(`✓ Automatisch korrigiert: ${candidates[0].formatted}`, true);
+        } else if (candidates.length > 1) {
+          renderAddressSuggestions(candidates);
+          setAddrStatus('Mehrere Treffer gefunden – bitte einen auswählen:', false);
+        } else if (candidates.length === 1) {
+          verifiedAddressValue = candidates[0].formatted;
+          setAddrStatus(`✓ Adresse geprüft: ${candidates[0].formatted}`, true);
+        }
+      } catch (_) {}
     }
 
     function selectStaff(btn) {
@@ -1353,13 +1521,14 @@
         return;
       }
 
+      const addrVal = document.getElementById('newClientAddr').value.trim();
       const notesText = document.getElementById('newClientNotes').value.trim();
 
       const client = {
         id: 'c_' + Date.now(),
         name: name,
         careGrade: Number(document.getElementById('newClientPG').value || 0),
-        address: document.getElementById('newClientAddr').value.trim(),
+        address: addrVal,
         phone: document.getElementById('newClientPhone').value.trim(),
         insuranceName: document.getElementById('newClientInsurance').value.trim(),
         insuranceNumber: document.getElementById('newClientInsNr').value.trim(),
