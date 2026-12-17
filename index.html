@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhiLina Zeiterfassung</title><link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#5b185c" />
+  <title>PhiLina Zeiterfassung</title>
   <style>
     :root {
       --primary: #5b185c;
@@ -21,6 +20,9 @@
       --rose-border: #e4b2b7;
       --rose-text: #7a2e35;
       --amber: #e67e22;
+      --amber-soft: #fef5e7;
+      --amber-border: #f5cba7;
+      --amber-text: #7e5109;
       --blue: #2563eb;
     }
 
@@ -168,6 +170,36 @@
       margin-bottom: 12px;
     }
 
+    .alert-banner {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-border);
+      color: var(--amber-text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .alert-banner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .alert-dismiss-btn {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
     .warn-banner {
       background: var(--rose-soft);
       border: 1px solid var(--rose-border);
@@ -265,7 +297,7 @@
       margin-top: 10px;
     }
 
-    /* Trip Type Selector (Anfahrt / Weiterfahrt / Einsatzfahrt) */
+    /* Trip Type Selector */
     .trip-types {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -450,6 +482,17 @@
       margin-top: 5px;
     }
 
+    .client-note-box {
+      margin-top: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
     .queued-trip-box {
       background: var(--rose-soft);
       border: 1px solid var(--rose-border);
@@ -530,6 +573,14 @@
         <button type="button" id="btnStartShift" class="btn-green-lg" onclick="startShiftTimer()">
           ▶ Einsatz starten
         </button>
+
+        <div id="clientAlertBox" class="alert-banner">
+          <div class="alert-banner-header">
+            <span id="clientAlertTitle">⚠️ Kunden-Hinweis</span>
+            <button type="button" class="alert-dismiss-btn" onclick="dismissClientAlert()">Ausblenden</button>
+          </div>
+          <div id="clientAlertText"></div>
+        </div>
 
         <div id="shiftTimerPanel" class="timer-box" style="display:none; margin-top:12px;">
           <div id="shiftClock" class="timer-clock">00:00:00</div>
@@ -729,6 +780,10 @@
               <input type="text" id="newClientInsNr" placeholder="z. B. A123456789" />
             </div>
           </div>
+          <div style="margin-top:10px;">
+            <label for="newClientNotes">Wichtige Hinweise / Besonderheiten (ploppt beim Einsatzstart &amp; -ende auf)</label>
+            <textarea id="newClientNotes" placeholder="z. B. Klingel defekt – bitte vorher anrufen; Schlüssel liegt bei Nachbar Müller..."></textarea>
+          </div>
           <div class="row-2">
             <button type="button" class="btn-green" onclick="createClient()">Kunde speichern &amp; in Google Kontakte syncen</button>
           </div>
@@ -827,7 +882,8 @@
         phone: '0581 / 42190',
         insuranceName: 'AOK Niedersachsen',
         insuranceNumber: 'A123456789',
-        hourlyRate: 35.50
+        hourlyRate: 35.50,
+        notes: 'Klingel defekt – bitte vorher kurz anrufen.'
       }
     ]);
 
@@ -995,9 +1051,32 @@
       return clients.find(c => c.name === name) || null;
     }
 
+    function showClientAlert(clientObj, phaseLabel) {
+      const box = document.getElementById('clientAlertBox');
+      const titleEl = document.getElementById('clientAlertTitle');
+      const textEl = document.getElementById('clientAlertText');
+      const note = (clientObj && (clientObj.notes || clientObj.note || '')).trim();
+
+      if (!clientObj || !note) {
+        box.style.display = 'none';
+        return;
+      }
+
+      titleEl.textContent = `⚠️ Hinweis (${phaseLabel}) – ${clientObj.name}`;
+      textEl.textContent = note;
+      box.style.display = 'block';
+    }
+
+    function dismissClientAlert() {
+      document.getElementById('clientAlertBox').style.display = 'none';
+    }
+
     function onSelectClient() {
       const c = getSelectedClientObj();
-      if (!c) return;
+      if (!c) {
+        dismissClientAlert();
+        return;
+      }
       if (c.hourlyRate) document.getElementById('entryRate').value = c.hourlyRate;
       if (!document.getElementById('signerName').value) {
         document.getElementById('signerName').value = c.name;
@@ -1007,6 +1086,7 @@
       } else if (tripType === 'Einsatzfahrt' && c.address && !document.getElementById('tripStartAddr').value) {
         document.getElementById('tripStartAddr').value = c.address;
       }
+      showClientAlert(c, 'Kunde gewählt');
     }
 
     // Timer & Pause
@@ -1022,6 +1102,9 @@
       document.getElementById('entryDate').value = todayDate();
       document.getElementById('entryStart').value = nowTime();
       document.getElementById('entryPauseMinutes').value = 0;
+
+      const selectedClient = getSelectedClientObj();
+      showClientAlert(selectedClient, 'Einsatz gestartet');
 
       const pBtn = document.getElementById('btnTogglePause');
       pBtn.textContent = '⏸ Pause';
@@ -1097,6 +1180,9 @@
       document.getElementById('entryPauseMinutes').value = pMin;
       document.getElementById('shiftSub').textContent =
         `Übernommen: ${netMin} Min. Netto (Pause: ${pMin} Min.)`;
+
+      const selectedClient = getSelectedClientObj();
+      showClientAlert(selectedClient, 'Einsatz beendet');
     }
 
     // Fahrt / Taxameter
@@ -1267,6 +1353,8 @@
         return;
       }
 
+      const notesText = document.getElementById('newClientNotes').value.trim();
+
       const client = {
         id: 'c_' + Date.now(),
         name: name,
@@ -1275,7 +1363,8 @@
         phone: document.getElementById('newClientPhone').value.trim(),
         insuranceName: document.getElementById('newClientInsurance').value.trim(),
         insuranceNumber: document.getElementById('newClientInsNr').value.trim(),
-        hourlyRate: Number(cfg.defaultHourlyRate || 35.50)
+        hourlyRate: Number(cfg.defaultHourlyRate || 35.50),
+        notes: notesText
       };
 
       clients.unshift(client);
@@ -1319,21 +1408,25 @@
       const list = document.getElementById('clientsList');
       const kasseList = document.getElementById('kasseClientList');
 
-      const cardsHtml = clients.map(c => `
-        <div class="client-card">
-          <div class="client-top">
-            <div>
-              <span class="client-name">${escapeHtml(c.name)}</span>
-              ${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}
+      const cardsHtml = clients.map(c => {
+        const note = (c.notes || c.note || '').trim();
+        return `
+          <div class="client-card">
+            <div class="client-top">
+              <div>
+                <span class="client-name">${escapeHtml(c.name)}</span>
+                ${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}
+              </div>
             </div>
+            <div class="client-meta">
+              ${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>
+              Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong>${c.insuranceNumber ? ' (' + escapeHtml(c.insuranceNumber) + ')' : ''}<br>
+              Monatsbudget: <strong>131 €</strong> · Satz: <strong>${Number(c.hourlyRate || 35.50).toFixed(2).replace('.', ',')} €/Std.</strong>
+            </div>
+            ${note ? `<div class="client-note-box">⚠️ Hinweis: ${escapeHtml(note)}</div>` : ''}
           </div>
-          <div class="client-meta">
-            ${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>
-            Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong>${c.insuranceNumber ? ' (' + escapeHtml(c.insuranceNumber) + ')' : ''}<br>
-            Monatsbudget: <strong>131 €</strong> · Satz: <strong>${Number(c.hourlyRate || 35.50).toFixed(2).replace('.', ',')} €/Std.</strong>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       list.innerHTML = cardsHtml || '<p style="color:var(--muted);">Noch keine Kunden angelegt.</p>';
       kasseList.innerHTML = cardsHtml;
@@ -1366,7 +1459,14 @@
         }
 
         if (Array.isArray(data.clients) && data.clients.length > 0) {
-          clients = data.clients;
+          const localByName = new Map(clients.map(c => [c.name, c]));
+          clients = data.clients.map(remote => {
+            const localMatch = localByName.get(remote.name);
+            return {
+              ...remote,
+              notes: (remote.notes || remote.note || (localMatch && localMatch.notes) || '')
+            };
+          });
           saveJson(KEYS.clients, clients);
           renderClients();
         }
@@ -1409,11 +1509,5 @@
       setCloudStatus(false, 'Lokal');
     }
   </script>
-</body><script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
+</body>
 </html>
