@@ -36,7 +36,6 @@
       padding-bottom: 84px;
     }
 
-    /* Top Header */
     .topbar {
       background: linear-gradient(135deg, #641b65 0%, #481049 100%);
       color: #fff;
@@ -108,11 +107,8 @@
       background: #f5b041;
     }
 
-    .cloud-dot.ok {
-      background: #2ecc71;
-    }
+    .cloud-dot.ok { background: #2ecc71; }
 
-    /* Layout */
     .container {
       max-width: 760px;
       margin: 14px auto 0;
@@ -220,7 +216,6 @@
       margin-top: 10px;
     }
 
-    /* Buttons */
     button {
       font-family: inherit;
       cursor: pointer;
@@ -287,9 +282,7 @@
       flex: 1;
     }
 
-    .btn-pause.paused {
-      background: var(--blue);
-    }
+    .btn-pause.paused { background: var(--blue); }
 
     .row-2 {
       display: flex;
@@ -297,7 +290,6 @@
       margin-top: 10px;
     }
 
-    /* Address Lookup */
     .addr-input-row {
       display: flex;
       gap: 8px;
@@ -335,13 +327,8 @@
       border-bottom: 1px solid #f0e6f4;
     }
 
-    .addr-suggestion-item:last-child {
-      border-bottom: none;
-    }
-
-    .addr-suggestion-item:hover {
-      background: var(--primary-soft);
-    }
+    .addr-suggestion-item:last-child { border-bottom: none; }
+    .addr-suggestion-item:hover { background: var(--primary-soft); }
 
     .addr-status {
       margin-top: 5px;
@@ -350,11 +337,8 @@
       color: var(--muted);
     }
 
-    .addr-status.ok {
-      color: var(--green-dark);
-    }
+    .addr-status.ok { color: var(--green-dark); }
 
-    /* Trip Type Selector */
     .trip-types {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -373,15 +357,8 @@
       line-height: 1.25;
     }
 
-    .trip-type-btn strong {
-      display: block;
-      font-size: 0.86rem;
-    }
-
-    .trip-type-btn span {
-      font-size: 0.72rem;
-      opacity: 0.82;
-    }
+    .trip-type-btn strong { display: block; font-size: 0.86rem; }
+    .trip-type-btn span { font-size: 0.72rem; opacity: 0.82; }
 
     .trip-type-btn.active {
       background: var(--primary);
@@ -389,7 +366,6 @@
       border-color: var(--primary);
     }
 
-    /* Timer Box */
     .timer-box {
       background: #2b0d2c;
       color: #fff;
@@ -410,7 +386,6 @@
       margin-top: 4px;
     }
 
-    /* Form Controls */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -438,7 +413,6 @@
 
     textarea { min-height: 68px; resize: vertical; }
 
-    /* Signature Pad */
     .sig-box {
       margin-top: 12px;
       border: 1.5px dashed #cbb2d5;
@@ -479,7 +453,6 @@
       touch-action: none;
     }
 
-    /* Staff Chips */
     .chip-row {
       display: flex;
       gap: 8px;
@@ -502,7 +475,6 @@
       border-color: var(--primary);
     }
 
-    /* Client & Calendar Cards */
     .client-card {
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -519,10 +491,7 @@
       flex-wrap: wrap;
     }
 
-    .client-name {
-      font-weight: 800;
-      font-size: 0.98rem;
-    }
+    .client-name { font-weight: 800; font-size: 0.98rem; }
 
     .pg-badge {
       background: #e9d5ff;
@@ -571,7 +540,6 @@
       font-size: 0.84rem;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -598,10 +566,7 @@
       font-weight: 700;
     }
 
-    .nav-btn span.ico {
-      font-size: 1.15rem;
-      line-height: 1;
-    }
+    .nav-btn span.ico { font-size: 1.15rem; line-height: 1; }
 
     .nav-btn.active {
       color: var(--primary);
@@ -625,9 +590,7 @@
   </header>
 
   <div class="container">
-    <!-- TAB 1: EINSATZ & TAXAMETER -->
     <section id="tab-einsatz" class="tab-panel active">
-      <!-- GEPLANTE EINSÄTZE (GOOGLE KALENDER) -->
       <div class="card" id="upcomingCalendarCard" style="display:none;">
         <div class="card-header">
           <h2 class="card-title">📅 Geplante Einsätze (Google Kalender)</h2>
@@ -659,7 +622,6 @@
         </div>
       </div>
 
-      <!-- TAXAMETER / FAHRT -->
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">🚗 Fahrt / Taxameter</h2>
@@ -714,7 +676,6 @@
         <div id="tripMsg" class="warn-banner" style="display:none;"></div>
       </div>
 
-      <!-- EINSATZ DOKUMENTIEREN & UNTERSCHREIBEN -->
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">📝 Einsatz dokumentieren &amp; unterschreiben</h2>
@@ -769,7 +730,6 @@
           <textarea id="entryNotes" placeholder="Besonderheiten, Pausenhinweise, Einkaufsliste..."></textarea>
         </div>
 
-        <!-- UNTERSCHRIFT -->
         <div class="sig-box">
           <div class="sig-header">
             <label for="signerName" style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift Kunde / Angehörige(r)</label>
@@ -791,7 +751,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: PFLEGEKASSE -->
     <section id="tab-kasse" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -805,7 +764,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: KUNDEN -->
     <section id="tab-kunden" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -866,7 +824,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: VERTRÄGE -->
     <section id="tab-vertraege" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -879,7 +836,6 @@
       </div>
     </section>
 
-    <!-- TAB 5: SYNC & APP -->
     <section id="tab-sync" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -911,7 +867,6 @@
     </section>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="einsatz" onclick="switchTab('einsatz')">
       <span class="ico">⏱️</span><span>Einsatz</span>
@@ -968,7 +923,6 @@
     let routePreview = { distanceKm: 0, mapsRouteUrl: '', startAddress: '', endAddress: '' };
     let verifiedAddressValue = '';
 
-    // Einsatz-Timer & Pause
     let timerRunning = false;
     let timerPaused = false;
     let timerStartMs = null;
@@ -976,7 +930,6 @@
     let pausedTotalMs = 0;
     let clockInterval = null;
 
-    // Unterschriften-Pad
     const sigCanvas = document.getElementById('signatureCanvas');
     const sigCtx = sigCanvas.getContext('2d');
     let isDrawing = false;
@@ -1003,10 +956,7 @@
 
     function getCanvasPoint(e) {
       const rect = sigCanvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      };
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
 
     sigCanvas.addEventListener('pointerdown', (e) => {
@@ -1061,7 +1011,9 @@
     }
 
     function saveJson(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
     }
 
     function nowTime() {
@@ -1091,7 +1043,6 @@
       }
     }
 
-    // Google Kalender-Termine anzeigen & übernehmen
     function renderCalendarEvents() {
       const card = document.getElementById('upcomingCalendarCard');
       const list = document.getElementById('upcomingCalendarList');
@@ -1135,7 +1086,6 @@
       showNotice('entryMsg', `📅 Termin „${ev.title}“ übernommen.`, false);
     }
 
-    // Adress-Abgleich (Nominatim DE)
     function formatNominatimAddress(item) {
       const a = item && item.address ? item.address : {};
       const street = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].filter(Boolean).join(' ').trim();
@@ -1215,7 +1165,7 @@
           setAddrStatus('Bitte den passenden Vorschlag antippen:', false);
           renderAddressSuggestions(candidates);
         }
-      } catch (err) {
+      } catch (_) {
         setAddrStatus('Adressprüfung gerade nicht möglich – Eingabe wird trotzdem übernommen.', false);
       }
     }
@@ -1300,4 +1250,437 @@
         dismissClientAlert();
         return;
       }
-      if (c.hourlyRate) document.getElementById('entryRate').
+      if (c.hourlyRate) document.getElementById('entryRate').value = c.hourlyRate;
+      if (!document.getElementById('signerName').value) {
+        document.getElementById('signerName').value = c.name;
+      }
+      if (tripType === 'Anfahrt' || tripType === 'Weiterfahrt') {
+        if (c.address) document.getElementById('tripEndAddr').value = c.address;
+      } else if (tripType === 'Einsatzfahrt' && c.address && !document.getElementById('tripStartAddr').value) {
+        document.getElementById('tripStartAddr').value = c.address;
+      }
+      showClientAlert(c, 'Kunde gewählt');
+    }
+
+    function startShiftTimer() {
+      timerRunning = true;
+      timerPaused = false;
+      timerStartMs = Date.now();
+      pauseStartMs = null;
+      pausedTotalMs = 0;
+
+      document.getElementById('shiftTimerPanel').style.display = 'block';
+      document.getElementById('btnStartShift').disabled = true;
+      document.getElementById('entryDate').value = todayDate();
+      document.getElementById('entryStart').value = nowTime();
+      document.getElementById('entryPauseMinutes').value = 0;
+
+      const selectedClient = getSelectedClientObj();
+      showClientAlert(selectedClient, 'Einsatz gestartet');
+
+      const pBtn = document.getElementById('btnTogglePause');
+      pBtn.textContent = '⏸ Pause';
+      pBtn.classList.remove('paused');
+
+      clearInterval(clockInterval);
+      clockInterval = setInterval(renderClock, 500);
+      renderClock();
+    }
+
+    function togglePause() {
+      if (!timerRunning) return;
+      const pBtn = document.getElementById('btnTogglePause');
+      if (!timerPaused) {
+        timerPaused = true;
+        pauseStartMs = Date.now();
+        pBtn.textContent = '▶ Weiter';
+        pBtn.classList.add('paused');
+      } else {
+        timerPaused = false;
+        if (pauseStartMs) {
+          pausedTotalMs += (Date.now() - pauseStartMs);
+          pauseStartMs = null;
+        }
+        pBtn.textContent = '⏸ Pause';
+        pBtn.classList.remove('paused');
+      }
+      renderClock();
+    }
+
+    function currentPausedMs() {
+      let ms = pausedTotalMs;
+      if (timerPaused && pauseStartMs) ms += (Date.now() - pauseStartMs);
+      return ms;
+    }
+
+    function currentNetMs() {
+      if (!timerStartMs) return 0;
+      const ref = (timerPaused && pauseStartMs) ? pauseStartMs : Date.now();
+      return Math.max(0, (ref - timerStartMs) - pausedTotalMs);
+    }
+
+    function renderClock() {
+      const netMs = currentNetMs();
+      const sec = Math.floor(netMs / 1000);
+      const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      document.getElementById('shiftClock').textContent = `${hh}:${mm}:${ss}`;
+
+      const pMin = Math.round(currentPausedMs() / 60000);
+      document.getElementById('shiftSub').textContent = timerPaused
+        ? `⏸ Pause aktiv – bisherige Pause: ${pMin} Min.`
+        : `▶ Netto-Einsatzzeit läuft – bisherige Pause: ${pMin} Min.`;
+    }
+
+    function stopShiftTimer() {
+      if (!timerRunning) return;
+      if (timerPaused && pauseStartMs) {
+        pausedTotalMs += (Date.now() - pauseStartMs);
+        pauseStartMs = null;
+      }
+      const netMin = Math.max(1, Math.round(currentNetMs() / 60000));
+      const pMin = Math.round(pausedTotalMs / 60000);
+
+      timerRunning = false;
+      timerPaused = false;
+      clearInterval(clockInterval);
+
+      document.getElementById('btnStartShift').disabled = false;
+      document.getElementById('entryEnd').value = nowTime();
+      document.getElementById('entryNetMinutes').value = netMin;
+      document.getElementById('entryPauseMinutes').value = pMin;
+      document.getElementById('shiftSub').textContent =
+        `Übernommen: ${netMin} Min. Netto (Pause: ${pMin} Min.)`;
+
+      const selectedClient = getSelectedClientObj();
+      showClientAlert(selectedClient, 'Einsatz beendet');
+    }
+
+    function startTrip() {
+      const t = nowTime();
+      document.getElementById('tripStartTime').value = t;
+      document.getElementById('taxameterBadge').textContent = `Aktiv (${tripType})`;
+      showNotice('tripMsg', `Fahrt (${tripType}) um ${t} Uhr gestartet.`, false);
+    }
+
+    function openInGoogleMaps() {
+      const origin = document.getElementById('tripStartAddr').value.trim();
+      const dest = document.getElementById('tripEndAddr').value.trim();
+      const url = routePreview.mapsRouteUrl ||
+        `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    async function stopAndSaveTrip() {
+      const endT = nowTime();
+      document.getElementById('tripEndTime').value = endT;
+
+      const trip = {
+        id: 't_' + Date.now(),
+        date: document.getElementById('entryDate').value || todayDate(),
+        startTime: document.getElementById('tripStartTime').value || endT,
+        endTime: endT,
+        staff: activeStaff,
+        clientName: document.getElementById('entryClient').value || tripType,
+        tripType: tripType,
+        billable: tripBillable,
+        startAddress: document.getElementById('tripStartAddr').value.trim(),
+        endAddress: document.getElementById('tripEndAddr').value.trim(),
+        distanceKm: routePreview.distanceKm || 0,
+        mapsRouteUrl: routePreview.mapsRouteUrl || '',
+        notes: `Fahrt-Typ: ${tripType}`
+      };
+
+      if (!cfg.gasUrl) {
+        tripQueue.push(trip);
+        saveJson(KEYS.queue, tripQueue);
+        renderTripQueue();
+        document.getElementById('taxameterBadge').textContent = 'Bereit';
+        showNotice('tripMsg', '⚠️ Fahrt lokal gespeichert, noch nicht übertragen: Keine Google Apps Script URL unter „Sync & App“ hinterlegt.', true);
+        return;
+      }
+
+      try {
+        const res = await fetch(cfg.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: cfg.token, action: 'syncTrip', trip })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Fehler beim Senden');
+        setCloudStatus(true, 'Cloud OK');
+        document.getElementById('taxameterBadge').textContent = 'Gespeichert';
+        showNotice('tripMsg', `✅ ${trip.tripType} gespeichert (${Number(data.distanceKm || 0).toFixed(2)} km · Kunden-Fahrtkosten: ${Number(data.travelFee || 0).toFixed(2)} €).`, false);
+      } catch (err) {
+        setCloudStatus(false, 'Lokal');
+        tripQueue.push(trip);
+        saveJson(KEYS.queue, tripQueue);
+        renderTripQueue();
+        showNotice('tripMsg', `⚠️ Lokal vorgemerkt: ${err.message}`, true);
+      }
+    }
+
+    async function retryTrip(idx) {
+      const item = tripQueue[idx];
+      if (!item) return;
+      if (!cfg.gasUrl) {
+        showNotice('tripMsg', 'Bitte zuerst unter „Sync & App“ die Google Apps Script URL hinterlegen.', true);
+        return;
+      }
+      try {
+        const res = await fetch(cfg.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: cfg.token, action: 'syncTrip', trip: item })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Sync fehlgeschlagen');
+        tripQueue.splice(idx, 1);
+        saveJson(KEYS.queue, tripQueue);
+        renderTripQueue();
+        setCloudStatus(true, 'Cloud OK');
+        showNotice('tripMsg', '✅ Vorgemerkte Fahrt erfolgreich an Google Sheets übertragen.', false);
+      } catch (err) {
+        showNotice('tripMsg', `Erneutes Senden fehlgeschlagen: ${err.message}`, true);
+      }
+    }
+
+    function renderTripQueue() {
+      const box = document.getElementById('queuedTripsList');
+      if (!tripQueue.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = tripQueue.map((t, i) => `
+        <div class="queued-trip-box">
+          ⚠️ Fahrt lokal gespeichert, noch nicht übertragen: Keine Google Apps Script URL unter „Sync & App“ hinterlegt<br>
+          <strong>${t.date}, ${t.startTime}–${t.endTime} Uhr · ${t.clientName} (${t.tripType})</strong><br>
+          <button type="button" class="btn-retry" onclick="retryTrip(${i})">↻ Erneut senden</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveEntry() {
+      const netMin = Number(document.getElementById('entryNetMinutes').value || 0);
+      const pauseMin = Number(document.getElementById('entryPauseMinutes').value || 0);
+      const sigDataUrl = getSignatureDataUrl();
+      const signer = document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value;
+
+      const entry = {
+        id: 'e_' + Date.now(),
+        date: document.getElementById('entryDate').value || todayDate(),
+        startTime: document.getElementById('entryStart').value,
+        endTime: document.getElementById('entryEnd').value,
+        durationMinutes: netMin,
+        pauseMinutes: pauseMin,
+        clientName: document.getElementById('entryClient').value,
+        staff: activeStaff,
+        serviceType: document.getElementById('entryService').value.trim(),
+        notes: document.getElementById('entryNotes').value.trim(),
+        hourlyRate: Number(document.getElementById('entryRate').value || cfg.defaultHourlyRate || 35.50),
+        startAddress: document.getElementById('tripStartAddr').value.trim(),
+        endAddress: document.getElementById('tripEndAddr').value.trim(),
+        tripType: tripType,
+        billable: tripBillable,
+        signerName: sigDataUrl ? signer : '',
+        signedAt: sigDataUrl ? new Date().toISOString() : '',
+        signatureDataUrl: sigDataUrl
+      };
+
+      if (!cfg.gasUrl) {
+        showNotice('entryMsg', '⚠️ Keine Google Apps Script URL unter „Sync & App“ hinterlegt.', true);
+        return;
+      }
+
+      try {
+        const res = await fetch(cfg.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: cfg.token, action: 'syncEntry', entry, syncToCalendar: true })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Fehler beim Speichern');
+        setCloudStatus(true, 'Cloud OK');
+        clearSignature();
+        showNotice('entryMsg', `✅ Einsatz gespeichert (${netMin} Min. Netto, Pause: ${pauseMin} Min.${data.signatureUrl ? ' · Unterschrift gesichert' : ''}).`, false);
+      } catch (err) {
+        setCloudStatus(false, 'Lokal');
+        showNotice('entryMsg', `⚠️ Sync-Fehler: ${err.message}`, true);
+      }
+    }
+
+    function toggleNewClientForm() {
+      const el = document.getElementById('newClientForm');
+      el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+    }
+
+    async function createClient() {
+      const name = document.getElementById('newClientName').value.trim();
+      if (!name) {
+        showNotice('clientMsg', 'Bitte einen Kundennamen eingeben.', true);
+        return;
+      }
+
+      const addrVal = document.getElementById('newClientAddr').value.trim();
+      const notesText = document.getElementById('newClientNotes').value.trim();
+
+      const client = {
+        id: 'c_' + Date.now(),
+        name: name,
+        careGrade: Number(document.getElementById('newClientPG').value || 0),
+        address: addrVal,
+        phone: document.getElementById('newClientPhone').value.trim(),
+        insuranceName: document.getElementById('newClientInsurance').value.trim(),
+        insuranceNumber: document.getElementById('newClientInsNr').value.trim(),
+        hourlyRate: Number(cfg.defaultHourlyRate || 35.50),
+        notes: notesText
+      };
+
+      clients.unshift(client);
+      saveJson(KEYS.clients, clients);
+      renderClients();
+
+      if (!cfg.gasUrl) {
+        showNotice('clientMsg', 'Lokal gespeichert. Für Google-Kontakte-Sync bitte unter „Sync & App“ verbinden.', false);
+        return;
+      }
+
+      try {
+        const res = await fetch(cfg.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: cfg.token, action: 'syncClient', client })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Sync fehlgeschlagen');
+        setCloudStatus(true, 'Cloud OK');
+        showNotice('clientMsg', data.contactSynced
+          ? '✅ Kunde gespeichert & in Google Kontakte (für Google Maps) synchronisiert.'
+          : '✅ Kunde in Google Sheets gespeichert.', false);
+      } catch (err) {
+        showNotice('clientMsg', `⚠️ Lokal gespeichert, Cloud-Sync fehlgeschlagen: ${err.message}`, true);
+      }
+    }
+
+    function renderClients() {
+      const sel = document.getElementById('entryClient');
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="">– Kunde wählen –</option>';
+      clients.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+      if (prevVal) sel.value = prevVal;
+
+      const list = document.getElementById('clientsList');
+      const kasseList = document.getElementById('kasseClientList');
+
+      const cardsHtml = clients.map(c => {
+        const note = (c.notes || c.note || '').trim();
+        return `
+          <div class="client-card">
+            <div class="client-top">
+              <div>
+                <span class="client-name">${escapeHtml(c.name)}</span>
+                ${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}
+              </div>
+            </div>
+            <div class="client-meta">
+              ${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>
+              Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong>${c.insuranceNumber ? ' (' + escapeHtml(c.insuranceNumber) + ')' : ''}<br>
+              Monatsbudget: <strong>131 €</strong> · Satz: <strong>${Number(c.hourlyRate || 35.50).toFixed(2).replace('.', ',')} €/Std.</strong>
+            </div>
+            ${note ? `<div class="client-note-box">⚠️ Hinweis: ${escapeHtml(note)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      list.innerHTML = cardsHtml || '<p style="color:var(--muted);">Noch keine Kunden angelegt.</p>';
+      kasseList.innerHTML = cardsHtml;
+    }
+
+    async function connectAndSync() {
+      cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim();
+      cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen';
+      cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim();
+      saveJson(KEYS.cfg, cfg);
+
+      if (!cfg.gasUrl) {
+        setCloudStatus(false, 'Lokal');
+        showNotice('syncMsg', 'Bitte zuerst die Google Apps Script Web-App-URL eintragen.', true);
+        return;
+      }
+
+      try {
+        const url = `${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Verbindung fehlgeschlagen');
+
+        if (data.settings) {
+          if (data.settings.kmPauschale) cfg.kmPauschale = Number(data.settings.kmPauschale);
+          if (data.settings.defaultHourlyRate) cfg.defaultHourlyRate = Number(data.settings.defaultHourlyRate);
+          saveJson(KEYS.cfg, cfg);
+          document.getElementById('kasseKmDisplay').textContent = `${cfg.kmPauschale.toFixed(2).replace('.', ',')} € / km`;
+        }
+
+        if (Array.isArray(data.clients) && data.clients.length > 0) {
+          const localByName = new Map(clients.map(c => [c.name, c]));
+          clients = data.clients.map(remote => {
+            const localMatch = localByName.get(remote.name);
+            return {
+              ...remote,
+              notes: (remote.notes || remote.note || (localMatch && localMatch.notes) || '')
+            };
+          });
+          saveJson(KEYS.clients, clients);
+          renderClients();
+        }
+
+        if (Array.isArray(data.calendarEvents)) {
+          calendarEvents = data.calendarEvents;
+          renderCalendarEvents();
+        }
+
+        setCloudStatus(true, 'Cloud OK');
+        showNotice('syncMsg', `✅ Verbunden (${clients.length} Kunden, ${calendarEvents.length} Kalendertermine geladen).`, false);
+      } catch (err) {
+        setCloudStatus(false, 'Lokal');
+        showNotice('syncMsg', `⚠️ Verbindung fehlgeschlagen: ${err.message}`, true);
+      }
+    }
+
+    function showNotice(id, text, isWarn) {
+      const el = document.getElementById(id);
+      el.className = isWarn ? 'warn-banner' : 'ok-banner';
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    document.getElementById('cfgGasUrl').value = cfg.gasUrl || '';
+    document.getElementById('cfgToken').value = cfg.token || 'PHILINA-2027-Uelzen';
+    document.getElementById('cfgHomeAddr').value = cfg.homeAddr || '';
+    document.getElementById('entryDate').value = todayDate();
+    document.getElementById('entryRate').value = Number(cfg.defaultHourlyRate || 35.50);
+    document.getElementById('kasseKmDisplay').textContent = `${Number(cfg.kmPauschale || 0.30).toFixed(2).replace('.', ',')} € / km`;
+
+    renderClients();
+    renderTripQueue();
+    requestAnimationFrame(resizeSignatureCanvas);
+    if (cfg.gasUrl) {
+      connectAndSync();
+    } else {
+      setCloudStatus(false, 'Lokal');
+    }
+  </script>
+</body>
+</html>
