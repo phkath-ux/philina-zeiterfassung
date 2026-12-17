@@ -348,6 +348,47 @@
 
     textarea { min-height: 68px; resize: vertical; }
 
+    /* Signature Pad */
+    .sig-box {
+      margin-top: 12px;
+      border: 1.5px dashed #cbb2d5;
+      border-radius: 14px;
+      padding: 12px;
+      background: #fcfafd;
+    }
+
+    .sig-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .sig-clear-btn {
+      background: #fff;
+      color: var(--rose-text);
+      border: 1px solid var(--rose-border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
+
+    .sig-canvas-wrap {
+      border: 1px solid #d8c6de;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #signatureCanvas {
+      display: block;
+      width: 100%;
+      height: 150px;
+      touch-action: none;
+    }
+
     /* Staff Chips */
     .chip-row {
       display: flex;
@@ -554,7 +595,7 @@
         <div id="tripMsg" class="warn-banner" style="display:none;"></div>
       </div>
 
-      <!-- EINSATZ DOKUMENTIEREN -->
+      <!-- EINSATZ DOKUMENTIEREN & UNTERSCHREIBEN -->
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">📝 Einsatz dokumentieren &amp; unterschreiben</h2>
@@ -607,6 +648,21 @@
         <div style="margin-top:10px;">
           <label for="entryNotes">Notizen</label>
           <textarea id="entryNotes" placeholder="Besonderheiten, Pausenhinweise, Einkaufsliste..."></textarea>
+        </div>
+
+        <!-- UNTERSCHRIFT -->
+        <div class="sig-box">
+          <div class="sig-header">
+            <label for="signerName" style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift Kunde / Angehörige(r)</label>
+            <button type="button" class="sig-clear-btn" onclick="clearSignature()">🗑️ Unterschrift löschen</button>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label for="signerName">Unterschrieben von (Name)</label>
+            <input type="text" id="signerName" placeholder="Name der unterzeichnenden Person" />
+          </div>
+          <div class="sig-canvas-wrap">
+            <canvas id="signatureCanvas"></canvas>
+          </div>
         </div>
 
         <div class="row-2">
@@ -690,7 +746,7 @@
           <span class="pill-tag">GbR</span>
         </div>
         <p style="margin:0; font-size:0.88rem; color:var(--muted);">
-          Alle synchronisierten Einsätze und Fahrten werden automatisch in der Google-Tabelle <strong>PhiLina_Zeiterfassung_und_Abrechnung_GbR</strong> im Drive-Ordner <strong>PhiLina_Leistungsnachweise_App</strong> gespeichert.
+          Alle synchronisierten Einsätze und Fahrten werden automatisch in der Google-Tabelle <strong>PhiLina_Zeiterfassung_und_Abrechnung_GbR</strong> im Drive-Ordner <strong>PhiLina_Leistungsnachweise_App</strong> gespeichert (Unterschriften als PNG unter <strong>Kunden_Unterschriften</strong>).
         </p>
       </div>
     </section>
@@ -789,6 +845,81 @@
     let pausedTotalMs = 0;
     let clockInterval = null;
 
+    // Unterschriften-Pad
+    const sigCanvas = document.getElementById('signatureCanvas');
+    const sigCtx = sigCanvas.getContext('2d');
+    let isDrawing = false;
+    let hasSignature = false;
+
+    function resizeSignatureCanvas() {
+      const rect = sigCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = window.devicePixelRatio || 1;
+      const snapshot = hasSignature ? sigCanvas.toDataURL('image/png') : null;
+      sigCanvas.width = Math.round(rect.width * ratio);
+      sigCanvas.height = Math.round(150 * ratio);
+      sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      sigCtx.strokeStyle = '#1f1122';
+      if (snapshot) {
+        const img = new Image();
+        img.onload = () => sigCtx.drawImage(img, 0, 0, rect.width, 150);
+        img.src = snapshot;
+      }
+    }
+
+    function getCanvasPoint(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    sigCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sigCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      const pt = getCanvasPoint(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(pt.x, pt.y);
+    });
+
+    sigCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pt = getCanvasPoint(e);
+      sigCtx.lineTo(pt.x, pt.y);
+      sigCtx.stroke();
+      hasSignature = true;
+    });
+
+    function endDrawing(e) {
+      if (!isDrawing) return;
+      isDrawing = false;
+      sigCtx.closePath();
+      if (e && sigCanvas.hasPointerCapture && sigCanvas.hasPointerCapture(e.pointerId)) {
+        sigCanvas.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    sigCanvas.addEventListener('pointerup', endDrawing);
+    sigCanvas.addEventListener('pointercancel', endDrawing);
+    window.addEventListener('resize', resizeSignatureCanvas);
+
+    function clearSignature() {
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCtx.clearRect(0, 0, rect.width, rect.height || 150);
+      hasSignature = false;
+    }
+
+    function getSignatureDataUrl() {
+      if (!hasSignature) return '';
+      return sigCanvas.toDataURL('image/png');
+    }
+
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -824,6 +955,9 @@
       const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
       if (panel) panel.classList.add('active');
       if (navBtn) navBtn.classList.add('active');
+      if (tabName === 'einsatz') {
+        requestAnimationFrame(resizeSignatureCanvas);
+      }
     }
 
     function selectStaff(btn) {
@@ -864,6 +998,9 @@
       const c = getSelectedClientObj();
       if (!c) return;
       if (c.hourlyRate) document.getElementById('entryRate').value = c.hourlyRate;
+      if (!document.getElementById('signerName').value) {
+        document.getElementById('signerName').value = c.name;
+      }
       if (tripType === 'Anfahrt' || tripType === 'Weiterfahrt') {
         if (c.address) document.getElementById('tripEndAddr').value = c.address;
       } else if (tripType === 'Einsatzfahrt' && c.address && !document.getElementById('tripStartAddr').value) {
@@ -1066,10 +1203,12 @@
       `).join('');
     }
 
-    // Einsatz speichern
+    // Einsatz speichern (inkl. Unterschrift)
     async function saveEntry() {
       const netMin = Number(document.getElementById('entryNetMinutes').value || 0);
       const pauseMin = Number(document.getElementById('entryPauseMinutes').value || 0);
+      const sigDataUrl = getSignatureDataUrl();
+      const signer = document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value;
 
       const entry = {
         id: 'e_' + Date.now(),
@@ -1086,7 +1225,10 @@
         startAddress: document.getElementById('tripStartAddr').value.trim(),
         endAddress: document.getElementById('tripEndAddr').value.trim(),
         tripType: tripType,
-        billable: tripBillable
+        billable: tripBillable,
+        signerName: sigDataUrl ? signer : '',
+        signedAt: sigDataUrl ? new Date().toISOString() : '',
+        signatureDataUrl: sigDataUrl
       };
 
       if (!cfg.gasUrl) {
@@ -1103,7 +1245,8 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Fehler beim Speichern');
         setCloudStatus(true, 'Cloud OK');
-        showNotice('entryMsg', `✅ Einsatz gespeichert (${netMin} Min. Netto, Pause: ${pauseMin} Min.).`, false);
+        clearSignature();
+        showNotice('entryMsg', `✅ Einsatz gespeichert (${netMin} Min. Netto, Pause: ${pauseMin} Min.${data.signatureUrl ? ' · Unterschrift gesichert' : ''}).`, false);
       } catch (err) {
         setCloudStatus(false, 'Lokal');
         showNotice('entryMsg', `⚠️ Sync-Fehler: ${err.message}`, true);
@@ -1258,6 +1401,7 @@
 
     renderClients();
     renderTripQueue();
+    requestAnimationFrame(resizeSignatureCanvas);
     if (cfg.gasUrl) {
       connectAndSync();
     } else {
