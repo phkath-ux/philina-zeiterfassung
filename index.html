@@ -102,8 +102,10 @@
     .warn-pill { background: var(--rose-soft); color: var(--rose-text); border: 1px solid var(--rose-border); border-radius: 999px; padding: 2px 9px; font-size: 0.74rem; font-weight: 800; }
     .spent-eur { color: #b91c1c; font-weight: 800; }
     .budget-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-    .budget-bar { flex: 1; height: 9px; border-radius: 999px; background: #ece2f0; overflow: hidden; }
-    .budget-fill { height: 100%; background: var(--green); } .budget-fill.warn { background: var(--amber); } .budget-fill.over { background: #c0392b; }
+    .budget-bar { flex: 1; height: 10px; border-radius: 999px; background: #dcfce7; overflow: hidden; display: flex; }
+    .budget-bar.over { background: #fee2e2; }
+    .budget-spent { height: 100%; background: #dc2626; }
+    .budget-rem { height: 100%; background: #229954; }
     .budget-pct { font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); min-width: 52px; text-align: right; }
     #newClientForm { display: none; border: 1.5px solid var(--primary); background: #fcf7fd; padding: 14px; border-radius: 14px; margin-bottom: 14px; }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px env(safe-area-inset-bottom, 6px); z-index: 40; }
@@ -169,7 +171,7 @@
             <button type="button" class="btn-mini" onclick="window.print()">🖨️ PDF / Druck</button>
           </div>
         </div>
-        <p style="margin:0; font-size:0.86rem; color:var(--muted);">Berechnet aus Basis-Budget (§ 45b: 131 €), Übertrag, Umwandlung sowie den geladenen Einsätzen – inkl. Einsatzhistorie.</p>
+        <p style="margin:0; font-size:0.86rem; color:var(--muted);">Rot = verbrauchtes Budget, Grün = verbleibender Rest. Berechnet aus Basis-Budget (§ 45b: 131 €), Übertrag, Umwandlung sowie Einsätzen.</p>
         <div style="margin-top:10px;"><input type="search" id="budgetSearch" placeholder="Suche nach Kunde, Kasse oder Schlüssel-Nr. …" oninput="renderBudgetPlanner()" /></div>
         <div id="kasseClientList" style="margin-top:10px;"></div>
       </div>
@@ -194,6 +196,18 @@
             <div><label for="newClientPhone">Telefon</label><input type="text" id="newClientPhone" /></div>
             <div><label for="newClientRelative">Angehörige / Kontaktperson</label><input type="text" id="newClientRelative" /></div>
             <div><label for="newClientRelativePhone">Telefon Angehörige</label><input type="text" id="newClientRelativePhone" /></div>
+            <div><label for="newClientGuardianName">Gesetzlicher Vertreter / Betreuer</label><input type="text" id="newClientGuardianName" placeholder="Name des Betreuers" /></div>
+            <div><label for="newClientGuardianPhone">Telefon Betreuer</label><input type="text" id="newClientGuardianPhone" /></div>
+            <div><label for="newClientGuardianEmail">E-Mail Betreuer</label><input type="email" id="newClientGuardianEmail" /></div>
+            <div><label for="newClientGuardianScope">Vollmacht / Aufgabenkreise</label><input type="text" id="newClientGuardianScope" placeholder="z. B. Gesundheit, Vermögen, Aufenthalt" /></div>
+            <div>
+              <label for="newClientEmergencyPriority">Notfall-Priorität</label>
+              <select id="newClientEmergencyPriority">
+                <option value="Betreuer zuerst">Gesetzlicher Betreuer zuerst</option>
+                <option value="Angehoerige zuerst">Angehörige zuerst</option>
+                <option value="Beide parallel">Beide parallel informieren</option>
+              </select>
+            </div>
             <div><label for="newClientAccessNote">Zugangshinweis (Klingel/Stockwerk)</label><input type="text" id="newClientAccessNote" /></div>
             <div><label for="newClientInsurance">Pflegekasse</label><input type="text" id="newClientInsurance" /></div>
             <div><label for="newClientInsNr">Versichertennummer</label><input type="text" id="newClientInsNr" /></div>
@@ -263,7 +277,7 @@
         </div>
         <div class="row-2">
           <button type="button" class="btn-primary" style="flex:1;" onclick="connectAndSync()">Verbinden &amp; synchronisieren</button>
-          <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="flushQueue()">📤 Warteschlange senden</button>
+          <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="flushQueue(true)">📤 Warteschlange senden</button>
         </div>
         <div id="syncMsg" class="ok-banner" style="display:none;"></div>
       </div>
@@ -289,7 +303,12 @@
         <div id="clientAlertBox" class="alert-banner"></div>
         <div id="detailBudgetBox" class="ok-banner" style="display:none;"></div>
         <div id="alreadyDoneWarn" class="warn-banner" style="display:none;">⚠️ Dieser Einsatz ist im Archiv / bereits beendet. Ein erneutes Starten erfordert eine Bestätigung.</div>
-        <div class="row-2" style="margin-top:12px;"><a id="detailCallBtn" href="#" class="btn-outline" style="display:none;">📞 Anrufen</a><button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Navigation</button></div>
+        <div class="row-2" style="margin-top:12px;">
+          <a id="detailCallBtn" href="#" class="btn-outline" style="display:none;">📞 Kunde</a>
+          <a id="detailGuardianCallBtn" href="#" class="btn-outline" style="display:none;">⚖️ Betreuer</a>
+          <a id="detailRelativeCallBtn" href="#" class="btn-outline" style="display:none;">👨‍👩‍👧 Angehörige</a>
+          <button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Navigation</button>
+        </div>
         <div style="margin-top:12px;">
           <button type="button" id="btnStartShift" class="btn-green-lg" onclick="startShiftTimer()">▶ Einsatz starten</button>
           <div id="shiftTimerPanel" class="timer-box" style="display:none;">
@@ -366,6 +385,7 @@
 
     function fmtDateDE(val) { const s = String(val || '').trim(); const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : (s || '–'); }
     function updateCalendarBadge() { const now = new Date(); const months = ['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ']; document.querySelectorAll('.js-cal-m').forEach(el => el.textContent = months[now.getMonth()]); document.querySelectorAll('.js-cal-d').forEach(el => el.textContent = String(now.getDate())); }
+    function setCloudUi(isOk, text) { const dot = document.getElementById('cloudDot'), lbl = document.getElementById('cloudLabel'); dot.classList.toggle('ok', !!isOk); lbl.textContent = text || (navigator.onLine ? 'Lokal' : 'Offline'); }
     function keyIconSvg() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2"/><path d="m17 6 3 3"/><path d="m14.5 8.5 2.5 2.5"/></svg>'; }
     function renderKeyBadgeHtml(keyNumber, keyStatus) { const k = String(keyNumber || '').trim(); if (!k) return ''; const st = keyStatus ? ` · ${escapeHtml(keyStatus)}` : ''; return `<span class="key-badge" title="Schlüsselnummer">${keyIconSvg()}<span>Nr. ${escapeHtml(k)}${st}</span></span>`; }
     function eventDoneKey(ev) { return ev ? [String(ev.date || ''), String(ev.calendarName || ''), String(ev.title || '').trim().toLowerCase()].join('|') : ''; }
@@ -379,14 +399,16 @@
       if (!data.ok) throw new Error(data.error || 'Sync-Fehler');
       return data;
     }
-    async function flushQueue() {
-      if (!cfg.gasUrl || !pendingQueue.length) { updateQueueBadge(); return; }
-      const rest = [];
-      for (const item of pendingQueue) {
-        try { await postGas(item); } catch (_) { rest.push(item); }
-      }
+    async function flushQueue(manual = false) {
+      updateQueueBadge();
+      if (!pendingQueue.length) { if (manual) showNotice('syncMsg', 'ℹ️ Warteschlange ist leer (0 Einträge).', false); return; }
+      if (!navigator.onLine) { setCloudUi(false, 'Offline'); if (manual) showNotice('syncMsg', `⚠️ Offline – ${pendingQueue.length} Eintrag/Einträge bleiben gespeichert.`, true); return; }
+      if (!cfg.gasUrl) { if (manual) showNotice('syncMsg', '⚠️ Keine Apps-Script-URL hinterlegt.', true); return; }
+      const rest = []; let sent = 0;
+      for (const item of pendingQueue) { try { await postGas(item); sent++; } catch (_) { rest.push(item); } }
       pendingQueue = rest; saveJson(KEYS.queue, pendingQueue); updateQueueBadge();
-      if (!pendingQueue.length) showNotice('syncMsg', '✅ Warteschlange vollständig übertragen.', false);
+      if (!pendingQueue.length) { setCloudUi(true, 'Cloud OK'); showNotice('syncMsg', `✅ Warteschlange gesendet (${sent} Einträge).`, false); }
+      else showNotice('syncMsg', `⚠️ ${sent} gesendet, ${pendingQueue.length} noch offen.`, true);
     }
 
     function archiveEventInStore(ev, reason = 'beendet') {
@@ -407,13 +429,14 @@
       doneEventIds = doneEventIds.filter(x => x !== String(ev.id || '') && x !== dk); saveJson(KEYS.doneIds, doneEventIds);
       archivedEvents = archivedEvents.filter(x => !(x.id && ev.id && x.id === ev.id) && eventDoneKey(x) !== dk); saveJson(KEYS.archivedEvents, archivedEvents);
     }
+    function syncArchiveFromEntries() {
+      let changed = false;
+      (calendarEvents || []).forEach(ev => { if (isEventDone(ev)) { archiveEventInStore(ev, 'sheet-sync'); changed = true; } });
+      if (changed) saveJson(KEYS.archivedEvents, archivedEvents);
+    }
     function cleanupExpiredEvents() {
       const today = todayDate(); let changed = false;
-      (calendarEvents || []).forEach(ev => {
-        if (ev && ev.date && String(ev.date) < today && !(timerRunning && currentEvent && currentEvent.id === ev.id) && !isEventDone(ev)) {
-          archiveEventInStore(ev, 'tagesende'); changed = true;
-        }
-      });
+      (calendarEvents || []).forEach(ev => { if (ev && ev.date && String(ev.date) < today && !(timerRunning && currentEvent && currentEvent.id === ev.id) && !isEventDone(ev)) { archiveEventInStore(ev, 'tagesende'); changed = true; } });
       if (changed) saveJson(KEYS.archivedEvents, archivedEvents);
     }
 
@@ -518,7 +541,9 @@
       const spent = clientEntries.reduce((sum, e) => { const hours = (e.hoursDecimal !== undefined && e.hoursDecimal !== '') ? parseNum(e.hoursDecimal, 0) : parseNum(e.durationMinutes, 0) / 60; const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, NaN) : (hours * parseNum(e.hourlyRate, rate)) + parseNum(e.travelFee, 0); return sum + (Number.isFinite(amt) ? amt : 0); }, 0);
       const travelFee = clientEntries.reduce((sum, e) => sum + parseNum(e.travelFee, 0), 0);
       const remaining = total - spent, allEntries = getClientEntries(client.name, ''), lastVisit = allEntries[0] || null, rawPct = total > 0 ? (spent / total) * 100 : 0;
-      return { baseBudget, carryover, conversion, total, spent, travelFee, remaining, remainingHours: remaining / rate, rawPct, pct: Math.min(100, Math.max(0, rawPct)), rate, clientEntries, lastVisit };
+      const spentPct = Math.min(100, Math.max(0, rawPct));
+      const remPct = Math.max(0, 100 - spentPct);
+      return { baseBudget, carryover, conversion, total, spent, travelFee, remaining, remainingHours: remaining / rate, rawPct, spentPct, remPct, rate, clientEntries, lastVisit };
     }
 
     async function syncMonthlySummariesToSheet() {
@@ -534,14 +559,14 @@
 
     function renderBudgetPlanner() {
       const monthKey = document.getElementById('budgetMonth').value || currentMonth(), q = String(document.getElementById('budgetSearch').value || '').trim().toLowerCase(), box = document.getElementById('kasseClientList');
-      const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber].some(v => String(v || '').toLowerCase().includes(q)));
+      const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.guardianName].some(v => String(v || '').toLowerCase().includes(q)));
       if (!filtered.length) { box.innerHTML = '<p class="client-meta">Keine passenden Kunden.</p>'; return; }
       box.innerHTML = filtered.map(c => {
-        const b = calcClientBudget(c, monthKey), lowBudget = b.total > 0 && (b.remaining / b.total) < 0.2;
+        const b = calcClientBudget(c, monthKey), lowBudget = b.total > 0 && (b.remaining / b.total) < 0.2, isOver = b.remaining < 0;
         const lastInfo = b.lastVisit ? `Zuletzt vor Ort: <strong>${escapeHtml(fmtDateDE(b.lastVisit.date))}</strong> · ${escapeHtml(b.lastVisit.staff || '–')}` : 'Noch keine Einsätze erfasst';
-        const barMinWidth = b.spent > 0 ? '6px' : '0px', pctText = `${b.rawPct.toFixed(1).replace('.', ',')} %`;
+        const pctText = `${b.rawPct.toFixed(1).replace('.', ',')} %`;
         const historyHtml = b.clientEntries.length ? b.clientEntries.slice(0, 12).map(e => { const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate; return `<div class="history-entry"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong class="spent-eur">${fmtEur(amt)}</strong>${e.notes ? `<div style="color:var(--muted); margin-top:2px;">📝 ${escapeHtml(e.notes)}</div>` : ''}</div>`; }).join('') : '<div class="history-entry" style="color:var(--muted);">Keine Einsätze im gewählten Monat.</div>';
-        return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${lowBudget ? '<span class="warn-pill">&lt; 20 % Rest</span>' : ''}<span class="pill-tag">${b.remaining < 0 ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span></div></div><div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong class="spent-eur">${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div><div class="client-meta" style="margin-top:4px;">${lastInfo}</div><div class="budget-row"><div class="budget-bar"><div class="budget-fill ${b.remaining < 0 ? 'over' : b.pct >= 85 ? 'warn' : ''}" style="width:${b.pct.toFixed(1)}%; min-width:${barMinWidth};"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div><details class="history-folder"><summary><span>🕒 Einsatzhistorie (${b.clientEntries.length})</span><span>▾</span></summary><div style="margin-top:6px;">${historyHtml}</div></details></div>`;
+        return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${lowBudget ? '<span class="warn-pill">&lt; 20 % Rest</span>' : ''}<span class="pill-tag">${isOver ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span></div></div><div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong class="spent-eur">${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div><div class="client-meta" style="margin-top:4px;">${lastInfo}</div><div class="budget-row"><div class="budget-bar ${isOver ? 'over' : ''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver ? 0 : b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div><details class="history-folder"><summary><span>🕒 Einsatzhistorie (${b.clientEntries.length})</span><span>▾</span></summary><div style="margin-top:6px;">${historyHtml}</div></details></div>`;
       }).join('');
     }
 
@@ -574,8 +599,30 @@
       const plannedCal = ev.calendarName || 'Philipp'; setStaffSelection(mapCalendarNameToStaff(plannedCal), plannedCal);
       syncDoneUiForCurrentEvent(); onSelectClient(); updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize);
     }
-    function openUnplannedShift() { currentEvent = null; currentEntryId = 'e_' + Date.now(); document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz'; document.getElementById('detailKeyBadge').style.display = 'none'; document.getElementById('detailCalendarBadge').textContent = 'Ungeplant'; document.getElementById('alreadyDoneWarn').style.display = document.getElementById('doneToggleRow').style.display = 'none'; setStaffSelection('Philipp Kath', ''); const btnStart = document.getElementById('btnStartShift'); btnStart.textContent = '▶ Einsatz starten'; btnStart.classList.remove('reopen'); document.getElementById('entryDate').value = todayDate(); document.getElementById('entryStart').value = nowTime(); document.getElementById('entryService').value = document.getElementById('entryNotes').value = document.getElementById('signerName').value = ''; document.getElementById('entryPauseMinutes').value = 0; document.getElementById('pauseHint').style.display = 'none'; updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
-    function onSelectClient() { const c = clients.find(x => x.name === document.getElementById('entryClient').value), call = document.getElementById('detailCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox'), keyBadge = document.getElementById('detailKeyBadge'); if (!c) { call.style.display = alertBox.style.display = budgetBox.style.display = keyBadge.style.display = 'none'; return; } document.getElementById('signerName').value = c.name; const k = String(c.keyNumber || '').trim(); if (k) { keyBadge.innerHTML = `${keyIconSvg()}<span>Nr. ${escapeHtml(k)}${c.keyStatus ? ' · ' + escapeHtml(c.keyStatus) : ''}</span>`; keyBadge.style.display = 'inline-flex'; } else keyBadge.style.display = 'none'; if (c.hourlyRate) document.getElementById('entryRate').value = parseNum(c.hourlyRate, 35.50); if (c.phone) { call.href = formatTelHref(c.phone); call.style.display = 'inline-flex'; } else call.style.display = 'none'; const notes = [c.notes, c.accessNote ? 'Zugang: ' + c.accessNote : ''].filter(Boolean).join(' · '); if (notes) { alertBox.innerHTML = `<strong>⚠️ Hinweis:</strong> ${escapeHtml(notes)}`; alertBox.style.display = 'block'; } else alertBox.style.display = 'none'; const b = calcClientBudget(c, (document.getElementById('entryDate').value || todayDate()).slice(0,7)); budgetBox.className = b.remaining < 0 ? 'warn-banner' : 'ok-banner'; budgetBox.innerHTML = `💶 Restbudget: <strong>${fmtEur(b.remaining)}</strong> (ca. ${b.remainingHours.toFixed(1).replace('.', ',')} Std.)`; budgetBox.style.display = 'block'; }
+    function openUnplannedShift() { currentEvent = null; currentEntryId = 'e_' + Date.now(); document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz'; document.getElementById('detailKeyBadge').style.display = 'none'; document.getElementById('detailCalendarBadge').textContent = 'Ungeplant'; document.getElementById('alreadyDoneWarn').style.display = document.getElementById('doneToggleRow').style.display = 'none'; document.getElementById('detailGuardianCallBtn').style.display = document.getElementById('detailRelativeCallBtn').style.display = 'none'; setStaffSelection('Philipp Kath', ''); const btnStart = document.getElementById('btnStartShift'); btnStart.textContent = '▶ Einsatz starten'; btnStart.classList.remove('reopen'); document.getElementById('entryDate').value = todayDate(); document.getElementById('entryStart').value = nowTime(); document.getElementById('entryService').value = document.getElementById('entryNotes').value = document.getElementById('signerName').value = ''; document.getElementById('entryPauseMinutes').value = 0; document.getElementById('pauseHint').style.display = 'none'; updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
+    function onSelectClient() {
+      const c = clients.find(x => x.name === document.getElementById('entryClient').value), call = document.getElementById('detailCallBtn'), gCall = document.getElementById('detailGuardianCallBtn'), rCall = document.getElementById('detailRelativeCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox'), keyBadge = document.getElementById('detailKeyBadge');
+      if (!c) { call.style.display = gCall.style.display = rCall.style.display = alertBox.style.display = budgetBox.style.display = keyBadge.style.display = 'none'; return; }
+      document.getElementById('signerName').value = c.name;
+      const k = String(c.keyNumber || '').trim();
+      if (k) { keyBadge.innerHTML = `${keyIconSvg()}<span>Nr. ${escapeHtml(k)}${c.keyStatus ? ' · ' + escapeHtml(c.keyStatus) : ''}</span>`; keyBadge.style.display = 'inline-flex'; } else keyBadge.style.display = 'none';
+      if (c.hourlyRate) document.getElementById('entryRate').value = parseNum(c.hourlyRate, 35.50);
+      if (c.phone) { call.href = formatTelHref(c.phone); call.style.display = 'inline-flex'; } else call.style.display = 'none';
+      if (c.guardianPhone) { gCall.href = formatTelHref(c.guardianPhone); gCall.style.display = 'inline-flex'; } else gCall.style.display = 'none';
+      if (c.relativePhone) { rCall.href = formatTelHref(c.relativePhone); rCall.style.display = 'inline-flex'; } else rCall.style.display = 'none';
+      const infoParts = [
+        c.notes || '',
+        c.accessNote ? 'Zugang: ' + c.accessNote : '',
+        c.guardianName ? 'Betreuer: ' + c.guardianName + (c.guardianScope ? ' (' + c.guardianScope + ')' : '') : '',
+        c.relativeContact ? 'Angehörige: ' + c.relativeContact : '',
+        c.emergencyPriority ? 'Notfall: ' + c.emergencyPriority : ''
+      ].filter(Boolean);
+      if (infoParts.length) { alertBox.innerHTML = `<strong>⚠️ Hinweis:</strong> ${escapeHtml(infoParts.join(' · '))}`; alertBox.style.display = 'block'; } else alertBox.style.display = 'none';
+      const b = calcClientBudget(c, (document.getElementById('entryDate').value || todayDate()).slice(0,7));
+      budgetBox.className = b.remaining < 0 ? 'warn-banner' : 'ok-banner';
+      budgetBox.innerHTML = `💶 Restbudget: <strong>${fmtEur(b.remaining)}</strong> (ca. ${b.remainingHours.toFixed(1).replace('.', ',')} Std.)`;
+      budgetBox.style.display = 'block';
+    }
     function selectStaff(btn) { setStaffSelection(btn.dataset.staff, currentEvent ? (currentEvent.calendarName || 'Philipp') : ''); }
     function openInGoogleMaps() { const c = clients.find(x => x.name === document.getElementById('entryClient').value), dest = (currentEvent && currentEvent.location) || (c && c.address) || ''; if (dest) window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(cfg.homeAddr || '')}&destination=${encodeURIComponent(dest)}&travelmode=driving`, '_blank', 'noopener'); }
 
@@ -588,13 +635,13 @@
       syncDoneUiForCurrentEvent(); renderCalendarEvents(); renderBudgetPlanner();
       timerRunning = false; clearInterval(clockInterval); persistActiveShiftState(); sigPad.clear();
       const payload = { action: 'syncEntry', entry, syncToCalendar: false };
-      try { await postGas(payload); showNotice('entryMsg', '✅ Einsatz gespeichert & ins Archiv verschoben.', false); }
-      catch (e) { enqueueAction(payload); showNotice('entryMsg', '⚠️ Offline gespeichert – wird automatisch nachgesendet.', true); }
+      try { await postGas(payload); setCloudUi(true, 'Cloud OK'); showNotice('entryMsg', '✅ Einsatz gespeichert & ins Archiv verschoben.', false); }
+      catch (e) { enqueueAction(payload); setCloudUi(false, 'Offline'); showNotice('entryMsg', '⚠️ Offline gespeichert – wird automatisch nachgesendet.', true); }
       finally { isSavingEntry = false; if (btn) btn.disabled = false; }
     }
 
-    function openNewClientForm() { editingClientIndex = -1; document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen'; document.getElementById('btnSaveClient').textContent = 'Kunde speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'none'; ['newClientName','newClientAddr','newClientPhone','newClientRelative','newClientRelativePhone','newClientAccessNote','newClientInsurance','newClientInsNr','newClientKeyNumber','newClientNotes'].forEach(id => document.getElementById(id).value = ''); document.getElementById('newClientKeyStatus').value = 'Im Haus'; document.getElementById('newClientPG').value = '2'; document.getElementById('newClientRate').value = parseNum(cfg.defaultHourlyRate, 35.50); document.getElementById('newClientCarryover').value = document.getElementById('newClientConversion').value = 0; document.getElementById('newClientForm').style.display = 'block'; }
-    function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name; document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientRelative').value = c.relativeContact || ''; document.getElementById('newClientRelativePhone').value = c.relativePhone || ''; document.getElementById('newClientAccessNote').value = c.accessNote || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientKeyNumber').value = c.keyNumber || ''; document.getElementById('newClientKeyStatus').value = c.keyStatus || 'Im Haus'; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; const form = document.getElementById('newClientForm'); form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    function openNewClientForm() { editingClientIndex = -1; document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen'; document.getElementById('btnSaveClient').textContent = 'Kunde speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'none'; ['newClientName','newClientAddr','newClientPhone','newClientRelative','newClientRelativePhone','newClientGuardianName','newClientGuardianPhone','newClientGuardianEmail','newClientGuardianScope','newClientAccessNote','newClientInsurance','newClientInsNr','newClientKeyNumber','newClientNotes'].forEach(id => document.getElementById(id).value = ''); document.getElementById('newClientEmergencyPriority').value = 'Betreuer zuerst'; document.getElementById('newClientKeyStatus').value = 'Im Haus'; document.getElementById('newClientPG').value = '2'; document.getElementById('newClientRate').value = parseNum(cfg.defaultHourlyRate, 35.50); document.getElementById('newClientCarryover').value = document.getElementById('newClientConversion').value = 0; document.getElementById('newClientForm').style.display = 'block'; }
+    function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name; document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientRelative').value = c.relativeContact || ''; document.getElementById('newClientRelativePhone').value = c.relativePhone || ''; document.getElementById('newClientGuardianName').value = c.guardianName || ''; document.getElementById('newClientGuardianPhone').value = c.guardianPhone || ''; document.getElementById('newClientGuardianEmail').value = c.guardianEmail || ''; document.getElementById('newClientGuardianScope').value = c.guardianScope || ''; document.getElementById('newClientEmergencyPriority').value = c.emergencyPriority || 'Betreuer zuerst'; document.getElementById('newClientAccessNote').value = c.accessNote || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientKeyNumber').value = c.keyNumber || ''; document.getElementById('newClientKeyStatus').value = c.keyStatus || 'Im Haus'; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; const form = document.getElementById('newClientForm'); form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     function closeClientForm() { editingClientIndex = -1; document.getElementById('newClientForm').style.display = 'none'; }
     async function deleteEditingClient() { if (editingClientIndex < 0) return; const target = clients[editingClientIndex]; if (!target || !confirm(`„${target.name}“ wirklich aus App & Tab „Kunden“ entfernen?`)) return; clients.splice(editingClientIndex, 1); saveJson(KEYS.clients, clients); closeClientForm(); renderClients(); const payload = { action: 'deleteClient', client: { id: target.id, name: target.name } }; try { await postGas(payload); } catch (_) { enqueueAction(payload); } }
 
@@ -603,19 +650,19 @@
       isSavingClient = true; const btn = document.getElementById('btnSaveClient'); if (btn) btn.disabled = true;
       await verifyClientAddress(true);
       const ex = editingClientIndex >= 0 ? clients[editingClientIndex] : null, newKey = document.getElementById('newClientKeyNumber').value.trim(), keyChanged = !ex || String(ex.keyNumber || '').trim() !== newKey;
-      const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), relativeContact: document.getElementById('newClientRelative').value.trim(), relativePhone: document.getElementById('newClientRelativePhone').value.trim(), accessNote: document.getElementById('newClientAccessNote').value.trim(), active: 'Ja', insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: newKey, keyStatus: document.getElementById('newClientKeyStatus').value || 'Im Haus', keyUpdatedAt: keyChanged ? todayDate() : (ex.keyUpdatedAt || todayDate()), keyUpdatedBy: activeStaff, hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' };
+      const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), relativeContact: document.getElementById('newClientRelative').value.trim(), relativePhone: document.getElementById('newClientRelativePhone').value.trim(), guardianName: document.getElementById('newClientGuardianName').value.trim(), guardianPhone: document.getElementById('newClientGuardianPhone').value.trim(), guardianEmail: document.getElementById('newClientGuardianEmail').value.trim(), guardianScope: document.getElementById('newClientGuardianScope').value.trim(), emergencyPriority: document.getElementById('newClientEmergencyPriority').value || 'Betreuer zuerst', accessNote: document.getElementById('newClientAccessNote').value.trim(), active: 'Ja', insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: newKey, keyStatus: document.getElementById('newClientKeyStatus').value || 'Im Haus', keyUpdatedAt: keyChanged ? todayDate() : (ex.keyUpdatedAt || todayDate()), keyUpdatedBy: activeStaff, hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' };
       if (ex) clients[editingClientIndex] = client; else clients.unshift(client); saveJson(KEYS.clients, clients); renderClients();
       const payload = { action: 'syncClient', client };
-      try { const data = await postGas(payload); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } showNotice('clientMsg', '✅ Gespeichert & synchronisiert.', false); }
-      catch (e) { enqueueAction(payload); showNotice('clientMsg', '⚠️ Offline gespeichert – wird automatisch nachgesendet.', true); }
+      try { const data = await postGas(payload); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } setCloudUi(true, 'Cloud OK'); showNotice('clientMsg', '✅ Gespeichert & synchronisiert.', false); }
+      catch (e) { enqueueAction(payload); setCloudUi(false, 'Offline'); showNotice('clientMsg', '⚠️ Offline gespeichert – wird automatisch nachgesendet.', true); }
       finally { isSavingClient = false; if (btn) btn.disabled = false; }
     }
 
     function renderClients() {
       ['entryClient', 'docClient'].forEach(id => { const sel = document.getElementById(id), prev = sel.value; sel.innerHTML = '<option value="">– Kunde wählen –</option>'; clients.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name; sel.appendChild(o); }); if (prev) sel.value = prev; });
       const q = String((document.getElementById('clientSearch') && document.getElementById('clientSearch').value) || '').trim().toLowerCase();
-      const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.address].some(v => String(v || '').toLowerCase().includes(q)));
-      document.getElementById('clientsList').innerHTML = filtered.map(c => { const idx = clients.indexOf(c); return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div></div><div class="client-meta">${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}${c.relativeContact ? '<br>Angehörige: ' + escapeHtml(c.relativeContact) + (c.relativePhone ? ' (' + escapeHtml(c.relativePhone) + ')' : '') : ''}<br>Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong> · Satz: <strong>${fmtEur(c.hourlyRate || 35.50)}/Std.</strong></div><div class="client-actions">${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}<button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️ Bearbeiten</button></div></div>`; }).join('') || '<p class="client-meta">Keine passenden Kunden.</p>';
+      const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.address, c.guardianName, c.relativeContact].some(v => String(v || '').toLowerCase().includes(q)));
+      document.getElementById('clientsList').innerHTML = filtered.map(c => { const idx = clients.indexOf(c); return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div></div><div class="client-meta">${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}${c.guardianName ? '<br>Betreuer: <strong>' + escapeHtml(c.guardianName) + '</strong>' + (c.guardianPhone ? ' (' + escapeHtml(c.guardianPhone) + ')' : '') + (c.guardianScope ? ' · ' + escapeHtml(c.guardianScope) : '') : ''}${c.relativeContact ? '<br>Angehörige: ' + escapeHtml(c.relativeContact) + (c.relativePhone ? ' (' + escapeHtml(c.relativePhone) + ')' : '') : ''}<br>Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong> · Satz: <strong>${fmtEur(c.hourlyRate || 35.50)}/Std.</strong></div><div class="client-actions">${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}${c.guardianPhone ? `<a class="btn-mini" href="${formatTelHref(c.guardianPhone)}">⚖️ Betreuer</a>` : ''}${c.relativePhone ? `<a class="btn-mini" href="${formatTelHref(c.relativePhone)}">👨‍👩‍👧 Angehörige</a>` : ''}<button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️ Bearbeiten</button></div></div>`; }).join('') || '<p class="client-meta">Keine passenden Kunden.</p>';
       renderBudgetPlanner();
     }
     document.getElementById('clientsList').addEventListener('click', e => { const btn = e.target.closest('.js-edit-client'); if (!btn) return; e.preventDefault(); editClientByIndex(Number(btn.dataset.clientIdx)); });
@@ -626,6 +673,7 @@
 
     async function connectAndSync() {
       cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim(); cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen'; cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim(); saveJson(KEYS.cfg, cfg); if (!cfg.gasUrl) return;
+      if (!navigator.onLine) { setCloudUi(false, 'Offline'); showNotice('syncMsg', '⚠️ Offline – Synchronisierung erst mit Internetverbindung möglich.', true); return; }
       try {
         const res = await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);
         const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler');
@@ -633,19 +681,21 @@
         if (Array.isArray(data.clients) && data.clients.length) { const prevMap = new Map(clients.map(c => [String(c.name || '').trim().toLowerCase(), c])); clients = data.clients.map((c, i) => { const prev = prevMap.get(String(c.name || '').trim().toLowerCase()) || {}; return Object.assign({}, prev, c, { id: c.id || ('c_remote_' + i), keyNumber: c.keyNumber || prev.keyNumber || '', keyStatus: c.keyStatus || prev.keyStatus || '' }); }); saveJson(KEYS.clients, clients); }
         if (Array.isArray(data.entries)) { entries = data.entries; saveJson(KEYS.entries, entries); }
         renderClients();
-        if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; renderCalendarEvents(); }
-        document.getElementById('cloudDot').classList.add('ok'); document.getElementById('cloudLabel').textContent = 'Cloud OK';
-        await flushQueue();
+        if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; syncArchiveFromEntries(); renderCalendarEvents(); }
+        setCloudUi(true, 'Cloud OK');
+        await flushQueue(false);
         showNotice('syncMsg', `✅ Synchronisiert (${clients.length} Kunden, ${entries.length} Einsätze, ${calendarEvents.length} Termine).`, false);
-      } catch (e) { showNotice('syncMsg', `⚠️ ${e.message}`, true); }
+      } catch (e) { setCloudUi(false, 'Offline'); showNotice('syncMsg', `⚠️ ${e.message}`, true); }
     }
 
+    window.addEventListener('online', () => { setCloudUi(false, 'Verbinde…'); flushQueue(false); });
+    window.addEventListener('offline', () => setCloudUi(false, 'Offline'));
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    updateCalendarBadge(); updateQueueBadge();
+    updateCalendarBadge(); updateQueueBadge(); setCloudUi(false, navigator.onLine ? 'Lokal' : 'Offline');
     document.getElementById('budgetMonth').value = currentMonth(); document.getElementById('docDate').value = todayDate();
     document.getElementById('cfgGasUrl').value = cfg.gasUrl || ''; document.getElementById('cfgToken').value = cfg.token || 'PHILINA-2027-Uelzen'; document.getElementById('cfgHomeAddr').value = cfg.homeAddr || '';
     renderClients(); renderCalendarEvents(); applyDocTemplate(); restoreActiveShiftIfAny(); renderActiveShiftBanner();
-    if (cfg.gasUrl) connectAndSync();
+    if (cfg.gasUrl && navigator.onLine) connectAndSync();
   </script>
 </body>
 </html>
