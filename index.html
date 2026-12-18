@@ -219,6 +219,7 @@
       <div class="card" id="clientsCard">
         <div class="card-header"><h2 class="card-title">👥 Kunden-Stammdaten</h2><button type="button" class="btn-primary" id="btnOpenNewClient">+ Neuer Kunde</button></div>
         <div style="margin-bottom:10px;"><input type="search" id="clientSearch" placeholder="Kunde, Pflegekasse oder Schlüssel-Nr. suchen …" oninput="renderClients()" /></div>
+        <div id="clientMsg" class="ok-banner" style="display:none; margin-bottom:12px;"></div>
         <div id="newClientForm">
           <div style="font-weight:800; color:var(--primary); margin-bottom:8px;" id="clientFormHeading">Neuen Kunden anlegen</div>
           <div class="grid-2">
@@ -271,7 +272,6 @@
             <button type="button" class="btn-danger" id="btnDeleteClient" style="display:none;" onclick="deleteEditingClient()">🗑️ Aus App/Kunden löschen</button>
             <button type="button" class="btn-outline" style="flex:0 0 auto;" id="btnCancelClient">Abbrechen</button>
           </div>
-          <div id="clientMsg" class="ok-banner" style="display:none;"></div>
         </div>
         <div id="clientsList"></div>
       </div>
@@ -694,9 +694,18 @@
       const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), relativeContact: document.getElementById('newClientRelative').value.trim(), relativePhone: document.getElementById('newClientRelativePhone').value.trim(), relativeEmail: document.getElementById('newClientRelativeEmail').value.trim(), guardianName: document.getElementById('newClientGuardianName').value.trim(), guardianPhone: document.getElementById('newClientGuardianPhone').value.trim(), guardianEmail: document.getElementById('newClientGuardianEmail').value.trim(), guardianScope: document.getElementById('newClientGuardianScope').value.trim(), emergencyPriority: document.getElementById('newClientEmergencyPriority').value || 'Betreuer zuerst', accessNote: document.getElementById('newClientAccessNote').value.trim(), active: 'Ja', insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: newKey, keyStatus: document.getElementById('newClientKeyStatus').value || 'Im Haus', keyUpdatedAt: keyChanged ? todayDate() : (ex.keyUpdatedAt || todayDate()), keyUpdatedBy: activeStaff, hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' };
       if (ex) clients[editingClientIndex] = client; else clients.unshift(client); saveJson(KEYS.clients, clients); renderClients();
       const payload = { action: 'syncClient', client };
-      try { const data = await postGas(payload); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } setCloudUi(true, 'Cloud OK'); showNotice('clientMsg', '✅ Gespeichert & synchronisiert.', false); }
-      catch (e) { enqueueAction(payload); setCloudUi(false, 'Offline'); showNotice('clientMsg', '⚠️ Offline gespeichert – wird automatisch nachgesendet.', true); }
-      finally { isSavingClient = false; if (btn) btn.disabled = false; }
+      try {
+        const data = await postGas(payload);
+        if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); }
+        setCloudUi(true, 'Cloud OK');
+        closeClientForm();
+        showNotice('clientMsg', `✅ „${client.name}“ gespeichert & synchronisiert.`, false);
+      } catch (e) {
+        enqueueAction(payload);
+        setCloudUi(false, 'Offline');
+        closeClientForm();
+        showNotice('clientMsg', `⚠️ „${client.name}“ offline gespeichert – wird automatisch nachgesendet.`, true);
+      } finally { isSavingClient = false; if (btn) btn.disabled = false; }
     }
 
     function renderClients() { ['entryClient', 'docClient'].forEach(id => { const sel = document.getElementById(id), prev = sel.value; sel.innerHTML = '<option value="">– Kunde wählen –</option>'; clients.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name; sel.appendChild(o); }); if (prev) sel.value = prev; }); const q = String((document.getElementById('clientSearch') && document.getElementById('clientSearch').value) || '').trim().toLowerCase(); const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.address, c.guardianName, c.relativeContact].some(v => String(v || '').toLowerCase().includes(q))); document.getElementById('clientsList').innerHTML = filtered.map(c => { const idx = clients.indexOf(c); return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div></div><div class="client-meta">${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}${c.guardianName ? '<br>Betreuer: <strong>' + escapeHtml(c.guardianName) + '</strong>' + (c.guardianPhone ? ' (' + escapeHtml(c.guardianPhone) + ')' : '') + (c.guardianEmail ? ' · ' + escapeHtml(c.guardianEmail) : '') + (c.guardianScope ? ' · ' + escapeHtml(c.guardianScope) : '') : ''}${c.relativeContact ? '<br>Angehörige: ' + escapeHtml(c.relativeContact) + (c.relativePhone ? ' (' + escapeHtml(c.relativePhone) + ')' : '') + (c.relativeEmail ? ' · ' + escapeHtml(c.relativeEmail) : '') : ''}<br>Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong> · Satz: <strong>${fmtEur(c.hourlyRate || 35.50)}/Std.</strong></div><div class="client-actions">${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}${c.guardianPhone ? `<a class="btn-mini" href="${formatTelHref(c.guardianPhone)}">⚖️ Betreuer</a>` : ''}${c.relativePhone ? `<a class="btn-mini" href="${formatTelHref(c.relativePhone)}">👨‍👩‍👧 Angehörige</a>` : ''}<button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️ Bearbeiten</button></div></div>`; }).join('') || '<p class="client-meta">Keine passenden Kunden.</p>'; renderBudgetPlanner(); }
