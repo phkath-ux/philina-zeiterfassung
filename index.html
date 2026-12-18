@@ -46,7 +46,7 @@
     .filter-chip { background: #f5eff7; color: var(--primary); border: 1px solid #dfd0e5; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
     .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .todo-item { border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; margin-top: 10px; background: #fcfafd; cursor: pointer; }
-    .todo-item.done { opacity: 0.88; background: #f4fbf6; border-color: #bbf7d0; }
+    .todo-item.done { opacity: 0.92; background: #f4fbf6; border-color: #bbf7d0; }
     .todo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .todo-title { font-weight: 800; font-size: 1rem; }
     .todo-meta { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
@@ -137,7 +137,7 @@
         </div>
         <div id="upcomingCalendarList"></div>
         <details id="doneEventsFolder" class="done-folder" style="display:none;" open>
-          <summary><span id="doneEventsSummary">✅ Beendete Einsätze (0)</span><span>▾</span></summary>
+          <summary><span id="doneEventsSummary">📦 Archiv / Beendete Einsätze (0)</span><span>▾</span></summary>
           <div id="doneCalendarList" style="margin-top:8px;"></div>
         </details>
         <button type="button" class="btn-outline" style="width:100%; margin-top:14px;" onclick="openUnplannedShift()">+ Ungeplanter Einsatz (ohne Kalendertermin)</button>
@@ -160,7 +160,13 @@
           <div class="grid-2">
             <div><label for="newClientName">Vor- und Nachname</label><input type="text" id="newClientName" /></div>
             <div><label for="newClientPG">Pflegegrad</label><select id="newClientPG"><option value="0">Kein PG / Privat</option><option value="1">PG 1</option><option value="2" selected>PG 2</option><option value="3">PG 3</option><option value="4">PG 4</option><option value="5">PG 5</option></select></div>
-            <div><label for="newClientAddr">Anschrift</label><input type="text" id="newClientAddr" /></div>
+            <div>
+              <label for="newClientAddr">Anschrift</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="newClientAddr" />
+                <button type="button" class="btn-mini" style="flex-shrink:0;" onclick="verifyClientAddress()">📍 Prüfen</button>
+              </div>
+            </div>
             <div><label for="newClientPhone">Telefon</label><input type="text" id="newClientPhone" /></div>
             <div><label for="newClientInsurance">Pflegekasse</label><input type="text" id="newClientInsurance" /></div>
             <div><label for="newClientInsNr">Versichertennummer</label><input type="text" id="newClientInsNr" /></div>
@@ -242,7 +248,7 @@
         <div id="detailTaskBox" class="todo-task" style="display:none;"></div>
         <div id="clientAlertBox" class="alert-banner"></div>
         <div id="detailBudgetBox" class="ok-banner" style="display:none;"></div>
-        <div id="alreadyDoneWarn" class="warn-banner" style="display:none;">⚠️ Dieser Einsatz wurde bereits beendet. Ein erneutes Starten erfordert eine Bestätigung.</div>
+        <div id="alreadyDoneWarn" class="warn-banner" style="display:none;">⚠️ Dieser Einsatz ist im Archiv / bereits beendet. Ein erneutes Starten erfordert eine Bestätigung.</div>
         <div class="row-2" style="margin-top:12px;"><a id="detailCallBtn" href="#" class="btn-outline" style="display:none;">📞 Anrufen</a><button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Navigation</button></div>
         <div style="margin-top:12px;">
           <button type="button" id="btnStartShift" class="btn-green-lg" onclick="startShiftTimer()">▶ Einsatz starten</button>
@@ -253,7 +259,7 @@
           </div>
         </div>
         <div class="row-2" id="doneToggleRow" style="display:none;">
-          <button type="button" id="btnToggleDone" class="btn-outline" onclick="toggleCurrentEventDone()">✅ Als beendet markieren</button>
+          <button type="button" id="btnToggleDone" class="btn-outline" onclick="toggleCurrentEventDone()">📦 Ins Archiv verschieben</button>
         </div>
       </div>
       <div class="card">
@@ -303,9 +309,16 @@
   </nav>
 
   <script>
-    const KEYS = { cfg: 'philina_v2_cfg', clients: 'philina_v2_clients', entries: 'philina_v2_entries', doneIds: 'philina_v2_done_events', activeShift: 'philina_v2_active_shift' };
+    const KEYS = {
+      cfg: 'philina_v2_cfg',
+      clients: 'philina_v2_clients',
+      entries: 'philina_v2_entries',
+      doneIds: 'philina_v2_done_events',
+      archivedEvents: 'philina_v2_archived_events',
+      activeShift: 'philina_v2_active_shift'
+    };
     let cfg = loadJson(KEYS.cfg, { gasUrl: '', token: 'PHILINA-2027-Uelzen', homeAddr: 'Wilhelm-Busch-Straße 23, 29525 Uelzen', kmPauschale: 0.30, defaultHourlyRate: 35.50, entlastungsbetrag: 131 });
-    let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), doneEventIds = loadJson(KEYS.doneIds, []);
+    let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), doneEventIds = loadJson(KEYS.doneIds, []), archivedEvents = loadJson(KEYS.archivedEvents, []);
     let calendarEvents = [], currentCalendarFilter = 'Alle', currentEvent = null, currentEntryId = null, editingClientIndex = -1, activeStaff = 'Philipp Kath';
     let timerRunning = false, timerPaused = false, timerStartMs = null, pauseStartMs = null, pausedTotalMs = 0, clockInterval = null;
 
@@ -333,7 +346,7 @@
       return [String(ev.date || ''), String(ev.calendarName || ''), String(ev.title || '').trim().toLowerCase()].join('|');
     }
 
-    function markEventDoneInStore(ev) {
+    function archiveEventInStore(ev, reason = 'beendet') {
       if (!ev) return;
       const keys = new Set(doneEventIds);
       if (ev.id) keys.add(String(ev.id));
@@ -341,13 +354,38 @@
       if (dk) keys.add(dk);
       doneEventIds = Array.from(keys);
       saveJson(KEYS.doneIds, doneEventIds);
+
+      const archKey = dk || String(ev.id || '');
+      const idx = archivedEvents.findIndex(x => (x.id && ev.id && x.id === ev.id) || eventDoneKey(x) === archKey);
+      const record = Object.assign({}, ev, { archivedAt: new Date().toISOString(), archiveReason: reason });
+      if (idx >= 0) archivedEvents[idx] = record;
+      else archivedEvents.unshift(record);
+      archivedEvents = archivedEvents.slice(0, 200);
+      saveJson(KEYS.archivedEvents, archivedEvents);
     }
 
-    function unmarkEventDoneInStore(ev) {
+    function unarchiveEventInStore(ev) {
       if (!ev) return;
       const dk = eventDoneKey(ev);
       doneEventIds = doneEventIds.filter(x => x !== String(ev.id || '') && x !== dk);
       saveJson(KEYS.doneIds, doneEventIds);
+      archivedEvents = archivedEvents.filter(x => !(x.id && ev.id && x.id === ev.id) && eventDoneKey(x) !== dk);
+      saveJson(KEYS.archivedEvents, archivedEvents);
+    }
+
+    function cleanupExpiredEvents() {
+      const today = todayDate();
+      let changed = false;
+      (calendarEvents || []).forEach(ev => {
+        if (ev && ev.date && String(ev.date) < today) {
+          const isRunningThis = timerRunning && currentEvent && currentEvent.id === ev.id;
+          if (!isRunningThis && !isEventDone(ev)) {
+            archiveEventInStore(ev, 'tagesende');
+            changed = true;
+          }
+        }
+      });
+      if (changed) saveJson(KEYS.archivedEvents, archivedEvents);
     }
 
     function mapCalendarNameToStaff(calName) {
@@ -364,6 +402,36 @@
       });
       const hint = document.getElementById('plannedStaffHint');
       if (hint) hint.textContent = plannedLabel ? `(Geplant: ${plannedLabel})` : '';
+    }
+
+    async function verifyClientAddress(silent = false) {
+      const input = document.getElementById('newClientAddr');
+      const raw = String(input.value || '').trim();
+      if (!raw) {
+        if (!silent) showNotice('clientMsg', '⚠️ Bitte zuerst eine Anschrift eingeben.', true);
+        return false;
+      }
+      try {
+        const q = encodeURIComponent(raw.toLowerCase().includes('deutschland') ? raw : `${raw}, Deutschland`);
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&q=${q}`, {
+          headers: { 'Accept-Language': 'de' }
+        });
+        const hits = await res.json();
+        if (!Array.isArray(hits) || !hits.length) {
+          if (!silent) showNotice('clientMsg', '⚠️ Adresse konnte nicht eindeutig abgeglichen werden – bitte Schreibweise prüfen.', true);
+          return false;
+        }
+        const a = hits[0].address || {};
+        const road = [a.road || a.pedestrian || '', a.house_number || ''].filter(Boolean).join(' ').trim();
+        const city = [a.postcode || '', a.city || a.town || a.village || a.municipality || ''].filter(Boolean).join(' ').trim();
+        const formatted = [road, city].filter(Boolean).join(', ');
+        if (formatted) input.value = formatted;
+        if (!silent) showNotice('clientMsg', `✅ Adresse abgeglichen: ${formatted || hits[0].display_name}`, false);
+        return true;
+      } catch (_) {
+        if (!silent) showNotice('clientMsg', '⚠️ Adress-Abgleich aktuell nicht erreichbar (offline).', true);
+        return false;
+      }
     }
 
     function setupCanvas(id) {
@@ -458,8 +526,8 @@
       }
       const done = isEventDone(currentEvent);
       row.style.display = 'flex';
-      btn.textContent = done ? '↩ Wieder als offen markieren' : '✅ Als beendet markieren';
-      badge.textContent = done ? 'Erledigt' : 'Geplant';
+      btn.textContent = done ? '↩ Aus Archiv zurückholen' : '📦 Ins Archiv verschieben';
+      badge.textContent = done ? 'Archiviert' : 'Geplant';
       warn.style.display = done ? 'block' : 'none';
       btnStart.textContent = done ? '🔁 Einsatz erneut starten (Bestätigung)' : '▶ Einsatz starten';
       btnStart.classList.toggle('reopen', done);
@@ -468,11 +536,11 @@
     function toggleCurrentEventDone() {
       if (!currentEvent || !currentEvent.id) return;
       if (isEventDone(currentEvent)) {
-        unmarkEventDoneInStore(currentEvent);
+        unarchiveEventInStore(currentEvent);
         entries = (entries || []).filter(e => !(e.calendarEventId === currentEvent.id || (e.date === currentEvent.date && String(currentEvent.title || '').toLowerCase().includes(String(e.clientName || '').toLowerCase()))));
         saveJson(KEYS.entries, entries);
       } else {
-        markEventDoneInStore(currentEvent);
+        archiveEventInStore(currentEvent, 'manuell');
       }
       syncDoneUiForCurrentEvent();
       renderCalendarEvents();
@@ -628,26 +696,28 @@
     function findMatchingClient(title) { const t = String(title || '').toLowerCase().trim(); return clients.find(c => { const b = String(c.name || '').toLowerCase().replace(/\(muster\)/g,'').replace(/\bmuster\b/g,'').trim(); return b.length >= 3 && t.includes(b); }) || null; }
     function setCalendarFilter(f) { currentCalendarFilter = f; document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === f)); renderCalendarEvents(); }
     function calendarBadgeClass(n) { const s = String(n || '').toLowerCase(); return s.includes('zhaki') ? 'badge-zhaki' : s.includes('tandem') ? 'badge-tandem' : 'badge-philipp'; }
-    function renderEventCardHtml(ev) {
-      const idx = calendarEvents.indexOf(ev), done = isEventDone(ev), cal = ev.calendarName || 'Philipp';
-      return `<div class="todo-item ${done ? 'done' : ''}" onclick="openShiftDetail(${idx})"><div class="todo-top"><div class="todo-title">${done ? '✅ ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${done ? 'badge-done' : calendarBadgeClass(cal)}">${done ? 'Erledigt' : escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`;
+    function renderEventCardHtml(ev, idx) {
+      const done = isEventDone(ev), cal = ev.calendarName || 'Philipp';
+      const clickAttr = idx >= 0 ? `onclick="openShiftDetail(${idx})"` : '';
+      return `<div class="todo-item ${done ? 'done' : ''}" ${clickAttr}><div class="todo-top"><div class="todo-title">${done ? '📦 ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${done ? 'badge-done' : calendarBadgeClass(cal)}">${done ? 'Archiv' : escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`;
     }
     function renderCalendarEvents() {
+      cleanupExpiredEvents();
       const list = document.getElementById('upcomingCalendarList');
       const doneFolder = document.getElementById('doneEventsFolder');
       const doneList = document.getElementById('doneCalendarList');
       const doneSummary = document.getElementById('doneEventsSummary');
       const filtered = calendarEvents.filter(ev => currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase());
       const openEvents = filtered.filter(ev => !isEventDone(ev));
-      const doneEvents = filtered.filter(ev => isEventDone(ev));
+      const archivedFiltered = archivedEvents.filter(ev => currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase());
 
       list.innerHTML = openEvents.length
-        ? openEvents.map(renderEventCardHtml).join('')
+        ? openEvents.map(ev => renderEventCardHtml(ev, calendarEvents.indexOf(ev))).join('')
         : '<p class="client-meta">Alle geplanten Einsätze erledigt 🎉</p>';
 
-      if (doneEvents.length) {
-        doneSummary.textContent = `✅ Beendete Einsätze (${doneEvents.length})`;
-        doneList.innerHTML = doneEvents.map(renderEventCardHtml).join('');
+      if (archivedFiltered.length) {
+        doneSummary.textContent = `📦 Archiv / Beendete Einsätze (${archivedFiltered.length})`;
+        doneList.innerHTML = archivedFiltered.map(ev => renderEventCardHtml(ev, -1)).join('');
         doneFolder.style.display = 'block';
       } else {
         doneFolder.style.display = 'none';
@@ -745,14 +815,14 @@
         const idx = entries.findIndex(x => x.id === entry.id);
         if (idx >= 0) entries[idx] = entry; else entries.unshift(entry);
         saveJson(KEYS.entries, entries);
-        if (currentEvent) markEventDoneInStore(currentEvent);
+        if (currentEvent) archiveEventInStore(currentEvent, 'gespeichert');
         syncDoneUiForCurrentEvent();
         renderCalendarEvents();
         renderBudgetPlanner();
         timerRunning = false; clearInterval(clockInterval);
         persistActiveShiftState();
         sigPad.clear();
-        showNotice('entryMsg', '✅ Einsatz gespeichert & in „Beendete Einsätze“ verschoben.', false);
+        showNotice('entryMsg', '✅ Einsatz gespeichert & ins Archiv verschoben.', false);
       } catch (e) { showNotice('entryMsg', `⚠️ ${e.message}`, true); }
     }
 
@@ -760,7 +830,16 @@
     function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name; document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientKeyNumber').value = c.keyNumber || ''; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; const form = document.getElementById('newClientForm'); form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     function closeClientForm() { editingClientIndex = -1; document.getElementById('newClientForm').style.display = 'none'; }
     async function deleteEditingClient() { if (editingClientIndex < 0) return; const target = clients[editingClientIndex]; if (!target || !confirm(`„${target.name}“ wirklich aus App & Tab „Kunden“ entfernen?`)) return; clients.splice(editingClientIndex, 1); saveJson(KEYS.clients, clients); closeClientForm(); renderClients(); if (cfg.gasUrl) try { await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'deleteClient', client: { id: target.id, name: target.name } }) }); } catch (_) {} }
-    async function saveClientForm() { const name = document.getElementById('newClientName').value.trim(); if (!name) return; const ex = editingClientIndex >= 0 ? clients[editingClientIndex] : null; const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: document.getElementById('newClientKeyNumber').value.trim(), hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' }; if (ex) clients[editingClientIndex] = client; else clients.unshift(client); saveJson(KEYS.clients, clients); renderClients(); if (!cfg.gasUrl) return; try { const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'syncClient', client }) }); const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler'); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } showNotice('clientMsg', '✅ Gespeichert & synchronisiert.', false); } catch (e) { showNotice('clientMsg', `⚠️ ${e.message}`, true); } }
+    async function saveClientForm() {
+      const name = document.getElementById('newClientName').value.trim(); if (!name) return;
+      await verifyClientAddress(true);
+      const ex = editingClientIndex >= 0 ? clients[editingClientIndex] : null;
+      const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: document.getElementById('newClientKeyNumber').value.trim(), hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' };
+      if (ex) clients[editingClientIndex] = client; else clients.unshift(client);
+      saveJson(KEYS.clients, clients); renderClients();
+      if (!cfg.gasUrl) return;
+      try { const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'syncClient', client }) }); const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler'); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } showNotice('clientMsg', '✅ Gespeichert & synchronisiert.', false); } catch (e) { showNotice('clientMsg', `⚠️ ${e.message}`, true); }
+    }
 
     function renderClients() {
       ['entryClient', 'docClient'].forEach(id => {
@@ -805,7 +884,7 @@
     updateCalendarBadge();
     document.getElementById('budgetMonth').value = currentMonth(); document.getElementById('docDate').value = todayDate();
     document.getElementById('cfgGasUrl').value = cfg.gasUrl || ''; document.getElementById('cfgToken').value = cfg.token || 'PHILINA-2027-Uelzen'; document.getElementById('cfgHomeAddr').value = cfg.homeAddr || '';
-    renderClients(); applyDocTemplate(); restoreActiveShiftIfAny(); renderActiveShiftBanner();
+    renderClients(); renderCalendarEvents(); applyDocTemplate(); restoreActiveShiftIfAny(); renderActiveShiftBanner();
     if (cfg.gasUrl) connectAndSync();
   </script>
 </body>
