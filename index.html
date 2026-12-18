@@ -112,9 +112,7 @@
     .badge-tandem { background: #dbeafe; color: #1e40af; }
     .badge-done { background: #dcfce7; color: #166534; }
 
-    .filter-row {
-      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
-    }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 
     .filter-chip {
       background: #f5eff7; color: var(--primary);
@@ -214,6 +212,12 @@
       text-decoration: none; border-radius: 12px; font-weight: 700; display: inline-flex;
       align-items: center; justify-content: center; gap: 6px;
     }
+    .btn-mini {
+      background: #fff; color: var(--primary); border: 1px solid #d7c3de;
+      padding: 6px 10px; font-size: 0.78rem; border-radius: 9px;
+      text-decoration: none; font-weight: 700; display: inline-flex;
+      align-items: center; gap: 4px;
+    }
     .btn-pause { background: var(--amber); color: #fff; padding: 11px 15px; font-size: 0.9rem; flex: 1; }
     .btn-pause.paused { background: var(--blue); }
 
@@ -284,6 +288,7 @@
       padding: 13px; margin-top: 10px; background: #fcfafd;
     }
     .client-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .client-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
     .client-name { font-weight: 800; font-size: 0.98rem; }
     .pg-badge {
       background: #e9d5ff; color: #581c87; border-radius: 999px;
@@ -379,10 +384,11 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">👥 Kunden &amp; Pflegekassen-Budgets</h2>
-          <button type="button" class="btn-primary" onclick="toggleNewClientForm()">+ Neuer Kunde</button>
+          <button type="button" class="btn-primary" onclick="openNewClientForm()">+ Neuer Kunde</button>
         </div>
 
         <div id="newClientForm" style="display:none; border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+          <div style="font-weight:800; color:var(--primary); margin-bottom:8px;" id="clientFormHeading">Neuen Kunden anlegen</div>
           <div class="grid-2">
             <div>
               <label for="newClientName">Vor- und Nachname</label>
@@ -410,7 +416,7 @@
             </div>
             <div>
               <label for="newClientPhone">Telefon</label>
-              <input type="text" id="newClientPhone" placeholder="z. B. 0581 / 42190" />
+              <input type="text" id="newClientPhone" placeholder="z. B. 0151 67521482" />
             </div>
             <div>
               <label for="newClientInsurance">Pflegekasse</label>
@@ -420,13 +426,18 @@
               <label for="newClientInsNr">Versichertennummer</label>
               <input type="text" id="newClientInsNr" placeholder="z. B. A123456789" />
             </div>
+            <div>
+              <label for="newClientRate">Stundensatz (€/Std.)</label>
+              <input type="number" id="newClientRate" step="0.50" value="35.50" />
+            </div>
           </div>
           <div style="margin-top:10px;">
             <label for="newClientNotes">Wichtige Hinweise / Besonderheiten</label>
             <textarea id="newClientNotes" placeholder="z. B. Klingel defekt – bitte vorher anrufen; Schlüssel liegt bei Nachbar Müller..."></textarea>
           </div>
           <div class="row-2">
-            <button type="button" class="btn-green" onclick="createClient()">Kunde speichern &amp; in Google Kontakte syncen</button>
+            <button type="button" class="btn-green" id="btnSaveClient" onclick="saveClientForm()">Kunde speichern &amp; syncen</button>
+            <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="closeClientForm()">Abbrechen</button>
           </div>
           <div id="clientMsg" class="ok-banner" style="display:none;"></div>
         </div>
@@ -491,7 +502,6 @@
     </div>
 
     <div class="container">
-      <!-- INFO & SCHNELLAKTIONEN -->
       <div class="card">
         <div class="card-header" style="margin-bottom:8px;">
           <h2 class="card-title">📋 Einsatz-Infos</h2>
@@ -520,7 +530,6 @@
         </div>
       </div>
 
-      <!-- FAHRT / TAXAMETER -->
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">🚗 Fahrt / Taxameter</h2>
@@ -568,7 +577,6 @@
         <div id="tripMsg" class="warn-banner" style="display:none;"></div>
       </div>
 
-      <!-- DOKUMENTATION & UNTERSCHRIFT -->
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">📝 Abschließen &amp; unterschreiben</h2>
@@ -646,7 +654,6 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="einsatz" onclick="switchTab('einsatz')">
       <span class="ico">📅</span><span>Einsätze</span>
@@ -687,6 +694,7 @@
     let calendarEvents = [];
     let currentCalendarFilter = 'Alle';
     let currentEvent = null;
+    let editingClientId = null;
 
     let activeStaff = 'Philipp Kath';
     let tripType = 'Anfahrt';
@@ -792,6 +800,37 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
+    function formatTelHref(phone) {
+      return 'tel:' + String(phone || '').replace(/[^0-9+]/g, '');
+    }
+
+    // Smarteres Kunden-Matching (ignoriert z. B. "(Muster)" / "Muster" am Ende)
+    function findMatchingClient(title) {
+      const titleClean = String(title || '').toLowerCase().trim();
+      if (!titleClean) return null;
+
+      // 1. Exakter Teilstring-Treffer
+      let match = clients.find(c => {
+        const n = String(c.name || '').toLowerCase().trim();
+        return n && titleClean.includes(n);
+      });
+      if (match) return match;
+
+      // 2. Ohne "(Muster)" oder "Muster" am Ende
+      match = clients.find(c => {
+        const base = String(c.name || '').toLowerCase().replace(/\(muster\)/g, '').replace(/\bmuster\b/g, '').trim();
+        return base.length >= 3 && titleClean.includes(base);
+      });
+      if (match) return match;
+
+      // 3. Mindestens Vor- und Nachname als Wörter im Titel
+      match = clients.find(c => {
+        const parts = String(c.name || '').toLowerCase().replace(/\(muster\)/g, '').replace(/\bmuster\b/g, '').trim().split(/\s+/).filter(Boolean);
+        return parts.length >= 2 && parts.every(p => titleClean.includes(p));
+      });
+      return match || null;
+    }
+
     function setCloudStatus(isOk, labelText) {
       document.getElementById('cloudDot').classList.toggle('ok', !!isOk);
       document.getElementById('cloudLabel').textContent = labelText || (isOk ? 'Cloud OK' : 'Lokal');
@@ -878,7 +917,6 @@
       document.getElementById('entryMsg').style.display = 'none';
       document.getElementById('tripMsg').style.display = 'none';
 
-      // Mitarbeiter anhand des Kalenders vorauswählen
       let targetStaff = 'Philipp Kath';
       if (calLabel === 'Zhaki') targetStaff = 'Zhaklina Pavlovska-Mitreva';
       else if (calLabel === 'Tandem') targetStaff = 'Tandem (Philipp & Zhaklina)';
@@ -899,8 +937,7 @@
       document.getElementById('tripStartAddr').value = cfg.homeAddr || '';
       document.getElementById('tripEndAddr').value = ev.location || '';
 
-      const titleLower = String(ev.title || '').toLowerCase();
-      const matched = clients.find(c => titleLower.includes(String(c.name || '').toLowerCase()));
+      const matched = findMatchingClient(ev.title);
       if (matched) {
         document.getElementById('entryClient').value = matched.name;
         onSelectClient();
@@ -971,7 +1008,7 @@
         document.getElementById('tripEndAddr').value = c.address;
       }
       if (c.phone) {
-        callBtn.href = 'tel:' + String(c.phone).replace(/[^0-9+]/g, '');
+        callBtn.href = formatTelHref(c.phone);
         callBtn.style.display = 'inline-flex';
       } else {
         callBtn.style.display = 'none';
@@ -1301,27 +1338,79 @@
       } catch (_) {}
     }
 
-    function toggleNewClientForm() {
-      const el = document.getElementById('newClientForm');
-      el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+    // Kunden anlegen & bearbeiten
+    function openNewClientForm() {
+      editingClientId = null;
+      document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen';
+      document.getElementById('btnSaveClient').textContent = 'Kunde speichern & syncen';
+      document.getElementById('newClientName').value = '';
+      document.getElementById('newClientPG').value = '2';
+      document.getElementById('newClientAddr').value = '';
+      document.getElementById('newClientPhone').value = '';
+      document.getElementById('newClientInsurance').value = '';
+      document.getElementById('newClientInsNr').value = '';
+      document.getElementById('newClientRate').value = Number(cfg.defaultHourlyRate || 35.50);
+      document.getElementById('newClientNotes').value = '';
+      document.getElementById('clientMsg').style.display = 'none';
+      document.getElementById('newClientForm').style.display = 'block';
     }
 
-    async function createClient() {
+    function editClient(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      editingClientId = c.id;
+      document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name;
+      document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen';
+      document.getElementById('newClientName').value = c.name || '';
+      document.getElementById('newClientPG').value = String(c.careGrade || 0);
+      document.getElementById('newClientAddr').value = c.address || '';
+      document.getElementById('newClientPhone').value = c.phone || '';
+      document.getElementById('newClientInsurance').value = c.insuranceName || '';
+      document.getElementById('newClientInsNr').value = c.insuranceNumber || '';
+      document.getElementById('newClientRate').value = Number(c.hourlyRate || cfg.defaultHourlyRate || 35.50);
+      document.getElementById('newClientNotes').value = c.notes || '';
+      document.getElementById('clientMsg').style.display = 'none';
+      document.getElementById('newClientForm').style.display = 'block';
+      document.getElementById('newClientForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeClientForm() {
+      editingClientId = null;
+      document.getElementById('newClientForm').style.display = 'none';
+    }
+
+    async function saveClientForm() {
       const name = document.getElementById('newClientName').value.trim();
       if (!name) { showNotice('clientMsg', 'Bitte einen Kundennamen eingeben.', true); return; }
+
+      const existing = editingClientId ? clients.find(x => x.id === editingClientId) : null;
       const client = {
-        id: 'c_' + Date.now(), name,
+        id: existing ? existing.id : ('c_' + Date.now()),
+        name,
         careGrade: Number(document.getElementById('newClientPG').value || 0),
         address: document.getElementById('newClientAddr').value.trim(),
         phone: document.getElementById('newClientPhone').value.trim(),
         insuranceName: document.getElementById('newClientInsurance').value.trim(),
         insuranceNumber: document.getElementById('newClientInsNr').value.trim(),
-        hourlyRate: Number(cfg.defaultHourlyRate || 35.50),
-        notes: document.getElementById('newClientNotes').value.trim()
+        hourlyRate: Number(document.getElementById('newClientRate').value || cfg.defaultHourlyRate || 35.50),
+        notes: document.getElementById('newClientNotes').value.trim(),
+        googleContactResourceName: existing ? (existing.googleContactResourceName || '') : ''
       };
-      clients.unshift(client); saveJson(KEYS.clients, clients); renderClients();
 
-      if (!cfg.gasUrl) { showNotice('clientMsg', 'Lokal gespeichert.', false); return; }
+      if (existing) {
+        const idx = clients.findIndex(x => x.id === existing.id);
+        if (idx >= 0) clients[idx] = client;
+      } else {
+        clients.unshift(client);
+      }
+      saveJson(KEYS.clients, clients);
+      renderClients();
+
+      if (!cfg.gasUrl) {
+        showNotice('clientMsg', existing ? 'Änderung lokal gespeichert.' : 'Lokal gespeichert.', false);
+        return;
+      }
+
       try {
         const res = await fetch(cfg.gasUrl, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1329,8 +1418,14 @@
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Sync fehlgeschlagen');
+        if (data.googleContactResourceName) {
+          client.googleContactResourceName = data.googleContactResourceName;
+          saveJson(KEYS.clients, clients);
+        }
         setCloudStatus(true, 'Cloud OK');
-        showNotice('clientMsg', data.contactSynced ? '✅ Kunde gespeichert & in Google Kontakte synchronisiert.' : '✅ Kunde in Google Sheets gespeichert.', false);
+        showNotice('clientMsg', existing
+          ? '✅ Änderungen gespeichert & synchronisiert.'
+          : (data.contactSynced ? '✅ Kunde gespeichert & in Google Kontakte synchronisiert.' : '✅ Kunde in Google Sheets gespeichert.'), false);
       } catch (err) {
         showNotice('clientMsg', `⚠️ Lokal gespeichert, Cloud-Sync fehlgeschlagen: ${err.message}`, true);
       }
@@ -1349,6 +1444,7 @@
 
       const cardsHtml = clients.map(c => {
         const note = (c.notes || c.note || '').trim();
+        const safeId = JSON.stringify(String(c.id || ''));
         return `
           <div class="client-card">
             <div class="client-top">
@@ -1360,6 +1456,10 @@
               Monatsbudget: <strong>131 €</strong> · Satz: <strong>${Number(c.hourlyRate || 35.50).toFixed(2).replace('.', ',')} €/Std.</strong>
             </div>
             ${note ? `<div class="client-note-box">⚠️ Hinweis: ${escapeHtml(note)}</div>` : ''}
+            <div class="client-actions">
+              ${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}
+              <button type="button" class="btn-mini" onclick="editClient(${safeId})">✏️ Bearbeiten</button>
+            </div>
           </div>
         `;
       }).join('');
