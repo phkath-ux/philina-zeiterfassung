@@ -53,6 +53,11 @@
     details.done-folder { margin-top: 14px; border: 1.5px solid #bbf7d0; border-radius: 14px; background: #f4fbf6; padding: 10px 12px; }
     details.done-folder summary { cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #166534; list-style: none; display: flex; align-items: center; justify-content: space-between; }
     details.done-folder summary::-webkit-details-marker { display: none; }
+    details.history-folder { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 8px 10px; }
+    details.history-folder summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--primary); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.history-folder summary::-webkit-details-marker { display: none; }
+    .history-entry { border-top: 1px dashed #e6d8eb; padding: 8px 0; font-size: 0.82rem; line-height: 1.4; }
+    .history-entry:first-child { border-top: none; padding-top: 4px; }
     .detail-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 60; overflow-y: auto; display: none; padding-bottom: 36px; overscroll-behavior-y: none; }
     .detail-overlay.open { display: block; }
     .detail-header { background: linear-gradient(135deg, #641b65 0%, #481049 100%); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
@@ -147,7 +152,7 @@
     <section id="tab-kasse" class="tab-panel">
       <div class="card">
         <div class="card-header"><h2 class="card-title">🏥 Pflegekassen-Planer (Restbudget &amp; Stunden)</h2><input type="month" id="budgetMonth" style="width:auto;" onchange="renderBudgetPlanner()" /></div>
-        <p style="margin:0; font-size:0.86rem; color:var(--muted);">Berechnet aus Basis-Budget (§ 45b: 131 €), Übertrag, Umwandlung sowie den geladenen Einsätzen des gewählten Monats.</p>
+        <p style="margin:0; font-size:0.86rem; color:var(--muted);">Berechnet aus Basis-Budget (§ 45b: 131 €), Übertrag, Umwandlung sowie den geladenen Einsätzen des gewählten Monats – inkl. Einsatzhistorie.</p>
         <div id="kasseClientList" style="margin-top:10px;"></div>
       </div>
     </section>
@@ -587,27 +592,61 @@
       } catch (e) { showNotice('docMsg', `⚠️ ${e.message}`, true); }
     }
 
+    function getClientEntries(clientName, monthKey) {
+      const target = String(clientName || '').trim().toLowerCase();
+      return (entries || [])
+        .filter(e => String(e.clientName || '').trim().toLowerCase() === target)
+        .filter(e => !monthKey || String(e.date || '').startsWith(monthKey))
+        .slice()
+        .sort((a, b) => (String(b.date || '') + ' ' + String(b.startTime || '')).localeCompare(String(a.date || '') + ' ' + String(a.startTime || '')));
+    }
+
     function calcClientBudget(client, monthKey) {
       const rate = Math.max(0.01, parseNum(client.hourlyRate, cfg.defaultHourlyRate || 35.50));
       const pg = parseNum(client.careGrade, 0);
       const total = (pg >= 1 ? parseNum(cfg.entlastungsbetrag, 131) : 0) + parseNum(client.carryoverBudget, 0) + parseNum(client.customConversionAmount, 0);
-      const spent = (entries || []).reduce((sum, e) => {
-        if (String(e.clientName || '').trim().toLowerCase() !== String(client.name || '').trim().toLowerCase()) return sum;
-        if (monthKey && !String(e.date || '').startsWith(monthKey)) return sum;
+      const clientEntries = getClientEntries(client.name, monthKey);
+      const spent = clientEntries.reduce((sum, e) => {
         const hours = (e.hoursDecimal !== undefined && e.hoursDecimal !== '') ? parseNum(e.hoursDecimal, 0) : parseNum(e.durationMinutes, 0) / 60;
         const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, NaN) : (hours * parseNum(e.hourlyRate, rate)) + parseNum(e.travelFee, 0);
         return sum + (Number.isFinite(amt) ? amt : 0);
       }, 0);
       const remaining = total - spent;
-      return { total, spent, remaining, remainingHours: remaining / rate, pct: total > 0 ? Math.min(100, Math.max(0, (spent / total) * 100)) : 0, rate };
+      const allEntries = getClientEntries(client.name, '');
+      const lastVisit = allEntries[0] || null;
+      return { total, spent, remaining, remainingHours: remaining / rate, pct: total > 0 ? Math.min(100, Math.max(0, (spent / total) * 100)) : 0, rate, clientEntries, lastVisit };
     }
+
     function renderBudgetPlanner() {
       const monthKey = document.getElementById('budgetMonth').value || currentMonth();
       const box = document.getElementById('kasseClientList');
       if (!clients.length) { box.innerHTML = '<p class="client-meta">Noch keine Kunden.</p>'; return; }
       box.innerHTML = clients.map(c => {
         const b = calcClientBudget(c, monthKey);
-        return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><span class="pill-tag">${b.remaining < 0 ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span></div><div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong>${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div><div class="budget-bar"><div class="budget-fill ${b.remaining < 0 ? 'over' : b.pct >= 85 ? 'warn' : ''}" style="width:${b.pct.toFixed(0)}%"></div></div></div>`;
+        const lastInfo = b.lastVisit
+          ? `Zuletzt vor Ort: <strong>${escapeHtml(b.lastVisit.date || '–')}</strong> · ${escapeHtml(b.lastVisit.staff || '–')}`
+          : 'Noch keine Einsätze erfasst';
+        const historyHtml = b.clientEntries.length
+          ? b.clientEntries.slice(0, 12).map(e => {
+              const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate;
+              return `<div class="history-entry">
+                <strong>${escapeHtml(e.date || '–')}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>
+                ${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong>${fmtEur(amt)}</strong>
+                ${e.notes ? `<div style="color:var(--muted); margin-top:2px;">📝 ${escapeHtml(e.notes)}</div>` : ''}
+              </div>`;
+            }).join('')
+          : '<div class="history-entry" style="color:var(--muted);">Keine Einsätze im gewählten Monat.</div>';
+
+        return `<div class="client-card">
+          <div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><span class="pill-tag">${b.remaining < 0 ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span></div>
+          <div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong>${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div>
+          <div class="client-meta" style="margin-top:4px;">${lastInfo}</div>
+          <div class="budget-bar"><div class="budget-fill ${b.remaining < 0 ? 'over' : b.pct >= 85 ? 'warn' : ''}" style="width:${b.pct.toFixed(0)}%"></div></div>
+          <details class="history-folder">
+            <summary><span>🕒 Einsatzhistorie (${b.clientEntries.length})</span><span>▾</span></summary>
+            <div style="margin-top:6px;">${historyHtml}</div>
+          </details>
+        </div>`;
       }).join('');
     }
 
