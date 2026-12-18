@@ -257,8 +257,8 @@
         <div class="grid-2">
           <div><label for="entryClient">Kunde / Kundin</label><select id="entryClient" onchange="onSelectClient()"><option value="">– Kunde wählen –</option></select></div>
           <div><label for="entryDate">Datum</label><input type="date" id="entryDate" /></div>
-          <div><label for="entryStart">Von</label><input type="time" id="entryStart" /></div>
-          <div><label for="entryEnd">Bis</label><input type="time" id="entryEnd" /></div>
+          <div><label for="entryStart">Von (Ist / Plan)</label><input type="time" id="entryStart" /></div>
+          <div><label for="entryEnd">Bis (Ist / Plan)</label><input type="time" id="entryEnd" /></div>
           <div><label for="entryNetMinutes">Netto-Dauer (Min.)</label><input type="number" id="entryNetMinutes" min="0" value="0" oninput="updateAmountPreview()" /></div>
           <div>
             <label for="entryPauseMinutes">Pause (Min.)</label>
@@ -269,7 +269,7 @@
           <div><label for="entryRate">Stundensatz (€/Std.)</label><input type="number" id="entryRate" step="0.50" value="35.50" oninput="updateAmountPreview()" /></div>
         </div>
         <div id="amountPreview" class="client-meta" style="margin-top:8px; font-weight:700; color:var(--primary-dark);"></div>
-        <div style="margin-top:10px;"><label for="entryNotes">Notizen</label><textarea id="entryNotes"></textarea></div>
+        <div style="margin-top:10px;"><label for="entryNotes">Notizen (inkl. Ist-Zeit &amp; Kalender-Hinweise)</label><textarea id="entryNotes"></textarea></div>
         <div class="sig-box">
           <div class="sig-header"><label style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift</label><button type="button" class="sig-clear-btn" onclick="clearSignature()">🗑️ Löschen</button></div>
           <div style="margin-bottom:8px;"><label for="signerName">Unterschrieben von</label><input type="text" id="signerName" /></div>
@@ -345,6 +345,23 @@
     }
     function fmtEur(n) { return parseNum(n, 0).toFixed(2).replace('.', ',') + ' €'; }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    function appendNoteLine(line) {
+      if (!line) return;
+      const ta = document.getElementById('entryNotes');
+      const cur = String(ta.value || '').trim();
+      if (cur.includes(line)) return;
+      ta.value = cur ? `${cur}\n${line}` : line;
+    }
+
+    function extractServiceFromTitle(title, clientName) {
+      let t = String(title || '').trim();
+      if (clientName) {
+        const re = new RegExp(clientName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        t = t.replace(re, '').trim();
+      }
+      return t || String(title || '').trim();
+    }
 
     function isEventDone(ev) {
       if (!ev) return false;
@@ -491,8 +508,9 @@
       currentEntryId = currentEntryId || ('e_' + Date.now());
       document.getElementById('shiftTimerPanel').style.display = 'block';
       document.getElementById('btnStartShift').disabled = true;
+      const startStr = nowTime();
       document.getElementById('entryDate').value = todayDate();
-      document.getElementById('entryStart').value = nowTime();
+      document.getElementById('entryStart').value = startStr;
       document.getElementById('entryPauseMinutes').value = 0;
       document.getElementById('pauseHint').style.display = 'none';
       persistActiveShiftState();
@@ -522,11 +540,16 @@
       if (timerPaused && pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; }
       const netMin = Math.max(1, Math.round(currentNetMs() / 60000));
       updatePauseUI(pausedTotalMs);
+      const startStr = timerStartMs ? new Date(timerStartMs).toTimeString().slice(0, 5) : (document.getElementById('entryStart').value || nowTime());
+      const endStr = nowTime();
       timerRunning = false; timerPaused = false;
       clearInterval(clockInterval);
       document.getElementById('btnStartShift').disabled = false;
-      document.getElementById('entryEnd').value = nowTime();
+      document.getElementById('entryStart').value = startStr;
+      document.getElementById('entryEnd').value = endStr;
       document.getElementById('entryNetMinutes').value = netMin;
+      const planRange = currentEvent ? `${currentEvent.startTime}–${currentEvent.endTime}` : '';
+      appendNoteLine(`Ist-Zeit: ${startStr}–${endStr}${planRange ? ` (Plan: ${planRange})` : ''}`);
       updateAmountPreview();
       persistActiveShiftState();
     }
@@ -567,12 +590,13 @@
       document.getElementById('entryDate').value = ev.date || todayDate();
       document.getElementById('entryStart').value = ev.startTime || '';
       document.getElementById('entryEnd').value = ev.endTime || '';
-      document.getElementById('entryService').value = ev.description || ev.title || '';
-      document.getElementById('entryPauseMinutes').value = 0;
-      document.getElementById('pauseHint').style.display = 'none';
       const m = findMatchingClient(ev.title);
       document.getElementById('entryClient').value = m ? m.name : '';
       document.getElementById('signerName').value = m ? m.name : '';
+      document.getElementById('entryService').value = extractServiceFromTitle(ev.title, m ? m.name : '');
+      document.getElementById('entryNotes').value = String(ev.description || '').trim();
+      document.getElementById('entryPauseMinutes').value = 0;
+      document.getElementById('pauseHint').style.display = 'none';
       syncDoneUiForCurrentEvent();
       onSelectClient();
       updateAmountPreview();
@@ -590,6 +614,8 @@
       btnStart.classList.remove('reopen');
       document.getElementById('entryDate').value = todayDate();
       document.getElementById('entryStart').value = nowTime();
+      document.getElementById('entryService').value = '';
+      document.getElementById('entryNotes').value = '';
       document.getElementById('entryPauseMinutes').value = 0;
       document.getElementById('pauseHint').style.display = 'none';
       document.getElementById('signerName').value = '';
