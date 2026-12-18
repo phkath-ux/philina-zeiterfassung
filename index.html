@@ -112,11 +112,21 @@
     .nav-btn { background: transparent; color: var(--muted); padding: 6px 2px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; font-weight: 700; }
     .nav-btn span.ico { font-size: 1.15rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; height: 22px; }
     .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .print-sheet { display: none; }
     @media print {
-      .topbar, .bottom-nav, .btn-mini, #budgetMonth, details.history-folder summary span:last-child { display: none !important; }
-      body { background: #fff; padding-bottom: 0; }
-      .card { box-shadow: none; border: 1px solid #ccc; }
+      body.print-single-client > :not(.print-sheet) { display: none !important; }
+      body.print-single-client .print-sheet { display: block !important; padding: 24px; background: #fff; color: #111; }
+      body:not(.print-single-client) .topbar,
+      body:not(.print-single-client) .bottom-nav,
+      body:not(.print-single-client) .btn-mini,
+      body:not(.print-single-client) #budgetMonth,
+      body:not(.print-single-client) #budgetSearch { display: none !important; }
     }
+    .print-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.88rem; }
+    .print-table th, .print-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+    .print-table th { background: #f3e8ff; color: #3f0e40; }
+    .print-sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 38px; }
+    .print-sig-line { border-top: 1px solid #333; padding-top: 6px; font-size: 0.82rem; color: #333; }
   </style>
 </head>
 <body>
@@ -168,10 +178,9 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input type="month" id="budgetMonth" style="width:auto;" onchange="renderBudgetPlanner()" />
             <button type="button" class="btn-mini" onclick="syncMonthlySummariesToSheet()">☁️ Monatsliste syncen</button>
-            <button type="button" class="btn-mini" onclick="window.print()">🖨️ PDF / Druck</button>
           </div>
         </div>
-        <p style="margin:0; font-size:0.86rem; color:var(--muted);">Rot = verbrauchtes Budget, Grün = verbleibender Rest. Berechnet aus Basis-Budget (§ 45b: 131 €), Übertrag, Umwandlung sowie Einsätzen.</p>
+        <p style="margin:0; font-size:0.86rem; color:var(--muted);">Rot = verbrauchtes Budget, Grün = verbleibender Rest. Für Kasse/Angehörige bitte den jeweiligen Kunden-Leistungsnachweis drucken.</p>
         <div style="margin-top:10px;"><input type="search" id="budgetSearch" placeholder="Suche nach Kunde, Kasse oder Schlüssel-Nr. …" oninput="renderBudgetPlanner()" /></div>
         <div id="kasseClientList" style="margin-top:10px;"></div>
       </div>
@@ -284,6 +293,8 @@
     </section>
   </div>
 
+  <div id="printSheet" class="print-sheet"></div>
+
   <div id="shiftDetailOverlay" class="detail-overlay">
     <div class="detail-header">
       <button type="button" class="back-btn" onclick="closeShiftDetail()">← Zurück</button>
@@ -389,6 +400,40 @@
     function keyIconSvg() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2"/><path d="m17 6 3 3"/><path d="m14.5 8.5 2.5 2.5"/></svg>'; }
     function renderKeyBadgeHtml(keyNumber, keyStatus) { const k = String(keyNumber || '').trim(); if (!k) return ''; const st = keyStatus ? ` · ${escapeHtml(keyStatus)}` : ''; return `<span class="key-badge" title="Schlüsselnummer">${keyIconSvg()}<span>Nr. ${escapeHtml(k)}${st}</span></span>`; }
     function eventDoneKey(ev) { return ev ? [String(ev.date || ''), String(ev.calendarName || ''), String(ev.title || '').trim().toLowerCase()].join('|') : ''; }
+
+    function printClientStatement(clientIdx) {
+      const c = clients[clientIdx]; if (!c) return;
+      const monthKey = document.getElementById('budgetMonth').value || currentMonth();
+      const b = calcClientBudget(c, monthKey);
+      const rowsHtml = b.clientEntries.map(e => {
+        const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate;
+        return `<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''}</td><td>${escapeHtml(e.serviceType || 'Einsatz')}</td><td>${escapeHtml(e.staff || '–')}</td><td>${parseNum(e.durationMinutes, 0)} Min.</td><td>${fmtEur(amt)}</td><td>${e.signerName ? '✓ ' + escapeHtml(e.signerName) : '–'}</td></tr>`;
+      }).join('') || '<tr><td colspan="7">Keine Einsätze im gewählten Monat.</td></tr>';
+
+      const sheet = document.getElementById('printSheet');
+      sheet.innerHTML = `
+        <h2 style="margin:0 0 4px; color:#3f0e40;">PhiLina – Monatlicher Leistungsnachweis</h2>
+        <div style="color:#555; font-size:0.9rem;">Philipp Kath &amp; Zhaklina Pavlovska-Mitreva GbR · Monat: <strong>${escapeHtml(fmtDateDE(monthKey + '-01').slice(3))}</strong></div>
+        <hr style="margin:12px 0;">
+        <div><strong>Kunde/Kundin:</strong> ${escapeHtml(c.name)} · <strong>Pflegegrad:</strong> PG ${escapeHtml(String(c.careGrade || 0))}</div>
+        <div><strong>Anschrift:</strong> ${escapeHtml(c.address || '–')}</div>
+        <div><strong>Pflegekasse:</strong> ${escapeHtml(c.insuranceName || '–')} · <strong>Vers.-Nr.:</strong> ${escapeHtml(c.insuranceNumber || '–')}</div>
+        <div style="margin-top:8px;"><strong>Budget:</strong> ${fmtEur(b.total)} · <strong>Verbraucht:</strong> ${fmtEur(b.spent)} (${b.rawPct.toFixed(1).replace('.', ',')} %) · <strong>Restbudget:</strong> ${fmtEur(b.remaining)}</div>
+        <table class="print-table">
+          <thead><tr><th>Datum</th><th>Zeit</th><th>Leistung</th><th>Mitarbeiter</th><th>Dauer</th><th>Betrag</th><th>Unterschrift</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="print-sig-grid">
+          <div class="print-sig-line">Datum, Unterschrift PhiLina GbR</div>
+          <div class="print-sig-line">Datum, Unterschrift Kunde / Betreuer</div>
+        </div>
+      `;
+      document.body.classList.add('print-single-client');
+      const cleanup = () => { document.body.classList.remove('print-single-client'); window.removeEventListener('afterprint', cleanup); };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    }
 
     function updateQueueBadge() { const el = document.getElementById('queueBadge'); if (el) el.textContent = `Warteschlange: ${pendingQueue.length}`; }
     function enqueueAction(payload) { pendingQueue.push(payload); saveJson(KEYS.queue, pendingQueue); updateQueueBadge(); }
@@ -562,11 +607,12 @@
       const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.guardianName].some(v => String(v || '').toLowerCase().includes(q)));
       if (!filtered.length) { box.innerHTML = '<p class="client-meta">Keine passenden Kunden.</p>'; return; }
       box.innerHTML = filtered.map(c => {
+        const idx = clients.indexOf(c);
         const b = calcClientBudget(c, monthKey), lowBudget = b.total > 0 && (b.remaining / b.total) < 0.2, isOver = b.remaining < 0;
         const lastInfo = b.lastVisit ? `Zuletzt vor Ort: <strong>${escapeHtml(fmtDateDE(b.lastVisit.date))}</strong> · ${escapeHtml(b.lastVisit.staff || '–')}` : 'Noch keine Einsätze erfasst';
         const pctText = `${b.rawPct.toFixed(1).replace('.', ',')} %`;
         const historyHtml = b.clientEntries.length ? b.clientEntries.slice(0, 12).map(e => { const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate; return `<div class="history-entry"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong class="spent-eur">${fmtEur(amt)}</strong>${e.notes ? `<div style="color:var(--muted); margin-top:2px;">📝 ${escapeHtml(e.notes)}</div>` : ''}</div>`; }).join('') : '<div class="history-entry" style="color:var(--muted);">Keine Einsätze im gewählten Monat.</div>';
-        return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${lowBudget ? '<span class="warn-pill">&lt; 20 % Rest</span>' : ''}<span class="pill-tag">${isOver ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span></div></div><div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong class="spent-eur">${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div><div class="client-meta" style="margin-top:4px;">${lastInfo}</div><div class="budget-row"><div class="budget-bar ${isOver ? 'over' : ''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver ? 0 : b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div><details class="history-folder"><summary><span>🕒 Einsatzhistorie (${b.clientEntries.length})</span><span>▾</span></summary><div style="margin-top:6px;">${historyHtml}</div></details></div>`;
+        return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${lowBudget ? '<span class="warn-pill">&lt; 20 % Rest</span>' : ''}<span class="pill-tag">${isOver ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span><button type="button" class="btn-mini" onclick="printClientStatement(${idx})">📄 Leistungsnachweis</button></div></div><div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong class="spent-eur">${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div><div class="client-meta" style="margin-top:4px;">${lastInfo}</div><div class="budget-row"><div class="budget-bar ${isOver ? 'over' : ''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver ? 0 : b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div><details class="history-folder"><summary><span>🕒 Einsatzhistorie (${b.clientEntries.length})</span><span>▾</span></summary><div style="margin-top:6px;">${historyHtml}</div></details></div>`;
       }).join('');
     }
 
