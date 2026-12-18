@@ -328,6 +328,28 @@
       return `<span class="key-badge" title="Schlüsselnummer">${keyIconSvg()}<span>Nr. ${escapeHtml(k)}</span></span>`;
     }
 
+    function eventDoneKey(ev) {
+      if (!ev) return '';
+      return [String(ev.date || ''), String(ev.calendarName || ''), String(ev.title || '').trim().toLowerCase()].join('|');
+    }
+
+    function markEventDoneInStore(ev) {
+      if (!ev) return;
+      const keys = new Set(doneEventIds);
+      if (ev.id) keys.add(String(ev.id));
+      const dk = eventDoneKey(ev);
+      if (dk) keys.add(dk);
+      doneEventIds = Array.from(keys);
+      saveJson(KEYS.doneIds, doneEventIds);
+    }
+
+    function unmarkEventDoneInStore(ev) {
+      if (!ev) return;
+      const dk = eventDoneKey(ev);
+      doneEventIds = doneEventIds.filter(x => x !== String(ev.id || '') && x !== dk);
+      saveJson(KEYS.doneIds, doneEventIds);
+    }
+
     function mapCalendarNameToStaff(calName) {
       const s = String(calName || '').toLowerCase();
       if (s.includes('tandem')) return 'Tandem (Philipp & Zhaklina)';
@@ -410,7 +432,9 @@
 
     function isEventDone(ev) {
       if (!ev) return false;
-      if (ev.id && doneEventIds.includes(ev.id)) return true;
+      if (ev.id && doneEventIds.includes(String(ev.id))) return true;
+      const dk = eventDoneKey(ev);
+      if (dk && doneEventIds.includes(dk)) return true;
       const evTitle = String(ev.title || '').trim().toLowerCase();
       return (entries || []).some(e => {
         if (ev.id && e.calendarEventId && String(e.calendarEventId) === String(ev.id)) return true;
@@ -443,15 +467,13 @@
 
     function toggleCurrentEventDone() {
       if (!currentEvent || !currentEvent.id) return;
-      const id = currentEvent.id;
       if (isEventDone(currentEvent)) {
-        doneEventIds = doneEventIds.filter(x => x !== id);
-        entries = (entries || []).filter(e => !(e.calendarEventId === id || (e.date === currentEvent.date && String(currentEvent.title || '').toLowerCase().includes(String(e.clientName || '').toLowerCase()))));
+        unmarkEventDoneInStore(currentEvent);
+        entries = (entries || []).filter(e => !(e.calendarEventId === currentEvent.id || (e.date === currentEvent.date && String(currentEvent.title || '').toLowerCase().includes(String(e.clientName || '').toLowerCase()))));
         saveJson(KEYS.entries, entries);
-      } else if (!doneEventIds.includes(id)) {
-        doneEventIds.push(id);
+      } else {
+        markEventDoneInStore(currentEvent);
       }
-      saveJson(KEYS.doneIds, doneEventIds);
       syncDoneUiForCurrentEvent();
       renderCalendarEvents();
       renderBudgetPlanner();
@@ -723,10 +745,7 @@
         const idx = entries.findIndex(x => x.id === entry.id);
         if (idx >= 0) entries[idx] = entry; else entries.unshift(entry);
         saveJson(KEYS.entries, entries);
-        if (currentEvent && currentEvent.id && !doneEventIds.includes(currentEvent.id)) {
-          doneEventIds.push(currentEvent.id);
-          saveJson(KEYS.doneIds, doneEventIds);
-        }
+        if (currentEvent) markEventDoneInStore(currentEvent);
         syncDoneUiForCurrentEvent();
         renderCalendarEvents();
         renderBudgetPlanner();
