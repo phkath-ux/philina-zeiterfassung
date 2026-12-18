@@ -29,6 +29,10 @@
 
     * { box-sizing: border-box; }
 
+    html, body {
+      overscroll-behavior-y: none;
+    }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -76,6 +80,24 @@
 
     .cloud-dot { width: 9px; height: 9px; border-radius: 50%; background: #f5b041; }
     .cloud-dot.ok { background: #2ecc71; }
+
+    .active-shift-bar {
+      background: #1e8449;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 72px;
+      z-index: 25;
+      cursor: pointer;
+    }
+
+    .active-shift-bar.visible { display: flex; }
 
     .container {
       max-width: 760px; margin: 14px auto 0; padding: 0 14px;
@@ -145,8 +167,8 @@
 
     .detail-overlay {
       position: fixed; inset: 0; background: var(--bg);
-      z-index: 60; overflow-y: auto; display: none;
-      padding-bottom: 36px;
+      z-index: 60; overflow-y: auto; overscroll-behavior-y: contain;
+      display: none; padding-bottom: 36px;
     }
 
     .detail-overlay.open { display: block; }
@@ -339,6 +361,11 @@
     </button>
   </header>
 
+  <div id="activeShiftBar" class="active-shift-bar" onclick="reopenActiveShift()">
+    <span id="activeShiftBarText">▶ Laufender Einsatz aktiv</span>
+    <span>Öffnen →</span>
+  </div>
+
   <div class="container">
     <!-- TAB 1: TO-DO LISTE AUS GOOGLE KALENDER -->
     <section id="tab-einsatz" class="tab-panel active">
@@ -454,7 +481,7 @@
           <span class="pill-tag">GbR</span>
         </div>
         <p style="margin:0; font-size:0.88rem; color:var(--muted);">
-          Alle synchronisierten Einsätze und Fahrten werden automatisch in der Google-Tabelle <strong>PhiLina_Zeiterfassung_und_Abrechnung_GbR</strong> im Drive-Ordner <strong>PhiLina_Leistungsnachweise_App</strong> gespeichert (Unterschriften als PNG unter <strong>Kunden_Unterschriften</strong>).
+          Alle synchronisierten Einsätze und Fahrten werden automatisch in der Google-Tabelle <strong>PhiLina_Zeiterfassung_und_Abrechnung_GbR</strong> im Drive-Ordner <strong>PhiLina_Leistungsnachweise_App</strong> gespeichert (Unterschriften als PNG unter <strong>Kunden_Unterschriften</strong>). Nachträgliche Zeitkorrekturen überschreiben den bestehenden Eintrag sauber im Sheet.
         </p>
       </div>
     </section>
@@ -579,9 +606,13 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">📝 Abschließen &amp; unterschreiben</h2>
-          <span class="pill-tag">Abrechnung</span>
+          <h2 class="card-title">📝 Zeiten &amp; Unterschrift</h2>
+          <span class="pill-tag">Korrigierbar</span>
         </div>
+
+        <p style="margin:0 0 8px; font-size:0.8rem; color:var(--muted);">
+          Falls der Akku leer war oder Zeiten korrigiert werden müssen, kannst du <strong>Von</strong>, <strong>Bis</strong>, <strong>Netto-Dauer</strong> und <strong>Pause</strong> jederzeit anpassen – beim Speichern wird der Eintrag im Google Sheet sauber aktualisiert.
+        </p>
 
         <label>Durchführende Person(en)</label>
         <div class="chip-row" id="staffChips">
@@ -593,43 +624,43 @@
         <div class="grid-2">
           <div>
             <label for="entryClient">Kunde / Kundin</label>
-            <select id="entryClient" onchange="onSelectClient()">
+            <select id="entryClient" onchange="onSelectClient(); persistDraftState();">
               <option value="">– Kunde wählen –</option>
             </select>
           </div>
           <div>
             <label for="entryDate">Datum</label>
-            <input type="date" id="entryDate" />
+            <input type="date" id="entryDate" onchange="persistDraftState()" />
           </div>
           <div>
-            <label for="entryStart">Von</label>
-            <input type="time" id="entryStart" />
+            <label for="entryStart">Von (tatsächlich)</label>
+            <input type="time" id="entryStart" onchange="recalcMinutesFromRange(); persistDraftState();" />
           </div>
           <div>
-            <label for="entryEnd">Bis</label>
-            <input type="time" id="entryEnd" />
+            <label for="entryEnd">Bis (tatsächlich)</label>
+            <input type="time" id="entryEnd" onchange="recalcMinutesFromRange(); persistDraftState();" />
           </div>
           <div>
             <label for="entryNetMinutes">Netto-Dauer (Minuten)</label>
-            <input type="number" id="entryNetMinutes" min="0" value="0" />
+            <input type="number" id="entryNetMinutes" min="0" value="0" onchange="persistDraftState()" />
           </div>
           <div>
             <label for="entryPauseMinutes">Pause (Minuten)</label>
-            <input type="number" id="entryPauseMinutes" min="0" value="0" />
+            <input type="number" id="entryPauseMinutes" min="0" value="0" onchange="recalcMinutesFromRange(); persistDraftState();" />
           </div>
           <div>
             <label for="entryService">Leistung / Aufgabe</label>
-            <input type="text" id="entryService" placeholder="z. B. Spazieren / Einkauf / Haushalt" />
+            <input type="text" id="entryService" placeholder="z. B. Spazieren / Einkauf / Haushalt" onchange="persistDraftState()" />
           </div>
           <div>
             <label for="entryRate">Stundensatz (€/Std.)</label>
-            <input type="number" id="entryRate" step="0.50" value="35.50" />
+            <input type="number" id="entryRate" step="0.50" value="35.50" onchange="persistDraftState()" />
           </div>
         </div>
 
         <div style="margin-top:10px;">
           <label for="entryNotes">Notizen</label>
-          <textarea id="entryNotes" placeholder="Besonderheiten, Pausenhinweise, Einkaufsliste..."></textarea>
+          <textarea id="entryNotes" placeholder="Besonderheiten, Pausenhinweise, Einkaufsliste..." onchange="persistDraftState()"></textarea>
         </div>
 
         <div class="sig-box">
@@ -639,7 +670,7 @@
           </div>
           <div style="margin-bottom:8px;">
             <label for="signerName">Unterschrieben von (Name)</label>
-            <input type="text" id="signerName" placeholder="Name der unterzeichnenden Person" />
+            <input type="text" id="signerName" placeholder="Name der unterzeichnenden Person" onchange="persistDraftState()" />
           </div>
           <div class="sig-canvas-wrap">
             <canvas id="signatureCanvas"></canvas>
@@ -677,7 +708,8 @@
       cfg: 'philina_v2_cfg',
       clients: 'philina_v2_clients',
       queue: 'philina_v2_trip_queue',
-      doneIds: 'philina_v2_done_events'
+      doneIds: 'philina_v2_done_events',
+      shiftState: 'philina_v2_active_shift'
     };
 
     let cfg = loadJson(KEYS.cfg, {
@@ -694,6 +726,7 @@
     let calendarEvents = [];
     let currentCalendarFilter = 'Alle';
     let currentEvent = null;
+    let currentEntryId = null;
     let editingClientId = null;
 
     let activeStaff = 'Philipp Kath';
@@ -720,825 +753,4 @@
       const ratio = window.devicePixelRatio || 1;
       const snapshot = hasSignature ? sigCanvas.toDataURL('image/png') : null;
       sigCanvas.width = Math.round(rect.width * ratio);
-      sigCanvas.height = Math.round(150 * ratio);
-      sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      sigCtx.lineWidth = 2.4;
-      sigCtx.lineCap = 'round';
-      sigCtx.lineJoin = 'round';
-      sigCtx.strokeStyle = '#1f1122';
-      if (snapshot) {
-        const img = new Image();
-        img.onload = () => sigCtx.drawImage(img, 0, 0, rect.width, 150);
-        img.src = snapshot;
-      }
-    }
-
-    function getCanvasPoint(e) {
-      const rect = sigCanvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
-
-    sigCanvas.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      sigCanvas.setPointerCapture(e.pointerId);
-      isDrawing = true;
-      const pt = getCanvasPoint(e);
-      sigCtx.beginPath();
-      sigCtx.moveTo(pt.x, pt.y);
-    });
-
-    sigCanvas.addEventListener('pointermove', (e) => {
-      if (!isDrawing) return;
-      e.preventDefault();
-      const pt = getCanvasPoint(e);
-      sigCtx.lineTo(pt.x, pt.y);
-      sigCtx.stroke();
-      hasSignature = true;
-    });
-
-    function endDrawing(e) {
-      if (!isDrawing) return;
-      isDrawing = false;
-      sigCtx.closePath();
-      if (e && sigCanvas.hasPointerCapture && sigCanvas.hasPointerCapture(e.pointerId)) {
-        sigCanvas.releasePointerCapture(e.pointerId);
-      }
-    }
-
-    sigCanvas.addEventListener('pointerup', endDrawing);
-    sigCanvas.addEventListener('pointercancel', endDrawing);
-    window.addEventListener('resize', resizeSignatureCanvas);
-
-    function clearSignature() {
-      const rect = sigCanvas.getBoundingClientRect();
-      sigCtx.clearRect(0, 0, rect.width, rect.height || 150);
-      hasSignature = false;
-    }
-
-    function getSignatureDataUrl() {
-      return hasSignature ? sigCanvas.toDataURL('image/png') : '';
-    }
-
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (_) { return fallback; }
-    }
-
-    function saveJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-    }
-
-    function nowTime() {
-      const d = new Date();
-      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    }
-
-    function todayDate() {
-      const d = new Date();
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    }
-
-    function formatTelHref(phone) {
-      return 'tel:' + String(phone || '').replace(/[^0-9+]/g, '');
-    }
-
-    // Smarteres Kunden-Matching (ignoriert z. B. "(Muster)" / "Muster" am Ende)
-    function findMatchingClient(title) {
-      const titleClean = String(title || '').toLowerCase().trim();
-      if (!titleClean) return null;
-
-      // 1. Exakter Teilstring-Treffer
-      let match = clients.find(c => {
-        const n = String(c.name || '').toLowerCase().trim();
-        return n && titleClean.includes(n);
-      });
-      if (match) return match;
-
-      // 2. Ohne "(Muster)" oder "Muster" am Ende
-      match = clients.find(c => {
-        const base = String(c.name || '').toLowerCase().replace(/\(muster\)/g, '').replace(/\bmuster\b/g, '').trim();
-        return base.length >= 3 && titleClean.includes(base);
-      });
-      if (match) return match;
-
-      // 3. Mindestens Vor- und Nachname als Wörter im Titel
-      match = clients.find(c => {
-        const parts = String(c.name || '').toLowerCase().replace(/\(muster\)/g, '').replace(/\bmuster\b/g, '').trim().split(/\s+/).filter(Boolean);
-        return parts.length >= 2 && parts.every(p => titleClean.includes(p));
-      });
-      return match || null;
-    }
-
-    function setCloudStatus(isOk, labelText) {
-      document.getElementById('cloudDot').classList.toggle('ok', !!isOk);
-      document.getElementById('cloudLabel').textContent = labelText || (isOk ? 'Cloud OK' : 'Lokal');
-    }
-
-    function switchTab(tabName) {
-      closeShiftDetail();
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const panel = document.getElementById('tab-' + tabName);
-      const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
-      if (panel) panel.classList.add('active');
-      if (navBtn) navBtn.classList.add('active');
-    }
-
-    function setCalendarFilter(filter) {
-      currentCalendarFilter = filter;
-      document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === filter);
-      });
-      renderCalendarEvents();
-    }
-
-    function calendarBadgeClass(calName) {
-      const n = String(calName || '').toLowerCase();
-      if (n.includes('zhaki')) return 'badge-zhaki';
-      if (n.includes('tandem')) return 'badge-tandem';
-      return 'badge-philipp';
-    }
-
-    function renderCalendarEvents() {
-      const list = document.getElementById('upcomingCalendarList');
-      const filtered = (calendarEvents || []).filter(ev => {
-        if (currentCalendarFilter === 'Alle') return true;
-        return String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase();
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = `<p style="color:var(--muted); margin:6px 0 0; font-size:0.9rem;">Keine geplanten Termine für „${escapeHtml(currentCalendarFilter)}“ in den nächsten 14 Tagen.</p>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(ev => {
-        const realIdx = calendarEvents.indexOf(ev);
-        const isDone = doneEventIds.includes(ev.id);
-        const calLabel = ev.calendarName || 'Philipp';
-        return `
-          <div class="todo-item ${isDone ? 'done' : ''}" onclick="openShiftDetail(${realIdx})">
-            <div class="todo-top">
-              <div class="todo-title">${isDone ? '✅ ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div>
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                <span class="pill-tag ${calendarBadgeClass(calLabel)}">${escapeHtml(calLabel)}</span>
-                ${isDone ? '<span class="pill-tag badge-done">Erledigt</span>' : ''}
-              </div>
-            </div>
-            <div class="todo-meta">
-              🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr
-              ${ev.location ? `<br>📍 ${escapeHtml(ev.location)}` : ''}
-            </div>
-            ${ev.description ? `<div class="todo-task">📝 ${escapeHtml(ev.description)}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openShiftDetail(idx) {
-      const ev = calendarEvents[idx];
-      if (!ev) return;
-      currentEvent = ev;
-
-      const calLabel = ev.calendarName || 'Philipp';
-      document.getElementById('detailTitle').textContent = ev.title || 'Einsatz';
-      document.getElementById('detailSubtitle').textContent = `${ev.date} · ${ev.startTime}–${ev.endTime} Uhr (${calLabel})`;
-
-      const badge = document.getElementById('detailCalendarBadge');
-      const isDone = doneEventIds.includes(ev.id);
-      badge.textContent = isDone ? '✅ Erledigt' : calLabel;
-      badge.className = 'pill-tag ' + (isDone ? 'badge-done' : calendarBadgeClass(calLabel));
-
-      document.getElementById('entryDate').value = ev.date || todayDate();
-      document.getElementById('entryStart').value = ev.startTime || '';
-      document.getElementById('entryEnd').value = ev.endTime || '';
-      document.getElementById('entryService').value = ev.description || ev.title || '';
-      document.getElementById('entryMsg').style.display = 'none';
-      document.getElementById('tripMsg').style.display = 'none';
-
-      let targetStaff = 'Philipp Kath';
-      if (calLabel === 'Zhaki') targetStaff = 'Zhaklina Pavlovska-Mitreva';
-      else if (calLabel === 'Tandem') targetStaff = 'Tandem (Philipp & Zhaklina)';
-      document.querySelectorAll('#staffChips .staff-chip').forEach(btn => {
-        const match = btn.dataset.staff === targetStaff;
-        btn.classList.toggle('active', match);
-        if (match) activeStaff = btn.dataset.staff;
-      });
-
-      const taskBox = document.getElementById('detailTaskBox');
-      if (ev.description) {
-        taskBox.style.display = 'block';
-        taskBox.textContent = '📝 Aufgabe: ' + ev.description;
-      } else {
-        taskBox.style.display = 'none';
-      }
-
-      document.getElementById('tripStartAddr').value = cfg.homeAddr || '';
-      document.getElementById('tripEndAddr').value = ev.location || '';
-
-      const matched = findMatchingClient(ev.title);
-      if (matched) {
-        document.getElementById('entryClient').value = matched.name;
-        onSelectClient();
-      } else {
-        document.getElementById('entryClient').value = '';
-        document.getElementById('detailCallBtn').style.display = 'none';
-        document.getElementById('clientAlertBox').style.display = 'none';
-      }
-
-      document.getElementById('detailPlannedInfo').innerHTML =
-        `Geplante Zeit: <strong>${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</strong>` +
-        (ev.location ? `<br>📍 ${escapeHtml(ev.location)}` : '');
-
-      document.getElementById('shiftDetailOverlay').classList.add('open');
-      requestAnimationFrame(resizeSignatureCanvas);
-    }
-
-    function openUnplannedShift() {
-      currentEvent = null;
-      document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz';
-      document.getElementById('detailSubtitle').textContent = todayDate() + ' · Spontan';
-      const badge = document.getElementById('detailCalendarBadge');
-      badge.textContent = 'Manuell';
-      badge.className = 'pill-tag';
-      document.getElementById('detailPlannedInfo').textContent = 'Spontaner Einsatz ohne Kalendertermin.';
-      document.getElementById('detailTaskBox').style.display = 'none';
-      document.getElementById('detailCallBtn').style.display = 'none';
-      document.getElementById('clientAlertBox').style.display = 'none';
-      document.getElementById('entryDate').value = todayDate();
-      document.getElementById('entryStart').value = nowTime();
-      document.getElementById('entryEnd').value = '';
-      document.getElementById('entryService').value = '';
-      document.getElementById('tripStartAddr').value = cfg.homeAddr || '';
-      document.getElementById('tripEndAddr').value = '';
-      document.getElementById('entryMsg').style.display = 'none';
-      document.getElementById('shiftDetailOverlay').classList.add('open');
-      requestAnimationFrame(resizeSignatureCanvas);
-    }
-
-    function closeShiftDetail() {
-      document.getElementById('shiftDetailOverlay').classList.remove('open');
-    }
-
-    function getSelectedClientObj() {
-      const name = document.getElementById('entryClient').value;
-      return clients.find(c => c.name === name) || null;
-    }
-
-    function showClientAlert(clientObj, phaseLabel) {
-      const box = document.getElementById('clientAlertBox');
-      const note = (clientObj && (clientObj.notes || clientObj.note || '')).trim();
-      if (!clientObj || !note) { box.style.display = 'none'; return; }
-      box.innerHTML = `<strong>⚠️ Hinweis (${escapeHtml(phaseLabel)}) – ${escapeHtml(clientObj.name)}:</strong><br>${escapeHtml(note)}`;
-      box.style.display = 'block';
-    }
-
-    function onSelectClient() {
-      const c = getSelectedClientObj();
-      const callBtn = document.getElementById('detailCallBtn');
-      if (!c) {
-        callBtn.style.display = 'none';
-        document.getElementById('clientAlertBox').style.display = 'none';
-        return;
-      }
-      if (c.hourlyRate) document.getElementById('entryRate').value = c.hourlyRate;
-      if (!document.getElementById('signerName').value) document.getElementById('signerName').value = c.name;
-      if (c.address && !document.getElementById('tripEndAddr').value) {
-        document.getElementById('tripEndAddr').value = c.address;
-      }
-      if (c.phone) {
-        callBtn.href = formatTelHref(c.phone);
-        callBtn.style.display = 'inline-flex';
-      } else {
-        callBtn.style.display = 'none';
-      }
-      showClientAlert(c, 'Kunde gewählt');
-    }
-
-    function selectStaff(btn) {
-      document.querySelectorAll('#staffChips .staff-chip').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeStaff = btn.dataset.staff || 'Philipp Kath';
-    }
-
-    function selectTripType(btn) {
-      document.querySelectorAll('#tripTypeGroup .trip-type-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      tripType = btn.dataset.type || 'Anfahrt';
-      tripBillable = btn.dataset.billable === 'true';
-
-      const startInput = document.getElementById('tripStartAddr');
-      const endInput = document.getElementById('tripEndAddr');
-      const selectedClient = getSelectedClientObj();
-      if (tripType === 'Anfahrt') {
-        if (!startInput.value && cfg.homeAddr) startInput.value = cfg.homeAddr;
-        if (selectedClient && selectedClient.address) endInput.value = selectedClient.address;
-      } else if (tripType === 'Weiterfahrt') {
-        if (endInput.value) startInput.value = endInput.value;
-      } else if (tripType === 'Einsatzfahrt' && selectedClient && selectedClient.address) {
-        startInput.value = selectedClient.address;
-      }
-    }
-
-    function startShiftTimer() {
-      timerRunning = true; timerPaused = false;
-      timerStartMs = Date.now(); pauseStartMs = null; pausedTotalMs = 0;
-      document.getElementById('shiftTimerPanel').style.display = 'block';
-      document.getElementById('btnStartShift').disabled = true;
-      document.getElementById('entryDate').value = todayDate();
-      document.getElementById('entryStart').value = nowTime();
-      document.getElementById('entryPauseMinutes').value = 0;
-      showClientAlert(getSelectedClientObj(), 'Einsatz gestartet');
-      const pBtn = document.getElementById('btnTogglePause');
-      pBtn.textContent = '⏸ Pause'; pBtn.classList.remove('paused');
-      clearInterval(clockInterval);
-      clockInterval = setInterval(renderClock, 500);
-      renderClock();
-    }
-
-    function togglePause() {
-      if (!timerRunning) return;
-      const pBtn = document.getElementById('btnTogglePause');
-      if (!timerPaused) {
-        timerPaused = true; pauseStartMs = Date.now();
-        pBtn.textContent = '▶ Weiter'; pBtn.classList.add('paused');
-      } else {
-        timerPaused = false;
-        if (pauseStartMs) { pausedTotalMs += (Date.now() - pauseStartMs); pauseStartMs = null; }
-        pBtn.textContent = '⏸ Pause'; pBtn.classList.remove('paused');
-      }
-      renderClock();
-    }
-
-    function currentPausedMs() {
-      let ms = pausedTotalMs;
-      if (timerPaused && pauseStartMs) ms += (Date.now() - pauseStartMs);
-      return ms;
-    }
-
-    function currentNetMs() {
-      if (!timerStartMs) return 0;
-      const ref = (timerPaused && pauseStartMs) ? pauseStartMs : Date.now();
-      return Math.max(0, (ref - timerStartMs) - pausedTotalMs);
-    }
-
-    function renderClock() {
-      const sec = Math.floor(currentNetMs() / 1000);
-      const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const ss = String(sec % 60).padStart(2, '0');
-      document.getElementById('shiftClock').textContent = `${hh}:${mm}:${ss}`;
-      const pMin = Math.round(currentPausedMs() / 60000);
-      document.getElementById('shiftSub').textContent = timerPaused
-        ? `⏸ Pause aktiv – bisherige Pause: ${pMin} Min.`
-        : `▶ Netto-Einsatzzeit läuft – bisherige Pause: ${pMin} Min.`;
-    }
-
-    function stopShiftTimer() {
-      if (!timerRunning) return;
-      if (timerPaused && pauseStartMs) { pausedTotalMs += (Date.now() - pauseStartMs); pauseStartMs = null; }
-      const netMin = Math.max(1, Math.round(currentNetMs() / 60000));
-      const pMin = Math.round(pausedTotalMs / 60000);
-      timerRunning = false; timerPaused = false; clearInterval(clockInterval);
-      document.getElementById('btnStartShift').disabled = false;
-      document.getElementById('entryEnd').value = nowTime();
-      document.getElementById('entryNetMinutes').value = netMin;
-      document.getElementById('entryPauseMinutes').value = pMin;
-      document.getElementById('shiftSub').textContent = `Übernommen: ${netMin} Min. Netto (Pause: ${pMin} Min.)`;
-      showClientAlert(getSelectedClientObj(), 'Einsatz beendet');
-    }
-
-    function startTrip() {
-      const t = nowTime();
-      document.getElementById('tripStartTime').value = t;
-      document.getElementById('taxameterBadge').textContent = `Aktiv (${tripType})`;
-      showNotice('tripMsg', `Fahrt (${tripType}) um ${t} Uhr gestartet.`, false);
-    }
-
-    function openInGoogleMaps() {
-      const origin = document.getElementById('tripStartAddr').value.trim();
-      const dest = document.getElementById('tripEndAddr').value.trim();
-      if (!dest) { showNotice('tripMsg', 'Bitte erst eine Ziel-Adresse eintragen.', true); return; }
-      const url = origin
-        ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=driving`
-        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
-      window.open(url, '_blank', 'noopener');
-    }
-
-    async function stopAndSaveTrip() {
-      const endT = nowTime();
-      document.getElementById('tripEndTime').value = endT;
-      const trip = {
-        id: 't_' + Date.now(),
-        date: document.getElementById('entryDate').value || todayDate(),
-        startTime: document.getElementById('tripStartTime').value || endT,
-        endTime: endT,
-        staff: activeStaff,
-        clientName: document.getElementById('entryClient').value || tripType,
-        tripType: tripType,
-        billable: tripBillable,
-        startAddress: document.getElementById('tripStartAddr').value.trim(),
-        endAddress: document.getElementById('tripEndAddr').value.trim(),
-        distanceKm: routePreview.distanceKm || 0,
-        mapsRouteUrl: routePreview.mapsRouteUrl || '',
-        notes: `Fahrt-Typ: ${tripType}`
-      };
-
-      if (!cfg.gasUrl) {
-        tripQueue.push(trip); saveJson(KEYS.queue, tripQueue); renderTripQueue();
-        showNotice('tripMsg', '⚠️ Fahrt lokal gespeichert – bitte unter „Sync & App“ verbinden.', true);
-        return;
-      }
-
-      try {
-        const res = await fetch(cfg.gasUrl, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ token: cfg.token, action: 'syncTrip', trip })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Fehler beim Senden');
-        setCloudStatus(true, 'Cloud OK');
-        document.getElementById('taxameterBadge').textContent = 'Gespeichert';
-        showNotice('tripMsg', `✅ ${trip.tripType} gespeichert (${Number(data.distanceKm || 0).toFixed(2)} km · ${Number(data.travelFee || 0).toFixed(2)} €).`, false);
-      } catch (err) {
-        setCloudStatus(false, 'Lokal');
-        tripQueue.push(trip); saveJson(KEYS.queue, tripQueue); renderTripQueue();
-        showNotice('tripMsg', `⚠️ Lokal vorgemerkt: ${err.message}`, true);
-      }
-    }
-
-    async function retryTrip(idx) {
-      const item = tripQueue[idx];
-      if (!item || !cfg.gasUrl) return;
-      try {
-        const res = await fetch(cfg.gasUrl, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ token: cfg.token, action: 'syncTrip', trip: item })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Sync fehlgeschlagen');
-        tripQueue.splice(idx, 1); saveJson(KEYS.queue, tripQueue); renderTripQueue();
-        setCloudStatus(true, 'Cloud OK');
-        showNotice('tripMsg', '✅ Vorgemerkte Fahrt übertragen.', false);
-      } catch (err) {
-        showNotice('tripMsg', `Fehler: ${err.message}`, true);
-      }
-    }
-
-    function renderTripQueue() {
-      const box = document.getElementById('queuedTripsList');
-      if (!tripQueue.length) { box.innerHTML = ''; return; }
-      box.innerHTML = tripQueue.map((t, i) => `
-        <div class="queued-trip-box">
-          <strong>${t.date}, ${t.startTime}–${t.endTime} Uhr · ${escapeHtml(t.clientName)} (${t.tripType})</strong><br>
-          <button type="button" class="btn-retry" onclick="retryTrip(${i})">↻ Erneut senden</button>
-        </div>
-      `).join('');
-    }
-
-    async function saveEntry() {
-      const netMin = Number(document.getElementById('entryNetMinutes').value || 0);
-      const pauseMin = Number(document.getElementById('entryPauseMinutes').value || 0);
-      const sigDataUrl = getSignatureDataUrl();
-      const signer = document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value;
-
-      const entry = {
-        id: 'e_' + Date.now(),
-        calendarEventId: currentEvent ? currentEvent.id : '',
-        date: document.getElementById('entryDate').value || todayDate(),
-        startTime: document.getElementById('entryStart').value,
-        endTime: document.getElementById('entryEnd').value,
-        durationMinutes: netMin,
-        pauseMinutes: pauseMin,
-        clientName: document.getElementById('entryClient').value,
-        staff: activeStaff,
-        tandem: activeStaff.includes('Tandem'),
-        serviceType: document.getElementById('entryService').value.trim(),
-        notes: document.getElementById('entryNotes').value.trim(),
-        hourlyRate: Number(document.getElementById('entryRate').value || cfg.defaultHourlyRate || 35.50),
-        startAddress: document.getElementById('tripStartAddr').value.trim(),
-        endAddress: document.getElementById('tripEndAddr').value.trim(),
-        tripType: tripType,
-        billable: tripBillable,
-        signerName: sigDataUrl ? signer : '',
-        signedAt: sigDataUrl ? new Date().toISOString() : '',
-        signatureDataUrl: sigDataUrl
-      };
-
-      if (!cfg.gasUrl) {
-        showNotice('entryMsg', '⚠️ Keine Google Apps Script URL unter „Sync & App“ hinterlegt.', true);
-        return;
-      }
-
-      try {
-        const res = await fetch(cfg.gasUrl, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ token: cfg.token, action: 'syncEntry', entry, syncToCalendar: false })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Fehler beim Speichern');
-
-        if (currentEvent && currentEvent.id && !doneEventIds.includes(currentEvent.id)) {
-          doneEventIds.push(currentEvent.id);
-          saveJson(KEYS.doneIds, doneEventIds);
-          renderCalendarEvents();
-        }
-
-        setCloudStatus(true, 'Cloud OK');
-        clearSignature();
-        showNotice('entryMsg', `✅ Einsatz gespeichert (${netMin} Min. Netto, Pause: ${pauseMin} Min.${data.signatureUrl ? ' · Unterschrift gesichert' : ''}).`, false);
-      } catch (err) {
-        setCloudStatus(false, 'Lokal');
-        showNotice('entryMsg', `⚠️ Sync-Fehler: ${err.message}`, true);
-      }
-    }
-
-    // Adress-Prüfung (Nominatim DE)
-    function formatNominatimAddress(item) {
-      const a = item && item.address ? item.address : {};
-      const street = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].filter(Boolean).join(' ').trim();
-      const city = a.city || a.town || a.village || a.municipality || '';
-      const postcodeCity = [a.postcode || '', city].filter(Boolean).join(' ').trim();
-      const parts = [street, postcodeCity].filter(Boolean);
-      return parts.length ? parts.join(', ') : (item.display_name || '');
-    }
-
-    async function fetchAddressCandidates(query) {
-      const q = String(query || '').trim();
-      if (q.length < 4) return [];
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=5&q=${encodeURIComponent(q)}`;
-      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-      if (!res.ok) throw new Error('Adressdienst nicht erreichbar');
-      const items = await res.json();
-      const seen = new Set();
-      return (items || []).map(it => ({ formatted: formatNominatimAddress(it) })).filter(x => {
-        if (!x.formatted || seen.has(x.formatted)) return false;
-        seen.add(x.formatted);
-        return true;
-      });
-    }
-
-    function renderAddressSuggestions(candidates) {
-      const box = document.getElementById('newClientAddrSuggestions');
-      if (!candidates || !candidates.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-      box.innerHTML = candidates.map(c =>
-        `<button type="button" class="addr-suggestion-item" onclick="applySuggestedAddress(${JSON.stringify(escapeHtml(c.formatted))})">📍 ${escapeHtml(c.formatted)}</button>`
-      ).join('');
-      box.style.display = 'block';
-    }
-
-    function applySuggestedAddress(addr) {
-      const decoded = addr.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-      document.getElementById('newClientAddr').value = decoded;
-      verifiedAddressValue = decoded;
-      renderAddressSuggestions([]);
-      setAddrStatus(`✓ Adresse bestätigt: ${decoded}`, true);
-    }
-
-    function setAddrStatus(msg, isOk) {
-      const el = document.getElementById('newClientAddrStatus');
-      el.textContent = msg;
-      el.className = isOk ? 'addr-status ok' : 'addr-status';
-    }
-
-    async function lookupClientAddress() {
-      const input = document.getElementById('newClientAddr');
-      const q = input.value.trim();
-      if (q.length < 4) { setAddrStatus('Bitte erst Straße, Hausnummer und Ort/PLZ eingeben.', false); return; }
-      setAddrStatus('Suche passende Adresse...', false);
-      try {
-        const candidates = await fetchAddressCandidates(q);
-        if (!candidates.length) { setAddrStatus('Kein Treffer gefunden – bitte Schreibweise prüfen.', false); renderAddressSuggestions([]); return; }
-        if (candidates.length === 1) {
-          input.value = candidates[0].formatted; verifiedAddressValue = candidates[0].formatted;
-          renderAddressSuggestions([]); setAddrStatus(`✓ Adresse bestätigt: ${candidates[0].formatted}`, true);
-        } else {
-          setAddrStatus('Bitte den passenden Vorschlag antippen:', false);
-          renderAddressSuggestions(candidates);
-        }
-      } catch (_) {
-        setAddrStatus('Adressprüfung gerade nicht möglich – Eingabe wird trotzdem übernommen.', false);
-      }
-    }
-
-    async function verifyClientAddress() {
-      const input = document.getElementById('newClientAddr');
-      const q = input.value.trim();
-      if (!q || q === verifiedAddressValue || q.length < 6) return;
-      try {
-        const candidates = await fetchAddressCandidates(q);
-        if (candidates.length === 1 && candidates[0].formatted.toLowerCase() !== q.toLowerCase()) {
-          input.value = candidates[0].formatted; verifiedAddressValue = candidates[0].formatted;
-          setAddrStatus(`✓ Automatisch korrigiert: ${candidates[0].formatted}`, true);
-        } else if (candidates.length > 1) {
-          renderAddressSuggestions(candidates);
-          setAddrStatus('Mehrere Treffer gefunden – bitte einen auswählen:', false);
-        }
-      } catch (_) {}
-    }
-
-    // Kunden anlegen & bearbeiten
-    function openNewClientForm() {
-      editingClientId = null;
-      document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen';
-      document.getElementById('btnSaveClient').textContent = 'Kunde speichern & syncen';
-      document.getElementById('newClientName').value = '';
-      document.getElementById('newClientPG').value = '2';
-      document.getElementById('newClientAddr').value = '';
-      document.getElementById('newClientPhone').value = '';
-      document.getElementById('newClientInsurance').value = '';
-      document.getElementById('newClientInsNr').value = '';
-      document.getElementById('newClientRate').value = Number(cfg.defaultHourlyRate || 35.50);
-      document.getElementById('newClientNotes').value = '';
-      document.getElementById('clientMsg').style.display = 'none';
-      document.getElementById('newClientForm').style.display = 'block';
-    }
-
-    function editClient(id) {
-      const c = clients.find(x => x.id === id);
-      if (!c) return;
-      editingClientId = c.id;
-      document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name;
-      document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen';
-      document.getElementById('newClientName').value = c.name || '';
-      document.getElementById('newClientPG').value = String(c.careGrade || 0);
-      document.getElementById('newClientAddr').value = c.address || '';
-      document.getElementById('newClientPhone').value = c.phone || '';
-      document.getElementById('newClientInsurance').value = c.insuranceName || '';
-      document.getElementById('newClientInsNr').value = c.insuranceNumber || '';
-      document.getElementById('newClientRate').value = Number(c.hourlyRate || cfg.defaultHourlyRate || 35.50);
-      document.getElementById('newClientNotes').value = c.notes || '';
-      document.getElementById('clientMsg').style.display = 'none';
-      document.getElementById('newClientForm').style.display = 'block';
-      document.getElementById('newClientForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function closeClientForm() {
-      editingClientId = null;
-      document.getElementById('newClientForm').style.display = 'none';
-    }
-
-    async function saveClientForm() {
-      const name = document.getElementById('newClientName').value.trim();
-      if (!name) { showNotice('clientMsg', 'Bitte einen Kundennamen eingeben.', true); return; }
-
-      const existing = editingClientId ? clients.find(x => x.id === editingClientId) : null;
-      const client = {
-        id: existing ? existing.id : ('c_' + Date.now()),
-        name,
-        careGrade: Number(document.getElementById('newClientPG').value || 0),
-        address: document.getElementById('newClientAddr').value.trim(),
-        phone: document.getElementById('newClientPhone').value.trim(),
-        insuranceName: document.getElementById('newClientInsurance').value.trim(),
-        insuranceNumber: document.getElementById('newClientInsNr').value.trim(),
-        hourlyRate: Number(document.getElementById('newClientRate').value || cfg.defaultHourlyRate || 35.50),
-        notes: document.getElementById('newClientNotes').value.trim(),
-        googleContactResourceName: existing ? (existing.googleContactResourceName || '') : ''
-      };
-
-      if (existing) {
-        const idx = clients.findIndex(x => x.id === existing.id);
-        if (idx >= 0) clients[idx] = client;
-      } else {
-        clients.unshift(client);
-      }
-      saveJson(KEYS.clients, clients);
-      renderClients();
-
-      if (!cfg.gasUrl) {
-        showNotice('clientMsg', existing ? 'Änderung lokal gespeichert.' : 'Lokal gespeichert.', false);
-        return;
-      }
-
-      try {
-        const res = await fetch(cfg.gasUrl, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ token: cfg.token, action: 'syncClient', client })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Sync fehlgeschlagen');
-        if (data.googleContactResourceName) {
-          client.googleContactResourceName = data.googleContactResourceName;
-          saveJson(KEYS.clients, clients);
-        }
-        setCloudStatus(true, 'Cloud OK');
-        showNotice('clientMsg', existing
-          ? '✅ Änderungen gespeichert & synchronisiert.'
-          : (data.contactSynced ? '✅ Kunde gespeichert & in Google Kontakte synchronisiert.' : '✅ Kunde in Google Sheets gespeichert.'), false);
-      } catch (err) {
-        showNotice('clientMsg', `⚠️ Lokal gespeichert, Cloud-Sync fehlgeschlagen: ${err.message}`, true);
-      }
-    }
-
-    function renderClients() {
-      const sel = document.getElementById('entryClient');
-      const prevVal = sel.value;
-      sel.innerHTML = '<option value="">– Kunde wählen –</option>';
-      clients.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.name; opt.textContent = c.name;
-        sel.appendChild(opt);
-      });
-      if (prevVal) sel.value = prevVal;
-
-      const cardsHtml = clients.map(c => {
-        const note = (c.notes || c.note || '').trim();
-        const safeId = JSON.stringify(String(c.id || ''));
-        return `
-          <div class="client-card">
-            <div class="client-top">
-              <div><span class="client-name">${escapeHtml(c.name)}</span>${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div>
-            </div>
-            <div class="client-meta">
-              ${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>
-              Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong>${c.insuranceNumber ? ' (' + escapeHtml(c.insuranceNumber) + ')' : ''}<br>
-              Monatsbudget: <strong>131 €</strong> · Satz: <strong>${Number(c.hourlyRate || 35.50).toFixed(2).replace('.', ',')} €/Std.</strong>
-            </div>
-            ${note ? `<div class="client-note-box">⚠️ Hinweis: ${escapeHtml(note)}</div>` : ''}
-            <div class="client-actions">
-              ${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}
-              <button type="button" class="btn-mini" onclick="editClient(${safeId})">✏️ Bearbeiten</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('clientsList').innerHTML = cardsHtml || '<p style="color:var(--muted);">Noch keine Kunden angelegt.</p>';
-      document.getElementById('kasseClientList').innerHTML = cardsHtml;
-    }
-
-    async function connectAndSync() {
-      cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim();
-      cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen';
-      cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim();
-      saveJson(KEYS.cfg, cfg);
-
-      if (!cfg.gasUrl) {
-        setCloudStatus(false, 'Lokal');
-        showNotice('syncMsg', 'Bitte zuerst die Google Apps Script Web-App-URL eintragen.', true);
-        return;
-      }
-
-      try {
-        const url = `${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Verbindung fehlgeschlagen');
-
-        if (data.settings) {
-          if (data.settings.kmPauschale) cfg.kmPauschale = Number(data.settings.kmPauschale);
-          if (data.settings.defaultHourlyRate) cfg.defaultHourlyRate = Number(data.settings.defaultHourlyRate);
-          saveJson(KEYS.cfg, cfg);
-          document.getElementById('kasseKmDisplay').textContent = `${cfg.kmPauschale.toFixed(2).replace('.', ',')} € / km`;
-        }
-
-        if (Array.isArray(data.clients) && data.clients.length > 0) {
-          const localByName = new Map(clients.map(c => [c.name, c]));
-          clients = data.clients.map(remote => ({
-            ...remote,
-            notes: (remote.notes || remote.note || (localByName.get(remote.name) && localByName.get(remote.name).notes) || '')
-          }));
-          saveJson(KEYS.clients, clients);
-          renderClients();
-        }
-
-        if (Array.isArray(data.calendarEvents)) {
-          calendarEvents = data.calendarEvents;
-          renderCalendarEvents();
-        }
-
-        setCloudStatus(true, 'Cloud OK');
-        showNotice('syncMsg', `✅ Verbunden (${clients.length} Kunden, ${calendarEvents.length} Kalendertermine geladen).`, false);
-      } catch (err) {
-        setCloudStatus(false, 'Lokal');
-        showNotice('syncMsg', `⚠️ Verbindung fehlgeschlagen: ${err.message}`, true);
-      }
-    }
-
-    function showNotice(id, text, isWarn) {
-      const el = document.getElementById(id);
-      el.className = isWarn ? 'warn-banner' : 'ok-banner';
-      el.textContent = text;
-      el.style.display = 'block';
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    document.getElementById('cfgGasUrl').value = cfg.gasUrl || '';
-    document.getElementById('cfgToken').value = cfg.token || 'PHILINA-2027-Uelzen';
-    document.getElementById('cfgHomeAddr').value = cfg.homeAddr || '';
-    document.getElementById('entryDate').value = todayDate();
-    document.getElementById('entryRate').value = Number(cfg.defaultHourlyRate || 35.50);
-    document.getElementById('kasseKmDisplay').textContent = `${Number(cfg.kmPauschale || 0.30).toFixed(2).replace('.', ',')} € / km`;
-
-    renderClients();
-    renderTripQueue();
-    if (cfg.gasUrl) connectAndSync(); else setCloudStatus(false, 'Lokal');
-  </script>
-</body>
-</html>
+      sigCanvas
