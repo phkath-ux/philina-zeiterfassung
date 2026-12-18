@@ -39,6 +39,8 @@
     .cal-badge .cal-m { background: #c0392b; color: #fff; width: 100%; text-align: center; font-size: 6px; font-weight: 800; padding: 1px 0; text-transform: uppercase; letter-spacing: 0.3px; }
     .cal-badge .cal-d { color: #221624; font-size: 10px; font-weight: 900; padding-top: 1px; }
     .pill-tag { background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; }
+    .key-badge { display: inline-flex; align-items: center; gap: 5px; background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 800; }
+    .key-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
     .badge-philipp { background: #f3e8ff; color: #6b21a8; } .badge-zhaki { background: #ffe4e6; color: #9f1239; } .badge-tandem { background: #dbeafe; color: #1e40af; } .badge-done { background: #dcfce7; color: #166534; }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-chip { background: #f5eff7; color: var(--primary); border: 1px solid #dfd0e5; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
@@ -87,9 +89,10 @@
     .staff-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .client-card { border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-top: 10px; background: #fcfafd; }
     .client-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .client-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .client-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .client-name { font-weight: 800; font-size: 0.98rem; }
-    .pg-badge { background: #e9d5ff; color: #581c87; border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 800; margin-left: 6px; }
+    .pg-badge { background: #e9d5ff; color: #581c87; border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 800; }
     .budget-bar { height: 8px; border-radius: 999px; background: #ece2f0; overflow: hidden; margin-top: 8px; }
     .budget-fill { height: 100%; background: var(--green); } .budget-fill.warn { background: var(--amber); } .budget-fill.over { background: #c0392b; }
     #newClientForm { display: none; border: 1.5px solid var(--primary); background: #fcf7fd; padding: 14px; border-radius: 14px; margin-bottom: 14px; }
@@ -161,6 +164,7 @@
             <div><label for="newClientPhone">Telefon</label><input type="text" id="newClientPhone" /></div>
             <div><label for="newClientInsurance">Pflegekasse</label><input type="text" id="newClientInsurance" /></div>
             <div><label for="newClientInsNr">Versichertennummer</label><input type="text" id="newClientInsNr" /></div>
+            <div><label for="newClientKeyNumber">Schlüssel-Nr. (Anhänger)</label><input type="text" id="newClientKeyNumber" placeholder="z. B. 01 oder K-12" /></div>
             <div><label for="newClientRate">Stundensatz (€/Std.)</label><input type="number" id="newClientRate" step="0.50" value="35.50" /></div>
             <div><label for="newClientCarryover">Übertrag / Startguthaben (€)</label><input type="number" id="newClientCarryover" step="1" value="0" /></div>
             <div><label for="newClientConversion">Umwandlung (§ 45a, €/Monat)</label><input type="number" id="newClientConversion" step="1" value="0" /></div>
@@ -227,7 +231,13 @@
     </div>
     <div class="container">
       <div class="card">
-        <div class="card-header" style="margin-bottom:8px;"><h2 class="card-title">📋 Einsatz-Infos</h2><span id="detailCalendarBadge" class="pill-tag">Geplant</span></div>
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">📋 Einsatz-Infos</h2>
+          <div class="client-badges">
+            <span id="detailKeyBadge" class="key-badge" style="display:none;"></span>
+            <span id="detailCalendarBadge" class="pill-tag">Geplant</span>
+          </div>
+        </div>
         <div id="detailPlannedInfo" class="client-meta" style="margin-top:0;"></div>
         <div id="detailTaskBox" class="todo-task" style="display:none;"></div>
         <div id="clientAlertBox" class="alert-banner"></div>
@@ -259,10 +269,10 @@
           <div><label for="entryDate">Datum</label><input type="date" id="entryDate" /></div>
           <div><label for="entryStart">Von (Ist / Plan)</label><input type="time" id="entryStart" /></div>
           <div><label for="entryEnd">Bis (Ist / Plan)</label><input type="time" id="entryEnd" /></div>
-          <div><label for="entryNetMinutes">Netto-Dauer (Min.)</label><input type="number" id="entryNetMinutes" min="0" value="0" oninput="updateAmountPreview()" /></div>
+          <div><label for="entryNetMinutes">Netto-Dauer (Min., angefangene Min.)</label><input type="number" id="entryNetMinutes" min="0" value="0" oninput="updateAmountPreview()" /></div>
           <div>
-            <label for="entryPauseMinutes">Pause (Min.)</label>
-            <input type="number" id="entryPauseMinutes" min="0" step="0.1" value="0" />
+            <label for="entryPauseMinutes">Pause (Min., angefangene Min.)</label>
+            <input type="number" id="entryPauseMinutes" min="0" step="1" value="0" />
             <div id="pauseHint" class="pause-hint"></div>
           </div>
           <div><label for="entryService">Leistung / Aufgabe</label><input type="text" id="entryService" /></div>
@@ -306,6 +316,16 @@
       const d = String(now.getDate());
       document.querySelectorAll('.js-cal-m').forEach(el => el.textContent = m);
       document.querySelectorAll('.js-cal-d').forEach(el => el.textContent = d);
+    }
+
+    function keyIconSvg() {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2"/><path d="m17 6 3 3"/><path d="m14.5 8.5 2.5 2.5"/></svg>';
+    }
+
+    function renderKeyBadgeHtml(keyNumber) {
+      const k = String(keyNumber || '').trim();
+      if (!k) return '';
+      return `<span class="key-badge" title="Schlüsselnummer">${keyIconSvg()}<span>Nr. ${escapeHtml(k)}</span></span>`;
     }
 
     function setupCanvas(id) {
@@ -356,10 +376,19 @@
 
     function extractServiceFromTitle(title, clientName) {
       let t = String(title || '').trim();
+      const variants = [];
       if (clientName) {
-        const re = new RegExp(clientName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-        t = t.replace(re, '').trim();
+        variants.push(clientName);
+        const noMuster = clientName.replace(/\(muster\)/gi, '').replace(/\bmuster\b/gi, '').trim();
+        if (noMuster) variants.push(noMuster);
+        noMuster.split(/\s+/).filter(part => part.length >= 3).forEach(part => variants.push(part));
       }
+      variants.sort((a, b) => b.length - a.length);
+      for (const v of variants) {
+        const re = new RegExp(`(^|\\s|-|–|,)*${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|-|–|,)*`, 'gi');
+        t = t.replace(re, ' ').trim();
+      }
+      t = t.replace(/^[-–,:\s]+|[-–,:\s]+$/g, '').trim();
       return t || String(title || '').trim();
     }
 
@@ -417,10 +446,11 @@
       const client = clients.find(c => c.name === document.getElementById('docClient').value);
       const cname = client ? client.name : '[Kunde]';
       const addr = (client && client.address) || '[Anschrift]';
+      const keyNr = (client && client.keyNumber) ? `Schlüssel-Nr.: ${client.keyNumber}\n` : '';
       if (type === 'Datenschutz_DSGVO') {
         document.getElementById('docBody').value = `Einwilligung zur Verarbeitung personenbezogener Daten (DSGVO)\nKunde: ${cname} (${addr})\nZweck: Leistungsnachweise, Pflegekassen-Abrechnung und Terminkoordination durch PhiLina GbR.`;
       } else if (type === 'Schluesseluebergabe') {
-        document.getElementById('docBody').value = `Schlüsselübergabe & Vollmacht\nKunde: ${cname} (${addr})\nÜbergebene Schlüssel/Zugänge bitte hier ergänzen.`;
+        document.getElementById('docBody').value = `Schlüsselübergabe & Vollmacht\nKunde: ${cname} (${addr})\n${keyNr}Übergebene Schlüssel/Zugänge bitte hier ergänzen.`;
       } else {
         document.getElementById('docBody').value = `Betreuungs- & Alltagsbegleitungsvertrag\nAuftragnehmer: PhiLina GbR, Uelzen\nKunde: ${cname} (${addr})\nStundensatz: ${fmtEur((client && client.hourlyRate) || 35.50)}/Std.`;
       }
@@ -487,13 +517,15 @@
     function updateAmountPreview() { const min = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50); document.getElementById('amountPreview').textContent = `Berechnet: ${(min/60).toFixed(2).replace('.', ',')} Std. · ${fmtEur((min/60)*rate)}`; }
     function updatePauseUI(ms) {
       const hint = document.getElementById('pauseHint');
-      const totalSec = Math.round((ms || 0) / 1000);
+      const totalMs = Math.max(0, ms || 0);
+      const totalSec = Math.ceil(totalMs / 1000);
       if (totalSec > 0) {
-        const mins = Math.max(0.1, Number((totalSec / 60).toFixed(1)));
+        const mins = Math.ceil(totalMs / 60000);
         document.getElementById('entryPauseMinutes').value = mins;
-        const mPart = Math.floor(totalSec / 60);
-        const sPart = totalSec % 60;
-        hint.textContent = mPart > 0 ? `Pause erfasst: ${mPart} Min. ${sPart} Sek.` : `Pause erfasst: ${sPart} Sek.`;
+        const rawSec = Math.round(totalMs / 1000);
+        const mPart = Math.floor(rawSec / 60);
+        const sPart = rawSec % 60;
+        hint.textContent = mPart > 0 ? `Pause erfasst: ${mPart} Min. ${sPart} Sek. (aufgerundet ${mins} Min.)` : `Pause erfasst: ${rawSec} Sek. (aufgerundet ${mins} Min.)`;
         hint.style.display = 'block';
       } else {
         hint.style.display = 'none';
@@ -538,7 +570,8 @@
     function stopShiftTimer() {
       if (!timerRunning || !confirm('Laufenden Einsatz jetzt stoppen?')) return;
       if (timerPaused && pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; }
-      const netMin = Math.max(1, Math.round(currentNetMs() / 60000));
+      const netMs = currentNetMs();
+      const netMin = netMs > 0 ? Math.ceil(netMs / 60000) : 0;
       updatePauseUI(pausedTotalMs);
       const startStr = timerStartMs ? new Date(timerStartMs).toTimeString().slice(0, 5) : (document.getElementById('entryStart').value || nowTime());
       const endStr = nowTime();
@@ -606,6 +639,7 @@
     function openUnplannedShift() {
       currentEvent = null; currentEntryId = 'e_' + Date.now();
       document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz';
+      document.getElementById('detailKeyBadge').style.display = 'none';
       document.getElementById('detailCalendarBadge').textContent = 'Ungeplant';
       document.getElementById('alreadyDoneWarn').style.display = 'none';
       document.getElementById('doneToggleRow').style.display = 'none';
@@ -625,9 +659,11 @@
     }
     function onSelectClient() {
       const c = clients.find(x => x.name === document.getElementById('entryClient').value);
-      const call = document.getElementById('detailCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox');
-      if (!c) { call.style.display = alertBox.style.display = budgetBox.style.display = 'none'; return; }
+      const call = document.getElementById('detailCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox'), keyBadge = document.getElementById('detailKeyBadge');
+      if (!c) { call.style.display = alertBox.style.display = budgetBox.style.display = keyBadge.style.display = 'none'; return; }
       document.getElementById('signerName').value = c.name;
+      const k = String(c.keyNumber || '').trim();
+      if (k) { keyBadge.innerHTML = `${keyIconSvg()}<span>Nr. ${escapeHtml(k)}</span>`; keyBadge.style.display = 'inline-flex'; } else keyBadge.style.display = 'none';
       if (c.hourlyRate) document.getElementById('entryRate').value = parseNum(c.hourlyRate, 35.50);
       if (c.phone) { call.href = formatTelHref(c.phone); call.style.display = 'inline-flex'; } else call.style.display = 'none';
       if (c.notes) { alertBox.innerHTML = `<strong>⚠️ Hinweis:</strong> ${escapeHtml(c.notes)}`; alertBox.style.display = 'block'; } else alertBox.style.display = 'none';
@@ -682,11 +718,11 @@
       } catch (e) { showNotice('entryMsg', `⚠️ ${e.message}`, true); }
     }
 
-    function openNewClientForm() { editingClientIndex = -1; document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen'; document.getElementById('btnSaveClient').textContent = 'Kunde speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'none'; ['newClientName','newClientAddr','newClientPhone','newClientInsurance','newClientInsNr','newClientNotes'].forEach(id => document.getElementById(id).value = ''); document.getElementById('newClientPG').value = '2'; document.getElementById('newClientRate').value = parseNum(cfg.defaultHourlyRate, 35.50); document.getElementById('newClientCarryover').value = document.getElementById('newClientConversion').value = 0; document.getElementById('newClientForm').style.display = 'block'; }
-    function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name; document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; const form = document.getElementById('newClientForm'); form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    function openNewClientForm() { editingClientIndex = -1; document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen'; document.getElementById('btnSaveClient').textContent = 'Kunde speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'none'; ['newClientName','newClientAddr','newClientPhone','newClientInsurance','newClientInsNr','newClientKeyNumber','newClientNotes'].forEach(id => document.getElementById(id).value = ''); document.getElementById('newClientPG').value = '2'; document.getElementById('newClientRate').value = parseNum(cfg.defaultHourlyRate, 35.50); document.getElementById('newClientCarryover').value = document.getElementById('newClientConversion').value = 0; document.getElementById('newClientForm').style.display = 'block'; }
+    function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name; document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientKeyNumber').value = c.keyNumber || ''; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; const form = document.getElementById('newClientForm'); form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     function closeClientForm() { editingClientIndex = -1; document.getElementById('newClientForm').style.display = 'none'; }
     async function deleteEditingClient() { if (editingClientIndex < 0) return; const target = clients[editingClientIndex]; if (!target || !confirm(`„${target.name}“ wirklich aus App & Tab „Kunden“ entfernen?`)) return; clients.splice(editingClientIndex, 1); saveJson(KEYS.clients, clients); closeClientForm(); renderClients(); if (cfg.gasUrl) try { await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'deleteClient', client: { id: target.id, name: target.name } }) }); } catch (_) {} }
-    async function saveClientForm() { const name = document.getElementById('newClientName').value.trim(); if (!name) return; const ex = editingClientIndex >= 0 ? clients[editingClientIndex] : null; const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' }; if (ex) clients[editingClientIndex] = client; else clients.unshift(client); saveJson(KEYS.clients, clients); renderClients(); if (!cfg.gasUrl) return; try { const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'syncClient', client }) }); const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler'); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } showNotice('clientMsg', '✅ Gespeichert & synchronisiert.', false); } catch (e) { showNotice('clientMsg', `⚠️ ${e.message}`, true); } }
+    async function saveClientForm() { const name = document.getElementById('newClientName').value.trim(); if (!name) return; const ex = editingClientIndex >= 0 ? clients[editingClientIndex] : null; const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: document.getElementById('newClientKeyNumber').value.trim(), hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' }; if (ex) clients[editingClientIndex] = client; else clients.unshift(client); saveJson(KEYS.clients, clients); renderClients(); if (!cfg.gasUrl) return; try { const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'syncClient', client }) }); const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler'); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } showNotice('clientMsg', '✅ Gespeichert & synchronisiert.', false); } catch (e) { showNotice('clientMsg', `⚠️ ${e.message}`, true); } }
 
     function renderClients() {
       ['entryClient', 'docClient'].forEach(id => {
@@ -695,7 +731,7 @@
         clients.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name; sel.appendChild(o); });
         if (prev) sel.value = prev;
       });
-      document.getElementById('clientsList').innerHTML = clients.map((c, idx) => `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span>${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div><div class="client-meta">${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong> · Satz: <strong>${fmtEur(c.hourlyRate || 35.50)}/Std.</strong></div><div class="client-actions">${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}<button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️ Bearbeiten</button></div></div>`).join('') || '<p class="client-meta">Noch keine Kunden.</p>';
+      document.getElementById('clientsList').innerHTML = clients.map((c, idx) => `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber)}${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div></div><div class="client-meta">${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong> · Satz: <strong>${fmtEur(c.hourlyRate || 35.50)}/Std.</strong></div><div class="client-actions">${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}<button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️ Bearbeiten</button></div></div>`).join('') || '<p class="client-meta">Noch keine Kunden.</p>';
       renderBudgetPlanner();
     }
     document.getElementById('clientsList').addEventListener('click', e => { const btn = e.target.closest('.js-edit-client'); if (!btn) return; e.preventDefault(); editClientByIndex(Number(btn.dataset.clientIdx)); });
@@ -711,7 +747,14 @@
         const res = await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);
         const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler');
         if (data.settings && data.settings.entlastungsbetrag) cfg.entlastungsbetrag = parseNum(data.settings.entlastungsbetrag, 131);
-        if (Array.isArray(data.clients) && data.clients.length) { clients = data.clients.map((c, i) => Object.assign({}, c, { id: c.id || ('c_remote_' + i) })); saveJson(KEYS.clients, clients); }
+        if (Array.isArray(data.clients) && data.clients.length) {
+          const prevKeys = new Map(clients.map(c => [String(c.name || '').trim().toLowerCase(), c.keyNumber]));
+          clients = data.clients.map((c, i) => {
+            const k = c.keyNumber || prevKeys.get(String(c.name || '').trim().toLowerCase()) || '';
+            return Object.assign({}, c, { id: c.id || ('c_remote_' + i), keyNumber: k });
+          });
+          saveJson(KEYS.clients, clients);
+        }
         if (Array.isArray(data.entries)) { entries = data.entries; saveJson(KEYS.entries, entries); }
         renderClients();
         if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; renderCalendarEvents(); }
