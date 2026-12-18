@@ -34,17 +34,23 @@
     .tab-panel.active { display: grid; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 3px 12px rgba(72,16,73,0.05); }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .card-title { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--primary); }
+    .card-title { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--primary); display: inline-flex; align-items: center; gap: 8px; }
+    .cal-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px; background: #fff; border: 1.5px solid #c0392b; overflow: hidden; line-height: 1; flex-shrink: 0; vertical-align: middle; }
+    .cal-badge .cal-m { background: #c0392b; color: #fff; width: 100%; text-align: center; font-size: 6px; font-weight: 800; padding: 1px 0; text-transform: uppercase; letter-spacing: 0.3px; }
+    .cal-badge .cal-d { color: #221624; font-size: 10px; font-weight: 900; padding-top: 1px; }
     .pill-tag { background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; }
     .badge-philipp { background: #f3e8ff; color: #6b21a8; } .badge-zhaki { background: #ffe4e6; color: #9f1239; } .badge-tandem { background: #dbeafe; color: #1e40af; } .badge-done { background: #dcfce7; color: #166534; }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-chip { background: #f5eff7; color: var(--primary); border: 1px solid #dfd0e5; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
     .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .todo-item { border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; margin-top: 10px; background: #fcfafd; cursor: pointer; }
-    .todo-item.done { opacity: 0.72; background: #f4fbf6; border-color: #bbf7d0; }
+    .todo-item.done { opacity: 0.82; background: #f4fbf6; border-color: #bbf7d0; }
     .todo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .todo-title { font-weight: 800; font-size: 1rem; }
     .todo-meta { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    details.done-folder { margin-top: 14px; border: 1.5px solid #bbf7d0; border-radius: 14px; background: #f4fbf6; padding: 10px 12px; }
+    details.done-folder summary { cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #166534; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+    details.done-folder summary::-webkit-details-marker { display: none; }
     .detail-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 60; overflow-y: auto; display: none; padding-bottom: 36px; overscroll-behavior-y: none; }
     .detail-overlay.open { display: block; }
     .detail-header { background: linear-gradient(135deg, #641b65 0%, #481049 100%); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
@@ -69,6 +75,7 @@
     label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #d8c6de; border-radius: 10px; font-size: 0.9rem; background: #fff; color: var(--text); }
     textarea { min-height: 68px; resize: vertical; }
+    .pause-hint { font-size: 0.75rem; color: var(--amber-text); margin-top: 4px; display: none; font-weight: 700; }
     .sig-box { margin-top: 12px; border: 1.5px dashed #cbb2d5; border-radius: 14px; padding: 12px; background: #fcfafd; }
     .sig-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .sig-clear-btn { background: #fff; color: var(--rose-text); border: 1px solid var(--rose-border); border-radius: 9px; padding: 6px 11px; font-size: 0.78rem; }
@@ -87,7 +94,7 @@
     #newClientForm { display: none; border: 1.5px solid var(--primary); background: #fcf7fd; padding: 14px; border-radius: 14px; margin-bottom: 14px; }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px env(safe-area-inset-bottom, 6px); z-index: 40; }
     .nav-btn { background: transparent; color: var(--muted); padding: 6px 2px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; font-weight: 700; }
-    .nav-btn span.ico { font-size: 1.15rem; line-height: 1; }
+    .nav-btn span.ico { font-size: 1.15rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; height: 22px; }
     .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
   </style>
 </head>
@@ -114,7 +121,10 @@
         </div>
       </div>
       <div class="card">
-        <div class="card-header"><h2 class="card-title">📅 Geplante Einsätze</h2><button type="button" class="pill-tag" style="border:none;cursor:pointer;" onclick="connectAndSync()">↻ Aktualisieren</button></div>
+        <div class="card-header">
+          <h2 class="card-title"><span class="cal-badge"><span class="cal-m js-cal-m">DEZ</span><span class="cal-d js-cal-d">18</span></span> Geplante Einsätze</h2>
+          <button type="button" class="pill-tag" style="border:none;cursor:pointer;" onclick="connectAndSync()">↻ Aktualisieren</button>
+        </div>
         <div class="filter-row" id="calendarFilterRow">
           <button type="button" class="filter-chip active" data-filter="Alle" onclick="setCalendarFilter('Alle')">Alle</button>
           <button type="button" class="filter-chip" data-filter="Philipp" onclick="setCalendarFilter('Philipp')">Philipp</button>
@@ -122,6 +132,10 @@
           <button type="button" class="filter-chip" data-filter="Tandem" onclick="setCalendarFilter('Tandem')">Tandem</button>
         </div>
         <div id="upcomingCalendarList"></div>
+        <details id="doneEventsFolder" class="done-folder" style="display:none;">
+          <summary><span id="doneEventsSummary">✅ Beendete Einsätze (0)</span><span>▾</span></summary>
+          <div id="doneCalendarList" style="margin-top:8px;"></div>
+        </details>
         <button type="button" class="btn-outline" style="width:100%; margin-top:14px;" onclick="openUnplannedShift()">+ Ungeplanter Einsatz (ohne Kalendertermin)</button>
       </div>
     </section>
@@ -241,7 +255,11 @@
           <div><label for="entryStart">Von</label><input type="time" id="entryStart" /></div>
           <div><label for="entryEnd">Bis</label><input type="time" id="entryEnd" /></div>
           <div><label for="entryNetMinutes">Netto-Dauer (Min.)</label><input type="number" id="entryNetMinutes" min="0" value="0" oninput="updateAmountPreview()" /></div>
-          <div><label for="entryPauseMinutes">Pause (Min.)</label><input type="number" id="entryPauseMinutes" min="0" value="0" /></div>
+          <div>
+            <label for="entryPauseMinutes">Pause (Min.)</label>
+            <input type="number" id="entryPauseMinutes" min="0" step="0.1" value="0" />
+            <div id="pauseHint" class="pause-hint"></div>
+          </div>
           <div><label for="entryService">Leistung / Aufgabe</label><input type="text" id="entryService" /></div>
           <div><label for="entryRate">Stundensatz (€/Std.)</label><input type="number" id="entryRate" step="0.50" value="35.50" oninput="updateAmountPreview()" /></div>
         </div>
@@ -259,7 +277,10 @@
   </div>
 
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="einsatz" onclick="switchTab('einsatz')"><span class="ico">📅</span><span>Einsätze</span></button>
+    <button type="button" class="nav-btn active" data-tab="einsatz" onclick="switchTab('einsatz')">
+      <span class="ico"><span class="cal-badge"><span class="cal-m js-cal-m">DEZ</span><span class="cal-d js-cal-d">18</span></span></span>
+      <span>Einsätze</span>
+    </button>
     <button type="button" class="nav-btn" data-tab="kasse" onclick="switchTab('kasse')"><span class="ico">🏥</span><span>Pflegekasse</span></button>
     <button type="button" class="nav-btn" data-tab="kunden" onclick="switchTab('kunden')"><span class="ico">👥</span><span>Kunden</span></button>
     <button type="button" class="nav-btn" data-tab="vertraege" onclick="switchTab('vertraege')"><span class="ico">📄</span><span>Verträge</span></button>
@@ -272,6 +293,15 @@
     let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), doneEventIds = loadJson(KEYS.doneIds, []);
     let calendarEvents = [], currentCalendarFilter = 'Alle', currentEvent = null, currentEntryId = null, editingClientIndex = -1, activeStaff = 'Philipp Kath';
     let timerRunning = false, timerPaused = false, timerStartMs = null, pauseStartMs = null, pausedTotalMs = 0, clockInterval = null;
+
+    function updateCalendarBadge() {
+      const now = new Date();
+      const months = ['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ'];
+      const m = months[now.getMonth()];
+      const d = String(now.getDate());
+      document.querySelectorAll('.js-cal-m').forEach(el => el.textContent = m);
+      document.querySelectorAll('.js-cal-d').forEach(el => el.textContent = d);
+    }
 
     function setupCanvas(id) {
       const canvas = document.getElementById(id), ctx = canvas.getContext('2d');
@@ -326,7 +356,7 @@
     }
     function onDocClientChange() {
       const name = document.getElementById('docClient').value;
-      if (name && !document.getElementById('docSignerName').value) document.getElementById('docSignerName').value = name;
+      if (name) document.getElementById('docSignerName').value = name;
       applyDocTemplate();
     }
     async function saveClientDocument() {
@@ -381,25 +411,184 @@
     }
     function renderActiveShiftBanner() { const s = loadJson(KEYS.activeShift, null); const b = document.getElementById('activeShiftBanner'); if (!s || !s.running) { b.style.display = 'none'; return; } b.style.display = 'block'; document.getElementById('activeShiftBannerText').textContent = `${(s.event && s.event.title) || s.clientName || 'Einsatz'} · Gestartet ${s.startTime || ''}`; }
     function restoreActiveShiftIfAny() { const s = loadJson(KEYS.activeShift, null); if (!s || !s.running) return; timerRunning = true; timerPaused = !!s.paused; timerStartMs = s.startMs || Date.now(); pauseStartMs = s.pauseStartMs || null; pausedTotalMs = s.pausedTotalMs || 0; currentEvent = s.event || null; currentEntryId = s.entryId || null; activeStaff = s.staff || 'Philipp Kath'; renderActiveShiftBanner(); }
-    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Laufender Einsatz'; if (s.clientName) document.getElementById('entryClient').value = s.clientName; document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
+    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Laufender Einsatz'; if (s.clientName) { document.getElementById('entryClient').value = s.clientName; document.getElementById('signerName').value = s.clientName; } document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
     window.addEventListener('beforeunload', e => { if (timerRunning) { e.preventDefault(); e.returnValue = ''; } });
     function updateAmountPreview() { const min = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50); document.getElementById('amountPreview').textContent = `Berechnet: ${(min/60).toFixed(2).replace('.', ',')} Std. · ${fmtEur((min/60)*rate)}`; }
-    function startShiftTimer() { timerRunning = true; timerPaused = false; timerStartMs = Date.now(); pauseStartMs = null; pausedTotalMs = 0; currentEntryId = currentEntryId || ('e_' + Date.now()); document.getElementById('shiftTimerPanel').style.display = 'block'; document.getElementById('btnStartShift').disabled = true; document.getElementById('entryDate').value = todayDate(); document.getElementById('entryStart').value = nowTime(); persistActiveShiftState(); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); }
-    function togglePause() { if (!timerRunning) return; const p = document.getElementById('btnTogglePause'); if (!timerPaused) { timerPaused = true; pauseStartMs = Date.now(); p.textContent = '▶ Weiter'; p.classList.add('paused'); } else { timerPaused = false; if (pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; } p.textContent = '⏸ Pause'; p.classList.remove('paused'); } persistActiveShiftState(); renderClock(); }
+    function updatePauseUI(ms) {
+      const hint = document.getElementById('pauseHint');
+      const totalSec = Math.round((ms || 0) / 1000);
+      if (totalSec > 0) {
+        const mins = Math.max(0.1, Number((totalSec / 60).toFixed(1)));
+        document.getElementById('entryPauseMinutes').value = mins;
+        const mPart = Math.floor(totalSec / 60);
+        const sPart = totalSec % 60;
+        hint.textContent = mPart > 0 ? `Pause erfasst: ${mPart} Min. ${sPart} Sek.` : `Pause erfasst: ${sPart} Sek.`;
+        hint.style.display = 'block';
+      } else {
+        hint.style.display = 'none';
+      }
+    }
+    function startShiftTimer() {
+      timerRunning = true; timerPaused = false; timerStartMs = Date.now(); pauseStartMs = null; pausedTotalMs = 0;
+      currentEntryId = currentEntryId || ('e_' + Date.now());
+      document.getElementById('shiftTimerPanel').style.display = 'block';
+      document.getElementById('btnStartShift').disabled = true;
+      document.getElementById('entryDate').value = todayDate();
+      document.getElementById('entryStart').value = nowTime();
+      document.getElementById('entryPauseMinutes').value = 0;
+      document.getElementById('pauseHint').style.display = 'none';
+      persistActiveShiftState();
+      clearInterval(clockInterval);
+      clockInterval = setInterval(renderClock, 500);
+      renderClock();
+    }
+    function togglePause() {
+      if (!timerRunning) return;
+      const p = document.getElementById('btnTogglePause');
+      if (!timerPaused) {
+        timerPaused = true; pauseStartMs = Date.now();
+        p.textContent = '▶ Weiter'; p.classList.add('paused');
+      } else {
+        timerPaused = false;
+        if (pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; }
+        p.textContent = '⏸ Pause'; p.classList.remove('paused');
+        updatePauseUI(pausedTotalMs);
+      }
+      persistActiveShiftState();
+      renderClock();
+    }
     function currentNetMs() { if (!timerStartMs) return 0; const ref = (timerPaused && pauseStartMs) ? pauseStartMs : Date.now(); return Math.max(0, (ref - timerStartMs) - pausedTotalMs); }
     function renderClock() { const sec = Math.floor(currentNetMs() / 1000); document.getElementById('shiftClock').textContent = `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; document.getElementById('shiftSub').textContent = timerPaused ? '⏸ Pause aktiv' : '▶ Netto läuft'; }
-    function stopShiftTimer() { if (!timerRunning || !confirm('Laufenden Einsatz jetzt stoppen?')) return; if (timerPaused && pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; } const netMin = Math.max(1, Math.round(currentNetMs() / 60000)); timerRunning = false; timerPaused = false; clearInterval(clockInterval); document.getElementById('btnStartShift').disabled = false; document.getElementById('entryEnd').value = nowTime(); document.getElementById('entryNetMinutes').value = netMin; updateAmountPreview(); persistActiveShiftState(); }
+    function stopShiftTimer() {
+      if (!timerRunning || !confirm('Laufenden Einsatz jetzt stoppen?')) return;
+      if (timerPaused && pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; }
+      const netMin = Math.max(1, Math.round(currentNetMs() / 60000));
+      updatePauseUI(pausedTotalMs);
+      timerRunning = false; timerPaused = false;
+      clearInterval(clockInterval);
+      document.getElementById('btnStartShift').disabled = false;
+      document.getElementById('entryEnd').value = nowTime();
+      document.getElementById('entryNetMinutes').value = netMin;
+      updateAmountPreview();
+      persistActiveShiftState();
+    }
     function closeShiftDetail() { if (timerRunning && !confirm('Einsatz läuft weiter. Maske schließen?')) return; document.getElementById('shiftDetailOverlay').classList.remove('open'); }
     function findMatchingClient(title) { const t = String(title || '').toLowerCase().trim(); return clients.find(c => { const b = String(c.name || '').toLowerCase().replace(/\(muster\)/g,'').replace(/\bmuster\b/g,'').trim(); return b.length >= 3 && t.includes(b); }) || null; }
     function setCalendarFilter(f) { currentCalendarFilter = f; document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === f)); renderCalendarEvents(); }
     function calendarBadgeClass(n) { const s = String(n || '').toLowerCase(); return s.includes('zhaki') ? 'badge-zhaki' : s.includes('tandem') ? 'badge-tandem' : 'badge-philipp'; }
-    function renderCalendarEvents() { const list = document.getElementById('upcomingCalendarList'); const filtered = calendarEvents.filter(ev => currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase()); if (!filtered.length) { list.innerHTML = '<p class="client-meta">Keine Termine.</p>'; return; } list.innerHTML = filtered.map(ev => { const idx = calendarEvents.indexOf(ev), done = doneEventIds.includes(ev.id), cal = ev.calendarName || 'Philipp'; return `<div class="todo-item ${done ? 'done' : ''}" onclick="openShiftDetail(${idx})"><div class="todo-top"><div class="todo-title">${done ? '✅ ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${calendarBadgeClass(cal)}">${escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`; }).join(''); }
-    function openShiftDetail(idx) { const ev = calendarEvents[idx]; if (!ev) return; currentEvent = ev; currentEntryId = 'e_' + (ev.id || Date.now()); document.getElementById('detailTitle').textContent = ev.title || 'Einsatz'; document.getElementById('detailSubtitle').textContent = `${ev.date} · ${ev.startTime}–${ev.endTime} Uhr`; document.getElementById('entryDate').value = ev.date || todayDate(); document.getElementById('entryStart').value = ev.startTime || ''; document.getElementById('entryEnd').value = ev.endTime || ''; document.getElementById('entryService').value = ev.description || ev.title || ''; const m = findMatchingClient(ev.title); document.getElementById('entryClient').value = m ? m.name : ''; onSelectClient(); updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
-    function openUnplannedShift() { currentEvent = null; currentEntryId = 'e_' + Date.now(); document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz'; document.getElementById('entryDate').value = todayDate(); document.getElementById('entryStart').value = nowTime(); updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
-    function onSelectClient() { const c = clients.find(x => x.name === document.getElementById('entryClient').value); const call = document.getElementById('detailCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox'); if (!c) { call.style.display = alertBox.style.display = budgetBox.style.display = 'none'; return; } if (c.hourlyRate) document.getElementById('entryRate').value = parseNum(c.hourlyRate, 35.50); if (c.phone) { call.href = formatTelHref(c.phone); call.style.display = 'inline-flex'; } else call.style.display = 'none'; if (c.notes) { alertBox.innerHTML = `<strong>⚠️ Hinweis:</strong> ${escapeHtml(c.notes)}`; alertBox.style.display = 'block'; } else alertBox.style.display = 'none'; const b = calcClientBudget(c, (document.getElementById('entryDate').value || todayDate()).slice(0,7)); budgetBox.className = b.remaining < 0 ? 'warn-banner' : 'ok-banner'; budgetBox.innerHTML = `💶 Restbudget: <strong>${fmtEur(b.remaining)}</strong> (ca. ${b.remainingHours.toFixed(1).replace('.', ',')} Std.)`; budgetBox.style.display = 'block'; }
+    function renderEventCardHtml(ev) {
+      const idx = calendarEvents.indexOf(ev), done = doneEventIds.includes(ev.id), cal = ev.calendarName || 'Philipp';
+      return `<div class="todo-item ${done ? 'done' : ''}" onclick="openShiftDetail(${idx})"><div class="todo-top"><div class="todo-title">${done ? '✅ ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${calendarBadgeClass(cal)}">${escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`;
+    }
+    function renderCalendarEvents() {
+      const list = document.getElementById('upcomingCalendarList');
+      const doneFolder = document.getElementById('doneEventsFolder');
+      const doneList = document.getElementById('doneCalendarList');
+      const doneSummary = document.getElementById('doneEventsSummary');
+      const filtered = calendarEvents.filter(ev => currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase());
+      const openEvents = filtered.filter(ev => !doneEventIds.includes(ev.id));
+      const doneEvents = filtered.filter(ev => doneEventIds.includes(ev.id));
+
+      list.innerHTML = openEvents.length
+        ? openEvents.map(renderEventCardHtml).join('')
+        : '<p class="client-meta">Alle geplanten Einsätze erledigt 🎉</p>';
+
+      if (doneEvents.length) {
+        doneSummary.textContent = `✅ Beendete Einsätze (${doneEvents.length})`;
+        doneList.innerHTML = doneEvents.map(renderEventCardHtml).join('');
+        doneFolder.style.display = 'block';
+      } else {
+        doneFolder.style.display = 'none';
+      }
+    }
+    function openShiftDetail(idx) {
+      const ev = calendarEvents[idx]; if (!ev) return;
+      currentEvent = ev; currentEntryId = 'e_' + (ev.id || Date.now());
+      document.getElementById('detailTitle').textContent = ev.title || 'Einsatz';
+      document.getElementById('detailSubtitle').textContent = `${ev.date} · ${ev.startTime}–${ev.endTime} Uhr`;
+      document.getElementById('entryDate').value = ev.date || todayDate();
+      document.getElementById('entryStart').value = ev.startTime || '';
+      document.getElementById('entryEnd').value = ev.endTime || '';
+      document.getElementById('entryService').value = ev.description || ev.title || '';
+      document.getElementById('entryPauseMinutes').value = 0;
+      document.getElementById('pauseHint').style.display = 'none';
+      const m = findMatchingClient(ev.title);
+      document.getElementById('entryClient').value = m ? m.name : '';
+      document.getElementById('signerName').value = m ? m.name : '';
+      onSelectClient();
+      updateAmountPreview();
+      document.getElementById('shiftDetailOverlay').classList.add('open');
+      requestAnimationFrame(sigPad.resize);
+    }
+    function openUnplannedShift() {
+      currentEvent = null; currentEntryId = 'e_' + Date.now();
+      document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz';
+      document.getElementById('entryDate').value = todayDate();
+      document.getElementById('entryStart').value = nowTime();
+      document.getElementById('entryPauseMinutes').value = 0;
+      document.getElementById('pauseHint').style.display = 'none';
+      document.getElementById('signerName').value = '';
+      updateAmountPreview();
+      document.getElementById('shiftDetailOverlay').classList.add('open');
+      requestAnimationFrame(sigPad.resize);
+    }
+    function onSelectClient() {
+      const c = clients.find(x => x.name === document.getElementById('entryClient').value);
+      const call = document.getElementById('detailCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox');
+      if (!c) { call.style.display = alertBox.style.display = budgetBox.style.display = 'none'; return; }
+      document.getElementById('signerName').value = c.name;
+      if (c.hourlyRate) document.getElementById('entryRate').value = parseNum(c.hourlyRate, 35.50);
+      if (c.phone) { call.href = formatTelHref(c.phone); call.style.display = 'inline-flex'; } else call.style.display = 'none';
+      if (c.notes) { alertBox.innerHTML = `<strong>⚠️ Hinweis:</strong> ${escapeHtml(c.notes)}`; alertBox.style.display = 'block'; } else alertBox.style.display = 'none';
+      const b = calcClientBudget(c, (document.getElementById('entryDate').value || todayDate()).slice(0,7));
+      budgetBox.className = b.remaining < 0 ? 'warn-banner' : 'ok-banner';
+      budgetBox.innerHTML = `💶 Restbudget: <strong>${fmtEur(b.remaining)}</strong> (ca. ${b.remainingHours.toFixed(1).replace('.', ',')} Std.)`;
+      budgetBox.style.display = 'block';
+    }
     function selectStaff(btn) { document.querySelectorAll('#staffChips .staff-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); activeStaff = btn.dataset.staff; }
     function openInGoogleMaps() { const c = clients.find(x => x.name === document.getElementById('entryClient').value); const dest = (currentEvent && currentEvent.location) || (c && c.address) || ''; if (dest) window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(cfg.homeAddr || '')}&destination=${encodeURIComponent(dest)}&travelmode=driving`, '_blank', 'noopener'); }
-    async function saveEntry() { if (!cfg.gasUrl) return; const netMin = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50), sig = sigPad.getUrl(); const entry = { id: currentEntryId || ('e_' + Date.now()), calendarEventId: currentEvent ? currentEvent.id : '', date: document.getElementById('entryDate').value || todayDate(), startTime: document.getElementById('entryStart').value, endTime: document.getElementById('entryEnd').value, durationMinutes: netMin, hoursDecimal: Number((netMin/60).toFixed(2)), totalAmount: Number(((netMin/60)*rate).toFixed(2)), pauseMinutes: parseNum(document.getElementById('entryPauseMinutes').value, 0), clientName: document.getElementById('entryClient').value, staff: activeStaff, tandem: activeStaff.includes('Tandem'), serviceType: document.getElementById('entryService').value.trim(), notes: document.getElementById('entryNotes').value.trim(), hourlyRate: rate, signerName: sig ? (document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value) : '', signedAt: sig ? new Date().toISOString() : '', signatureDataUrl: sig }; try { const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'syncEntry', entry, syncToCalendar: false }) }); const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Fehler'); const idx = entries.findIndex(x => x.id === entry.id); if (idx >= 0) entries[idx] = entry; else entries.unshift(entry); saveJson(KEYS.entries, entries); renderBudgetPlanner(); timerRunning = false; clearInterval(clockInterval); persistActiveShiftState(); sigPad.clear(); showNotice('entryMsg', '✅ Einsatz gespeichert & aktualisiert.', false); } catch (e) { showNotice('entryMsg', `⚠️ ${e.message}`, true); } }
+    async function saveEntry() {
+      if (!cfg.gasUrl) return;
+      const netMin = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50), sig = sigPad.getUrl();
+      const entry = {
+        id: currentEntryId || ('e_' + Date.now()),
+        calendarEventId: currentEvent ? currentEvent.id : '',
+        date: document.getElementById('entryDate').value || todayDate(),
+        startTime: document.getElementById('entryStart').value,
+        endTime: document.getElementById('entryEnd').value,
+        durationMinutes: netMin,
+        hoursDecimal: Number((netMin/60).toFixed(2)),
+        totalAmount: Number(((netMin/60)*rate).toFixed(2)),
+        pauseMinutes: parseNum(document.getElementById('entryPauseMinutes').value, 0),
+        clientName: document.getElementById('entryClient').value,
+        staff: activeStaff,
+        tandem: activeStaff.includes('Tandem'),
+        serviceType: document.getElementById('entryService').value.trim(),
+        notes: document.getElementById('entryNotes').value.trim(),
+        hourlyRate: rate,
+        signerName: sig ? (document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value) : '',
+        signedAt: sig ? new Date().toISOString() : '',
+        signatureDataUrl: sig
+      };
+      try {
+        const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action: 'syncEntry', entry, syncToCalendar: false }) });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Fehler');
+        const idx = entries.findIndex(x => x.id === entry.id);
+        if (idx >= 0) entries[idx] = entry; else entries.unshift(entry);
+        saveJson(KEYS.entries, entries);
+        if (currentEvent && currentEvent.id && !doneEventIds.includes(currentEvent.id)) {
+          doneEventIds.push(currentEvent.id);
+          saveJson(KEYS.doneIds, doneEventIds);
+          renderCalendarEvents();
+        }
+        renderBudgetPlanner();
+        timerRunning = false; clearInterval(clockInterval);
+        persistActiveShiftState();
+        sigPad.clear();
+        showNotice('entryMsg', '✅ Einsatz gespeichert & in „Beendete Einsätze“ verschoben.', false);
+      } catch (e) { showNotice('entryMsg', `⚠️ ${e.message}`, true); }
+    }
 
     function openNewClientForm() { editingClientIndex = -1; document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen'; document.getElementById('btnSaveClient').textContent = 'Kunde speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'none'; ['newClientName','newClientAddr','newClientPhone','newClientInsurance','newClientInsNr','newClientNotes'].forEach(id => document.getElementById(id).value = ''); document.getElementById('newClientPG').value = '2'; document.getElementById('newClientRate').value = parseNum(cfg.defaultHourlyRate, 35.50); document.getElementById('newClientCarryover').value = document.getElementById('newClientConversion').value = 0; document.getElementById('newClientForm').style.display = 'block'; }
     function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name; document.getElementById('btnSaveClient').textContent = 'Änderungen speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; const form = document.getElementById('newClientForm'); form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
@@ -440,6 +629,7 @@
     }
 
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    updateCalendarBadge();
     document.getElementById('budgetMonth').value = currentMonth(); document.getElementById('docDate').value = todayDate();
     document.getElementById('cfgGasUrl').value = cfg.gasUrl || ''; document.getElementById('cfgToken').value = cfg.token || 'PHILINA-2027-Uelzen'; document.getElementById('cfgHomeAddr').value = cfg.homeAddr || '';
     renderClients(); applyDocTemplate(); restoreActiveShiftIfAny(); renderActiveShiftBanner();
