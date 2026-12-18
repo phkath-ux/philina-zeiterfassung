@@ -124,6 +124,7 @@
     button {
       font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
       font-weight: 700; user-select: none; -webkit-user-select: none;
+      touch-action: manipulation;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -142,9 +143,10 @@
     }
     .btn-mini {
       background: #fff; color: var(--primary); border: 1px solid #d7c3de;
-      padding: 7px 11px; font-size: 0.8rem; border-radius: 9px;
+      padding: 8px 12px; font-size: 0.82rem; border-radius: 9px;
       text-decoration: none; font-weight: 700; display: inline-flex;
-      align-items: center; gap: 4px; user-select: none; -webkit-user-select: none;
+      align-items: center; gap: 5px; user-select: none; -webkit-user-select: none;
+      touch-action: manipulation;
     }
     .btn-pause { background: var(--amber); color: #fff; padding: 11px 15px; font-size: 0.9rem; flex: 1; }
     .btn-pause.paused { background: var(--blue); }
@@ -172,11 +174,20 @@
 
     .client-card { border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-top: 10px; background: #fcfafd; }
     .client-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .client-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+    .client-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .client-name { font-weight: 800; font-size: 0.98rem; }
     .pg-badge { background: #e9d5ff; color: #581c87; border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 800; margin-left: 6px; }
     .client-meta { font-size: 0.84rem; color: var(--muted); margin-top: 5px; }
     .client-note-box { margin-top: 8px; background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-text); border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; font-weight: 600; }
+
+    #newClientForm {
+      display: none;
+      border: 1.5px solid var(--primary);
+      background: #fcf7fd;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px env(safe-area-inset-bottom, 6px); z-index: 40; }
     .nav-btn { background: transparent; color: var(--muted); padding: 6px 2px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; font-weight: 700; }
@@ -244,10 +255,10 @@
       <div class="card" id="clientsCard">
         <div class="card-header">
           <h2 class="card-title">👥 Kunden &amp; Pflegekassen-Budgets</h2>
-          <button type="button" class="btn-primary" onclick="openNewClientForm()">+ Neuer Kunde</button>
+          <button type="button" class="btn-primary" id="btnOpenNewClient">+ Neuer Kunde</button>
         </div>
 
-        <div id="newClientForm" style="display:none; border-top:1px solid var(--border); padding-top:12px; margin-bottom:14px; background:#fcf7fd; padding:12px; border-radius:14px;">
+        <div id="newClientForm">
           <div style="font-weight:800; color:var(--primary); margin-bottom:8px;" id="clientFormHeading">Neuen Kunden anlegen</div>
           <div class="grid-2">
             <div><label for="newClientName">Vor- und Nachname</label><input type="text" id="newClientName" /></div>
@@ -267,7 +278,7 @@
           <div style="margin-top:10px;"><label for="newClientNotes">Wichtige Hinweise</label><textarea id="newClientNotes"></textarea></div>
           <div class="row-2">
             <button type="button" class="btn-green" id="btnSaveClient" onclick="saveClientForm()">Kunde speichern &amp; syncen</button>
-            <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="closeClientForm()">Abbrechen</button>
+            <button type="button" class="btn-outline" style="flex:0 0 auto;" id="btnCancelClient">Abbrechen</button>
           </div>
           <div id="clientMsg" class="ok-banner" style="display:none;"></div>
         </div>
@@ -417,11 +428,7 @@
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 
     function persistActiveShiftState() {
-      if (!timerRunning && !currentEntryId) {
-        localStorage.removeItem(KEYS.activeShift);
-        renderActiveShiftBanner();
-        return;
-      }
+      if (!timerRunning && !currentEntryId) { localStorage.removeItem(KEYS.activeShift); renderActiveShiftBanner(); return; }
       saveJson(KEYS.activeShift, {
         running: timerRunning, paused: timerPaused, startMs: timerStartMs,
         pauseStartMs, pausedTotalMs, event: currentEvent, entryId: currentEntryId,
@@ -439,8 +446,7 @@
       const banner = document.getElementById('activeShiftBanner');
       if (!state || !state.running) { banner.style.display = 'none'; return; }
       banner.style.display = 'block';
-      document.getElementById('activeShiftBannerText').textContent =
-        `${(state.event && state.event.title) || state.clientName || 'Einsatz'} · Gestartet ${state.startTime || ''}`;
+      document.getElementById('activeShiftBannerText').textContent = `${(state.event && state.event.title) || state.clientName || 'Einsatz'} · Gestartet ${state.startTime || ''}`;
     }
 
     function restoreActiveShiftIfAny() {
@@ -714,10 +720,10 @@
       document.getElementById('newClientInsNr').value = c.insuranceNumber || '';
       document.getElementById('newClientRate').value = Number(c.hourlyRate || cfg.defaultHourlyRate || 35.50);
       document.getElementById('newClientNotes').value = c.notes || '';
-      document.getElementById('clientMsg').style.display = 'none';
+      showNotice('clientMsg', '✏️ Bearbeitungsmodus aktiv für: ' + (c.name || ''), false);
       const form = document.getElementById('newClientForm');
       form.style.display = 'block';
-      document.getElementById('clientsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function closeClientForm() {
@@ -775,12 +781,23 @@
         ${c.notes ? `<div class="client-note-box">⚠️ ${escapeHtml(c.notes)}</div>` : ''}
         <div class="client-actions">
           ${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}
-          <button type="button" class="btn-mini" onclick="editClientByIndex(${idx})">✏️ Bearbeiten</button>
+          <button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️ Bearbeiten</button>
         </div>
       </div>`).join('');
       document.getElementById('clientsList').innerHTML = html || '<p class="client-meta">Noch keine Kunden.</p>';
       document.getElementById('kasseClientList').innerHTML = html;
     }
+
+    document.getElementById('clientsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-edit-client');
+      if (!btn) return;
+      e.preventDefault();
+      const idx = Number(btn.dataset.clientIdx);
+      if (!Number.isNaN(idx)) editClientByIndex(idx);
+    });
+
+    document.getElementById('btnOpenNewClient').addEventListener('click', openNewClientForm);
+    document.getElementById('btnCancelClient').addEventListener('click', closeClientForm);
 
     function switchTab(t) {
       document.getElementById('shiftDetailOverlay').classList.remove('open');
