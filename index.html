@@ -98,8 +98,11 @@
     .client-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .client-name { font-weight: 800; font-size: 0.98rem; }
     .pg-badge { background: #e9d5ff; color: #581c87; border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 800; }
-    .budget-bar { height: 8px; border-radius: 999px; background: #ece2f0; overflow: hidden; margin-top: 8px; }
+    .spent-eur { color: #b91c1c; font-weight: 800; }
+    .budget-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .budget-bar { flex: 1; height: 9px; border-radius: 999px; background: #ece2f0; overflow: hidden; }
     .budget-fill { height: 100%; background: var(--green); } .budget-fill.warn { background: var(--amber); } .budget-fill.over { background: #c0392b; }
+    .budget-pct { font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); min-width: 44px; text-align: right; }
     #newClientForm { display: none; border: 1.5px solid var(--primary); background: #fcf7fd; padding: 14px; border-radius: 14px; margin-bottom: 14px; }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px env(safe-area-inset-bottom, 6px); z-index: 40; }
     .nav-btn { background: transparent; color: var(--muted); padding: 6px 2px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; font-weight: 700; }
@@ -621,7 +624,8 @@
       const remaining = total - spent;
       const allEntries = getClientEntries(client.name, '');
       const lastVisit = allEntries[0] || null;
-      return { total, spent, remaining, remainingHours: remaining / rate, pct: total > 0 ? Math.min(100, Math.max(0, (spent / total) * 100)) : 0, rate, clientEntries, lastVisit };
+      const rawPct = total > 0 ? (spent / total) * 100 : 0;
+      return { total, spent, remaining, remainingHours: remaining / rate, rawPct, pct: Math.min(100, Math.max(0, rawPct)), rate, clientEntries, lastVisit };
     }
 
     function renderBudgetPlanner() {
@@ -633,12 +637,14 @@
         const lastInfo = b.lastVisit
           ? `Zuletzt vor Ort: <strong>${escapeHtml(fmtDateDE(b.lastVisit.date))}</strong> · ${escapeHtml(b.lastVisit.staff || '–')}`
           : 'Noch keine Einsätze erfasst';
+        const barMinWidth = b.spent > 0 ? '6px' : '0px';
+        const pctText = `${b.rawPct.toFixed(1).replace('.', ',')} %`;
         const historyHtml = b.clientEntries.length
           ? b.clientEntries.slice(0, 12).map(e => {
               const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate;
               return `<div class="history-entry">
                 <strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>
-                ${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong>${fmtEur(amt)}</strong>
+                ${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong class="spent-eur">${fmtEur(amt)}</strong>
                 ${e.notes ? `<div style="color:var(--muted); margin-top:2px;">📝 ${escapeHtml(e.notes)}</div>` : ''}
               </div>`;
             }).join('')
@@ -646,9 +652,12 @@
 
         return `<div class="client-card">
           <div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><span class="pill-tag">${b.remaining < 0 ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span></div>
-          <div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong>${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div>
+          <div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong class="spent-eur">${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div>
           <div class="client-meta" style="margin-top:4px;">${lastInfo}</div>
-          <div class="budget-bar"><div class="budget-fill ${b.remaining < 0 ? 'over' : b.pct >= 85 ? 'warn' : ''}" style="width:${b.pct.toFixed(0)}%"></div></div>
+          <div class="budget-row">
+            <div class="budget-bar"><div class="budget-fill ${b.remaining < 0 ? 'over' : b.pct >= 85 ? 'warn' : ''}" style="width:${b.pct.toFixed(1)}%; min-width:${barMinWidth};"></div></div>
+            <span class="budget-pct">${escapeHtml(pctText)}</span>
+          </div>
           <details class="history-folder">
             <summary><span>🕒 Einsatzhistorie (${b.clientEntries.length})</span><span>▾</span></summary>
             <div style="margin-top:6px;">${historyHtml}</div>
