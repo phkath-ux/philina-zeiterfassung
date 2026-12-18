@@ -258,7 +258,7 @@
       </div>
       <div class="card">
         <div class="card-header"><h2 class="card-title">📝 Zeiten korrigieren &amp; unterschreiben</h2><span class="pill-tag">Drive-Update</span></div>
-        <label>Durchführende Person(en)</label>
+        <label>Durchführende Person(en) <span id="plannedStaffHint" style="font-weight:600; color:var(--primary);"></span></label>
         <div class="chip-row" id="staffChips">
           <button type="button" class="staff-chip active" data-staff="Philipp Kath" onclick="selectStaff(this)">Philipp Kath</button>
           <button type="button" class="staff-chip" data-staff="Zhaklina Pavlovska-Mitreva" onclick="selectStaff(this)">Zhaklina Pavlovska-Mitreva</button>
@@ -326,6 +326,22 @@
       const k = String(keyNumber || '').trim();
       if (!k) return '';
       return `<span class="key-badge" title="Schlüsselnummer">${keyIconSvg()}<span>Nr. ${escapeHtml(k)}</span></span>`;
+    }
+
+    function mapCalendarNameToStaff(calName) {
+      const s = String(calName || '').toLowerCase();
+      if (s.includes('tandem')) return 'Tandem (Philipp & Zhaklina)';
+      if (s.includes('zhaki')) return 'Zhaklina Pavlovska-Mitreva';
+      return 'Philipp Kath';
+    }
+
+    function setStaffSelection(staffValue, plannedLabel) {
+      activeStaff = staffValue || 'Philipp Kath';
+      document.querySelectorAll('#staffChips .staff-chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.staff === activeStaff);
+      });
+      const hint = document.getElementById('plannedStaffHint');
+      if (hint) hint.textContent = plannedLabel ? `(Geplant: ${plannedLabel})` : '';
     }
 
     function setupCanvas(id) {
@@ -511,8 +527,8 @@
       renderActiveShiftBanner();
     }
     function renderActiveShiftBanner() { const s = loadJson(KEYS.activeShift, null); const b = document.getElementById('activeShiftBanner'); if (!s || !s.running) { b.style.display = 'none'; return; } b.style.display = 'block'; document.getElementById('activeShiftBannerText').textContent = `${(s.event && s.event.title) || s.clientName || 'Einsatz'} · Gestartet ${s.startTime || ''}`; }
-    function restoreActiveShiftIfAny() { const s = loadJson(KEYS.activeShift, null); if (!s || !s.running) return; timerRunning = true; timerPaused = !!s.paused; timerStartMs = s.startMs || Date.now(); pauseStartMs = s.pauseStartMs || null; pausedTotalMs = s.pausedTotalMs || 0; currentEvent = s.event || null; currentEntryId = s.entryId || null; activeStaff = s.staff || 'Philipp Kath'; renderActiveShiftBanner(); }
-    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Laufender Einsatz'; if (s.clientName) { document.getElementById('entryClient').value = s.clientName; document.getElementById('signerName').value = s.clientName; } document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; syncDoneUiForCurrentEvent(); document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
+    function restoreActiveShiftIfAny() { const s = loadJson(KEYS.activeShift, null); if (!s || !s.running) return; timerRunning = true; timerPaused = !!s.paused; timerStartMs = s.startMs || Date.now(); pauseStartMs = s.pauseStartMs || null; pausedTotalMs = s.pausedTotalMs || 0; currentEvent = s.event || null; currentEntryId = s.entryId || null; setStaffSelection(s.staff || 'Philipp Kath', currentEvent ? (currentEvent.calendarName || 'Philipp') : ''); renderActiveShiftBanner(); }
+    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Laufender Einsatz'; if (s.clientName) { document.getElementById('entryClient').value = s.clientName; document.getElementById('signerName').value = s.clientName; } setStaffSelection(s.staff || 'Philipp Kath', currentEvent ? (currentEvent.calendarName || 'Philipp') : ''); document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; syncDoneUiForCurrentEvent(); document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
     window.addEventListener('beforeunload', e => { if (timerRunning) { e.preventDefault(); e.returnValue = ''; } });
     function updateAmountPreview() { const min = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50); document.getElementById('amountPreview').textContent = `Berechnet: ${(min/60).toFixed(2).replace('.', ',')} Std. · ${fmtEur((min/60)*rate)}`; }
     function updatePauseUI(ms) {
@@ -630,6 +646,8 @@
       document.getElementById('entryNotes').value = String(ev.description || '').trim();
       document.getElementById('entryPauseMinutes').value = 0;
       document.getElementById('pauseHint').style.display = 'none';
+      const plannedCal = ev.calendarName || 'Philipp';
+      setStaffSelection(mapCalendarNameToStaff(plannedCal), plannedCal);
       syncDoneUiForCurrentEvent();
       onSelectClient();
       updateAmountPreview();
@@ -643,6 +661,7 @@
       document.getElementById('detailCalendarBadge').textContent = 'Ungeplant';
       document.getElementById('alreadyDoneWarn').style.display = 'none';
       document.getElementById('doneToggleRow').style.display = 'none';
+      setStaffSelection('Philipp Kath', '');
       const btnStart = document.getElementById('btnStartShift');
       btnStart.textContent = '▶ Einsatz starten';
       btnStart.classList.remove('reopen');
@@ -672,7 +691,7 @@
       budgetBox.innerHTML = `💶 Restbudget: <strong>${fmtEur(b.remaining)}</strong> (ca. ${b.remainingHours.toFixed(1).replace('.', ',')} Std.)`;
       budgetBox.style.display = 'block';
     }
-    function selectStaff(btn) { document.querySelectorAll('#staffChips .staff-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); activeStaff = btn.dataset.staff; }
+    function selectStaff(btn) { setStaffSelection(btn.dataset.staff, currentEvent ? (currentEvent.calendarName || 'Philipp') : ''); }
     function openInGoogleMaps() { const c = clients.find(x => x.name === document.getElementById('entryClient').value); const dest = (currentEvent && currentEvent.location) || (c && c.address) || ''; if (dest) window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(cfg.homeAddr || '')}&destination=${encodeURIComponent(dest)}&travelmode=driving`, '_blank', 'noopener'); }
     async function saveEntry() {
       if (!cfg.gasUrl) return;
