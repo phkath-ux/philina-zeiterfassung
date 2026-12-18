@@ -24,6 +24,7 @@
       --amber-border: #f5cba7;
       --amber-text: #7e5109;
       --blue: #2563eb;
+      --blue-soft: #eff6ff;
     }
 
     * { box-sizing: border-box; }
@@ -49,529 +50,273 @@
       z-index: 30;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 44px; height: 44px; border-radius: 12px;
       background: rgba(255, 255, 255, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; flex-shrink: 0;
     }
 
-    .brand-title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
+    .brand-title { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
     .brand-sub {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      opacity: 0.88;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin: 2px 0 0; font-size: 0.78rem; opacity: 0.88;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     .cloud-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255, 255, 255, 0.16); color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      border-radius: 999px; padding: 7px 13px;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
     }
 
-    .cloud-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #f5b041;
-    }
-
+    .cloud-dot { width: 9px; height: 9px; border-radius: 50%; background: #f5b041; }
     .cloud-dot.ok { background: #2ecc71; }
 
     .container {
-      max-width: 760px;
-      margin: 14px auto 0;
-      padding: 0 14px;
-      display: grid;
-      gap: 14px;
+      max-width: 760px; margin: 14px auto 0; padding: 0 14px;
+      display: grid; gap: 14px;
     }
 
     .tab-panel { display: none; gap: 14px; }
     .tab-panel.active { display: grid; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px;
       box-shadow: 0 3px 12px rgba(72, 16, 73, 0.05);
     }
 
     .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
     }
 
     .card-title {
-      margin: 0;
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--primary);
+      display: flex; align-items: center; gap: 8px;
     }
 
     .pill-tag {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
+      background: var(--primary-soft); color: var(--primary);
+      border-radius: 999px; padding: 4px 10px;
+      font-size: 0.76rem; font-weight: 700;
+    }
+
+    .badge-philipp { background: #f3e8ff; color: #6b21a8; }
+    .badge-zhaki { background: #ffe4e6; color: #9f1239; }
+    .badge-tandem { background: #dbeafe; color: #1e40af; }
+    .badge-done { background: #dcfce7; color: #166534; }
+
+    .filter-row {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+
+    .filter-chip {
+      background: #f5eff7; color: var(--primary);
+      border: 1px solid #dfd0e5; border-radius: 999px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 700;
+    }
+
+    .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .todo-item {
+      border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 13px 14px; margin-top: 10px; background: #fcfafd;
+      cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .todo-item:active { background: var(--primary-soft); border-color: var(--primary); }
+    .todo-item.done { opacity: 0.72; background: #f4fbf6; border-color: #bbf7d0; }
+
+    .todo-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 8px; flex-wrap: wrap;
+    }
+
+    .todo-title { font-weight: 800; font-size: 1rem; color: var(--text); }
+    .todo-meta { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .todo-task {
+      margin-top: 7px; font-size: 0.84rem; color: var(--primary-dark);
+      background: var(--primary-soft); border-radius: 9px; padding: 7px 10px;
+    }
+
+    .detail-overlay {
+      position: fixed; inset: 0; background: var(--bg);
+      z-index: 60; overflow-y: auto; display: none;
+      padding-bottom: 36px;
+    }
+
+    .detail-overlay.open { display: block; }
+
+    .detail-header {
+      background: linear-gradient(135deg, #641b65 0%, #481049 100%);
+      color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 10;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.18); color: #fff;
+      border-radius: 10px; padding: 8px 12px; font-size: 0.88rem; font-weight: 700;
     }
 
     .info-banner {
-      background: var(--primary-soft);
-      border: 1px solid #e2cce8;
-      color: var(--primary-dark);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 12px;
+      background: var(--primary-soft); border: 1px solid #e2cce8;
+      color: var(--primary-dark); border-radius: 12px;
+      padding: 11px 13px; font-size: 0.88rem; font-weight: 600; margin-bottom: 12px;
     }
 
     .alert-banner {
-      background: var(--amber-soft);
-      border: 1.5px solid var(--amber-border);
-      color: var(--amber-text);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      margin-top: 12px;
-      display: none;
-    }
-
-    .alert-banner-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .alert-dismiss-btn {
-      background: rgba(255, 255, 255, 0.8);
-      color: var(--amber-text);
-      border: 1px solid var(--amber-border);
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 0.76rem;
-      font-weight: 700;
+      background: var(--amber-soft); border: 1.5px solid var(--amber-border);
+      color: var(--amber-text); border-radius: 14px;
+      padding: 12px 14px; font-size: 0.88rem; margin-top: 10px; display: none;
     }
 
     .warn-banner {
-      background: var(--rose-soft);
-      border: 1px solid var(--rose-border);
-      color: var(--rose-text);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 0.84rem;
-      margin-top: 10px;
+      background: var(--rose-soft); border: 1px solid var(--rose-border);
+      color: var(--rose-text); border-radius: 12px;
+      padding: 11px 13px; font-size: 0.84rem; margin-top: 10px;
     }
 
     .ok-banner {
-      background: #e8f8ef;
-      border: 1px solid #a9dfbf;
-      color: #145a32;
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 0.84rem;
-      margin-top: 10px;
+      background: #e8f8ef; border: 1px solid #a9dfbf;
+      color: #145a32; border-radius: 12px;
+      padding: 11px 13px; font-size: 0.84rem; margin-top: 10px;
     }
 
     button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 12px;
-      font-weight: 700;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+      font-weight: 700; transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
     button:active:not(:disabled) { transform: scale(0.99); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      padding: 11px 16px;
-      font-size: 0.9rem;
-    }
-
+    .btn-primary { background: var(--primary); color: #fff; padding: 11px 16px; font-size: 0.9rem; }
     .btn-green-lg {
-      width: 100%;
-      background: linear-gradient(180deg, #27ae60 0%, #1e8449 100%);
-      color: #fff;
-      padding: 14px 18px;
-      font-size: 1rem;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      width: 100%; background: linear-gradient(180deg, #27ae60 0%, #1e8449 100%);
+      color: #fff; padding: 14px 18px; font-size: 1rem; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-
-    .btn-green {
-      background: var(--green);
-      color: #fff;
-      padding: 11px 15px;
-      font-size: 0.9rem;
-      flex: 1;
-    }
-
+    .btn-green { background: var(--green); color: #fff; padding: 11px 15px; font-size: 0.9rem; flex: 1; }
     .btn-soft-red {
-      background: #f3d6d9;
-      color: #7c2d35;
-      padding: 11px 15px;
-      font-size: 0.9rem;
-      width: 100%;
-      margin-top: 8px;
+      background: #f3d6d9; color: #7c2d35; padding: 11px 15px;
+      font-size: 0.9rem; width: 100%; margin-top: 8px;
     }
-
     .btn-outline {
-      background: #fff;
-      color: var(--primary);
-      border: 1.5px solid #d7c3de;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      flex: 1;
+      background: #fff; color: var(--primary); border: 1.5px solid #d7c3de;
+      padding: 10px 14px; font-size: 0.88rem; flex: 1; text-align: center;
+      text-decoration: none; border-radius: 12px; font-weight: 700; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px;
     }
-
-    .btn-pause {
-      background: var(--amber);
-      color: #fff;
-      padding: 11px 15px;
-      font-size: 0.9rem;
-      flex: 1;
-    }
-
+    .btn-pause { background: var(--amber); color: #fff; padding: 11px 15px; font-size: 0.9rem; flex: 1; }
     .btn-pause.paused { background: var(--blue); }
 
-    .row-2 {
-      display: flex;
-      gap: 10px;
-      margin-top: 10px;
-    }
+    .row-2 { display: flex; gap: 10px; margin-top: 10px; }
 
-    .addr-input-row {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-    }
-
+    .addr-input-row { display: flex; gap: 8px; align-items: stretch; }
     .btn-lookup {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1.5px solid #d7c3de;
-      padding: 0 12px;
-      font-size: 0.82rem;
-      white-space: nowrap;
-      flex-shrink: 0;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1.5px solid #d7c3de; padding: 0 12px;
+      font-size: 0.82rem; white-space: nowrap; flex-shrink: 0;
     }
-
     .addr-suggestions {
-      margin-top: 6px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      overflow: hidden;
-      display: none;
+      margin-top: 6px; border: 1px solid var(--border);
+      border-radius: 12px; background: #fff; overflow: hidden; display: none;
     }
-
     .addr-suggestion-item {
-      width: 100%;
-      text-align: left;
-      background: #fff;
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      border-radius: 0;
-      border-bottom: 1px solid #f0e6f4;
+      width: 100%; text-align: left; background: #fff; color: var(--text);
+      padding: 9px 12px; font-size: 0.84rem; font-weight: 600;
+      border-radius: 0; border-bottom: 1px solid #f0e6f4;
     }
-
     .addr-suggestion-item:last-child { border-bottom: none; }
-    .addr-suggestion-item:hover { background: var(--primary-soft); }
-
-    .addr-status {
-      margin-top: 5px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
+    .addr-status { margin-top: 5px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
     .addr-status.ok { color: var(--green-dark); }
 
-    .trip-types {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    .trip-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .trip-type-btn {
-      background: #faf6fc;
-      color: var(--primary);
-      border: 1.5px solid #dcc8e4;
-      border-radius: 12px;
-      padding: 9px 8px;
-      font-size: 0.8rem;
-      text-align: center;
-      line-height: 1.25;
+      background: #faf6fc; color: var(--primary); border: 1.5px solid #dcc8e4;
+      border-radius: 12px; padding: 9px 8px; font-size: 0.8rem; text-align: center; line-height: 1.25;
     }
-
     .trip-type-btn strong { display: block; font-size: 0.86rem; }
     .trip-type-btn span { font-size: 0.72rem; opacity: 0.82; }
+    .trip-type-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .trip-type-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .timer-box { background: #2b0d2c; color: #fff; border-radius: 14px; padding: 14px; margin-top: 12px; }
+    .timer-clock { font-size: 1.7rem; font-weight: 800; letter-spacing: 0.6px; }
+    .timer-sub { font-size: 0.82rem; color: #f3d8f5; margin-top: 4px; }
 
-    .timer-box {
-      background: #2b0d2c;
-      color: #fff;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
 
-    .timer-clock {
-      font-size: 1.7rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-    }
-
-    .timer-sub {
-      font-size: 0.82rem;
-      color: #f3d8f5;
-      margin-top: 4px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #d8c6de;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--text);
+      width: 100%; padding: 9px 11px; border: 1px solid #d8c6de;
+      border-radius: 10px; font-size: 0.9rem; background: #fff; color: var(--text);
     }
-
     textarea { min-height: 68px; resize: vertical; }
 
     .sig-box {
-      margin-top: 12px;
-      border: 1.5px dashed #cbb2d5;
-      border-radius: 14px;
-      padding: 12px;
-      background: #fcfafd;
+      margin-top: 12px; border: 1.5px dashed #cbb2d5;
+      border-radius: 14px; padding: 12px; background: #fcfafd;
     }
-
-    .sig-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
+    .sig-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .sig-clear-btn {
-      background: #fff;
-      color: var(--rose-text);
-      border: 1px solid var(--rose-border);
-      border-radius: 9px;
-      padding: 6px 11px;
-      font-size: 0.78rem;
+      background: #fff; color: var(--rose-text); border: 1px solid var(--rose-border);
+      border-radius: 9px; padding: 6px 11px; font-size: 0.78rem;
     }
+    .sig-canvas-wrap { border: 1px solid #d8c6de; border-radius: 10px; background: #fff; overflow: hidden; touch-action: none; }
+    #signatureCanvas { display: block; width: 100%; height: 150px; touch-action: none; }
 
-    .sig-canvas-wrap {
-      border: 1px solid #d8c6de;
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    #signatureCanvas {
-      display: block;
-      width: 100%;
-      height: 150px;
-      touch-action: none;
-    }
-
-    .chip-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .staff-chip {
-      padding: 9px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #d4bedc;
-      background: #fff;
-      color: var(--primary);
-      font-size: 0.86rem;
+      padding: 9px 14px; border-radius: 12px; border: 1.5px solid #d4bedc;
+      background: #fff; color: var(--primary); font-size: 0.86rem;
     }
-
-    .staff-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .staff-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .client-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      margin-top: 10px;
-      background: #fcfafd;
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-top: 10px; background: #fcfafd;
     }
-
-    .client-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .client-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .client-name { font-weight: 800; font-size: 0.98rem; }
-
     .pg-badge {
-      background: #e9d5ff;
-      color: #581c87;
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      margin-left: 6px;
+      background: #e9d5ff; color: #581c87; border-radius: 999px;
+      padding: 2px 9px; font-size: 0.75rem; font-weight: 800; margin-left: 6px;
     }
-
-    .client-meta {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 5px;
-    }
-
+    .client-meta { font-size: 0.84rem; color: var(--muted); margin-top: 5px; }
     .client-note-box {
-      margin-top: 8px;
-      background: var(--amber-soft);
-      border: 1px solid var(--amber-border);
-      color: var(--amber-text);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      margin-top: 8px; background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber-text); border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; font-weight: 600;
     }
 
     .queued-trip-box {
-      background: var(--rose-soft);
-      border: 1px solid var(--rose-border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      color: var(--rose-text);
-      font-size: 0.84rem;
+      background: var(--rose-soft); border: 1px solid var(--rose-border);
+      border-radius: 12px; padding: 12px; margin-top: 10px; color: var(--rose-text); font-size: 0.84rem;
     }
-
     .btn-retry {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid #d1c4d6;
-      border-radius: 10px;
-      padding: 8px 13px;
-      margin-top: 8px;
-      font-size: 0.84rem;
+      background: #fff; color: var(--text); border: 1px solid #d1c4d6;
+      border-radius: 10px; padding: 8px 13px; margin-top: 8px; font-size: 0.84rem;
     }
 
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px env(safe-area-inset-bottom, 6px);
-      z-index: 40;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px); z-index: 40;
     }
-
     .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 2px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      background: transparent; color: var(--muted); padding: 6px 2px;
+      border-radius: 10px; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; font-size: 0.72rem; font-weight: 700;
     }
-
     .nav-btn span.ico { font-size: 1.15rem; line-height: 1; }
-
-    .nav-btn.active {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
   </style>
 </head>
 <body>
@@ -590,167 +335,32 @@
   </header>
 
   <div class="container">
+    <!-- TAB 1: TO-DO LISTE AUS GOOGLE KALENDER -->
     <section id="tab-einsatz" class="tab-panel active">
-      <div class="card" id="upcomingCalendarCard" style="display:none;">
+      <div class="card">
         <div class="card-header">
-          <h2 class="card-title">📅 Geplante Einsätze (Google Kalender)</h2>
+          <h2 class="card-title">📅 Geplante Einsätze</h2>
           <button type="button" class="pill-tag" style="border:none;cursor:pointer;" onclick="connectAndSync()">↻ Aktualisieren</button>
         </div>
-        <div id="upcomingCalendarList"></div>
-      </div>
 
-      <div class="card">
-        <button type="button" id="btnStartShift" class="btn-green-lg" onclick="startShiftTimer()">
-          ▶ Einsatz starten
+        <div class="filter-row" id="calendarFilterRow">
+          <button type="button" class="filter-chip active" data-filter="Alle" onclick="setCalendarFilter('Alle')">Alle</button>
+          <button type="button" class="filter-chip" data-filter="Philipp" onclick="setCalendarFilter('Philipp')">Philipp</button>
+          <button type="button" class="filter-chip" data-filter="Zhaki" onclick="setCalendarFilter('Zhaki')">Zhaki</button>
+          <button type="button" class="filter-chip" data-filter="Tandem" onclick="setCalendarFilter('Tandem')">Tandem</button>
+        </div>
+
+        <div id="upcomingCalendarList">
+          <p style="color:var(--muted); margin:6px 0 0; font-size:0.9rem;">Noch keine Termine geladen – oben auf <strong>Aktualisieren</strong> tippen.</p>
+        </div>
+
+        <button type="button" class="btn-outline" style="width:100%; margin-top:14px;" onclick="openUnplannedShift()">
+          + Ungeplanter Einsatz (ohne Kalendertermin)
         </button>
-
-        <div id="clientAlertBox" class="alert-banner">
-          <div class="alert-banner-header">
-            <span id="clientAlertTitle">⚠️ Kunden-Hinweis</span>
-            <button type="button" class="alert-dismiss-btn" onclick="dismissClientAlert()">Ausblenden</button>
-          </div>
-          <div id="clientAlertText"></div>
-        </div>
-
-        <div id="shiftTimerPanel" class="timer-box" style="display:none; margin-top:12px;">
-          <div id="shiftClock" class="timer-clock">00:00:00</div>
-          <div id="shiftSub" class="timer-sub">Netto-Einsatzzeit läuft (ohne Pausen)</div>
-          <div class="row-2">
-            <button type="button" id="btnTogglePause" class="btn-pause" onclick="togglePause()">⏸ Pause</button>
-            <button type="button" id="btnStopShift" class="btn-green" onclick="stopShiftTimer()">■ Stoppen &amp; übernehmen</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">🚗 Fahrt / Taxameter</h2>
-          <span id="taxameterBadge" class="pill-tag">Bereit</span>
-        </div>
-
-        <div class="info-banner" id="taxameterHint">
-          Bereit – Fahrt zum ausgewählten Kunden starten.
-        </div>
-
-        <div class="trip-types" id="tripTypeGroup">
-          <button type="button" class="trip-type-btn active" data-type="Anfahrt" data-billable="false" onclick="selectTripType(this)">
-            <strong>🏠 Anfahrt</strong>
-            <span>0,00 € Kunde</span>
-          </button>
-          <button type="button" class="trip-type-btn" data-type="Weiterfahrt" data-billable="false" onclick="selectTripType(this)">
-            <strong>🚗 Weiterfahrt</strong>
-            <span>0,00 € Kunde</span>
-          </button>
-          <button type="button" class="trip-type-btn" data-type="Einsatzfahrt" data-billable="true" onclick="selectTripType(this)">
-            <strong>🛒 Einsatzfahrt</strong>
-            <span>Abrechenbar</span>
-          </button>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="tripStartAddr">Start-Adresse</label>
-            <input type="text" id="tripStartAddr" placeholder="z. B. Wilhelm-Busch-Straße 23, 29525 Uelzen" />
-          </div>
-          <div>
-            <label for="tripEndAddr">Ziel-Adresse</label>
-            <input type="text" id="tripEndAddr" placeholder="z. B. Ringstraße 16, 29525 Uelzen" />
-          </div>
-          <div>
-            <label for="tripStartTime">Abfahrt</label>
-            <input type="time" id="tripStartTime" />
-          </div>
-          <div>
-            <label for="tripEndTime">Ankunft</label>
-            <input type="time" id="tripEndTime" />
-          </div>
-        </div>
-
-        <div id="queuedTripsList"></div>
-
-        <div class="row-2">
-          <button type="button" class="btn-green" onclick="startTrip()">▶ Fahrt starten</button>
-          <button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Google Maps</button>
-        </div>
-        <button type="button" class="btn-soft-red" onclick="stopAndSaveTrip()">■ Fahrt stoppen &amp; speichern</button>
-        <div id="tripMsg" class="warn-banner" style="display:none;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">📝 Einsatz dokumentieren &amp; unterschreiben</h2>
-          <span class="pill-tag">Live / Direkt</span>
-        </div>
-
-        <label>Durchführende Person(en)</label>
-        <div class="chip-row" id="staffChips">
-          <button type="button" class="staff-chip active" data-staff="Philipp Kath" onclick="selectStaff(this)">Philipp Kath</button>
-          <button type="button" class="staff-chip" data-staff="Zhaklina Pavlovska-Mitreva" onclick="selectStaff(this)">Zhaklina Pavlovska-Mitreva</button>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="entryClient">Kunde / Kundin</label>
-            <select id="entryClient" onchange="onSelectClient()">
-              <option value="">– Kunde wählen –</option>
-            </select>
-          </div>
-          <div>
-            <label for="entryDate">Datum</label>
-            <input type="date" id="entryDate" />
-          </div>
-          <div>
-            <label for="entryStart">Von</label>
-            <input type="time" id="entryStart" />
-          </div>
-          <div>
-            <label for="entryEnd">Bis</label>
-            <input type="time" id="entryEnd" />
-          </div>
-          <div>
-            <label for="entryNetMinutes">Netto-Dauer (Minuten)</label>
-            <input type="number" id="entryNetMinutes" min="0" value="0" />
-          </div>
-          <div>
-            <label for="entryPauseMinutes">Pause (Minuten)</label>
-            <input type="number" id="entryPauseMinutes" min="0" value="0" />
-          </div>
-          <div>
-            <label for="entryService">Leistung</label>
-            <input type="text" id="entryService" placeholder="z. B. Hauswirtschaft / Einkauf / Arztbegleitung" />
-          </div>
-          <div>
-            <label for="entryRate">Stundensatz (€/Std.)</label>
-            <input type="number" id="entryRate" step="0.50" value="35.50" />
-          </div>
-        </div>
-
-        <div style="margin-top:10px;">
-          <label for="entryNotes">Notizen</label>
-          <textarea id="entryNotes" placeholder="Besonderheiten, Pausenhinweise, Einkaufsliste..."></textarea>
-        </div>
-
-        <div class="sig-box">
-          <div class="sig-header">
-            <label for="signerName" style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift Kunde / Angehörige(r)</label>
-            <button type="button" class="sig-clear-btn" onclick="clearSignature()">🗑️ Unterschrift löschen</button>
-          </div>
-          <div style="margin-bottom:8px;">
-            <label for="signerName">Unterschrieben von (Name)</label>
-            <input type="text" id="signerName" placeholder="Name der unterzeichnenden Person" />
-          </div>
-          <div class="sig-canvas-wrap">
-            <canvas id="signatureCanvas"></canvas>
-          </div>
-        </div>
-
-        <div class="row-2">
-          <button type="button" class="btn-primary" style="width:100%;" onclick="saveEntry()">Einsatz speichern &amp; synchronisieren</button>
-        </div>
-        <div id="entryMsg" class="ok-banner" style="display:none;"></div>
       </div>
     </section>
 
+    <!-- TAB 2: PFLEGEKASSE -->
     <section id="tab-kasse" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -764,6 +374,7 @@
       </div>
     </section>
 
+    <!-- TAB 3: KUNDEN -->
     <section id="tab-kunden" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -811,7 +422,7 @@
             </div>
           </div>
           <div style="margin-top:10px;">
-            <label for="newClientNotes">Wichtige Hinweise / Besonderheiten (ploppt beim Einsatzstart &amp; -ende auf)</label>
+            <label for="newClientNotes">Wichtige Hinweise / Besonderheiten</label>
             <textarea id="newClientNotes" placeholder="z. B. Klingel defekt – bitte vorher anrufen; Schlüssel liegt bei Nachbar Müller..."></textarea>
           </div>
           <div class="row-2">
@@ -824,6 +435,7 @@
       </div>
     </section>
 
+    <!-- TAB 4: VERTRÄGE -->
     <section id="tab-vertraege" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -836,11 +448,12 @@
       </div>
     </section>
 
+    <!-- TAB 5: SYNC & APP -->
     <section id="tab-sync" class="tab-panel">
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">☁️ Sync &amp; App</h2>
-          <span id="syncTabBadge" class="pill-tag">Konfiguration</span>
+          <span class="pill-tag">Konfiguration</span>
         </div>
 
         <div>
@@ -867,9 +480,176 @@
     </section>
   </div>
 
+  <!-- VOLLBILD-MASKE: EINSATZ-DETAILS & DURCHFÜHRUNG -->
+  <div id="shiftDetailOverlay" class="detail-overlay">
+    <div class="detail-header">
+      <button type="button" class="back-btn" onclick="closeShiftDetail()">← Zurück</button>
+      <div style="min-width:0; flex:1;">
+        <div id="detailTitle" style="font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Einsatz</div>
+        <div id="detailSubtitle" style="font-size:0.78rem; opacity:0.88;">Datum &amp; Uhrzeit</div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- INFO & SCHNELLAKTIONEN -->
+      <div class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">📋 Einsatz-Infos</h2>
+          <span id="detailCalendarBadge" class="pill-tag">Geplant</span>
+        </div>
+
+        <div id="detailPlannedInfo" class="client-meta" style="margin-top:0;"></div>
+        <div id="detailTaskBox" class="todo-task" style="display:none;"></div>
+        <div id="clientAlertBox" class="alert-banner"></div>
+
+        <div class="row-2" style="margin-top:12px;">
+          <a id="detailCallBtn" href="#" class="btn-outline" style="display:none;">📞 Anrufen</a>
+          <button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Navigation</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button type="button" id="btnStartShift" class="btn-green-lg" onclick="startShiftTimer()">▶ Einsatz starten</button>
+          <div id="shiftTimerPanel" class="timer-box" style="display:none;">
+            <div id="shiftClock" class="timer-clock">00:00:00</div>
+            <div id="shiftSub" class="timer-sub">Netto-Einsatzzeit läuft (ohne Pausen)</div>
+            <div class="row-2">
+              <button type="button" id="btnTogglePause" class="btn-pause" onclick="togglePause()">⏸ Pause</button>
+              <button type="button" id="btnStopShift" class="btn-green" onclick="stopShiftTimer()">■ Stoppen &amp; übernehmen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAHRT / TAXAMETER -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🚗 Fahrt / Taxameter</h2>
+          <span id="taxameterBadge" class="pill-tag">Bereit</span>
+        </div>
+
+        <div class="trip-types" id="tripTypeGroup">
+          <button type="button" class="trip-type-btn active" data-type="Anfahrt" data-billable="false" onclick="selectTripType(this)">
+            <strong>🏠 Anfahrt</strong><span>0,00 € Kunde</span>
+          </button>
+          <button type="button" class="trip-type-btn" data-type="Weiterfahrt" data-billable="false" onclick="selectTripType(this)">
+            <strong>🚗 Weiterfahrt</strong><span>0,00 € Kunde</span>
+          </button>
+          <button type="button" class="trip-type-btn" data-type="Einsatzfahrt" data-billable="true" onclick="selectTripType(this)">
+            <strong>🛒 Einsatzfahrt</strong><span>Abrechenbar</span>
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="tripStartAddr">Start-Adresse</label>
+            <input type="text" id="tripStartAddr" placeholder="z. B. Wilhelm-Busch-Straße 23, 29525 Uelzen" />
+          </div>
+          <div>
+            <label for="tripEndAddr">Ziel-Adresse</label>
+            <input type="text" id="tripEndAddr" placeholder="z. B. Ringstraße 16, 29525 Uelzen" />
+          </div>
+          <div>
+            <label for="tripStartTime">Abfahrt</label>
+            <input type="time" id="tripStartTime" />
+          </div>
+          <div>
+            <label for="tripEndTime">Ankunft</label>
+            <input type="time" id="tripEndTime" />
+          </div>
+        </div>
+
+        <div id="queuedTripsList"></div>
+
+        <div class="row-2">
+          <button type="button" class="btn-green" onclick="startTrip()">▶ Fahrt starten</button>
+          <button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Google Maps</button>
+        </div>
+        <button type="button" class="btn-soft-red" onclick="stopAndSaveTrip()">■ Fahrt stoppen &amp; speichern</button>
+        <div id="tripMsg" class="warn-banner" style="display:none;"></div>
+      </div>
+
+      <!-- DOKUMENTATION & UNTERSCHRIFT -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📝 Abschließen &amp; unterschreiben</h2>
+          <span class="pill-tag">Abrechnung</span>
+        </div>
+
+        <label>Durchführende Person(en)</label>
+        <div class="chip-row" id="staffChips">
+          <button type="button" class="staff-chip active" data-staff="Philipp Kath" onclick="selectStaff(this)">Philipp Kath</button>
+          <button type="button" class="staff-chip" data-staff="Zhaklina Pavlovska-Mitreva" onclick="selectStaff(this)">Zhaklina Pavlovska-Mitreva</button>
+          <button type="button" class="staff-chip" data-staff="Tandem (Philipp & Zhaklina)" onclick="selectStaff(this)">Tandem</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="entryClient">Kunde / Kundin</label>
+            <select id="entryClient" onchange="onSelectClient()">
+              <option value="">– Kunde wählen –</option>
+            </select>
+          </div>
+          <div>
+            <label for="entryDate">Datum</label>
+            <input type="date" id="entryDate" />
+          </div>
+          <div>
+            <label for="entryStart">Von</label>
+            <input type="time" id="entryStart" />
+          </div>
+          <div>
+            <label for="entryEnd">Bis</label>
+            <input type="time" id="entryEnd" />
+          </div>
+          <div>
+            <label for="entryNetMinutes">Netto-Dauer (Minuten)</label>
+            <input type="number" id="entryNetMinutes" min="0" value="0" />
+          </div>
+          <div>
+            <label for="entryPauseMinutes">Pause (Minuten)</label>
+            <input type="number" id="entryPauseMinutes" min="0" value="0" />
+          </div>
+          <div>
+            <label for="entryService">Leistung / Aufgabe</label>
+            <input type="text" id="entryService" placeholder="z. B. Spazieren / Einkauf / Haushalt" />
+          </div>
+          <div>
+            <label for="entryRate">Stundensatz (€/Std.)</label>
+            <input type="number" id="entryRate" step="0.50" value="35.50" />
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label for="entryNotes">Notizen</label>
+          <textarea id="entryNotes" placeholder="Besonderheiten, Pausenhinweise, Einkaufsliste..."></textarea>
+        </div>
+
+        <div class="sig-box">
+          <div class="sig-header">
+            <label for="signerName" style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift Kunde / Angehörige(r)</label>
+            <button type="button" class="sig-clear-btn" onclick="clearSignature()">🗑️ Löschen</button>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label for="signerName">Unterschrieben von (Name)</label>
+            <input type="text" id="signerName" placeholder="Name der unterzeichnenden Person" />
+          </div>
+          <div class="sig-canvas-wrap">
+            <canvas id="signatureCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <button type="button" class="btn-primary" style="width:100%;" onclick="saveEntry()">✅ Einsatz speichern &amp; als erledigt markieren</button>
+        </div>
+        <div id="entryMsg" class="ok-banner" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="einsatz" onclick="switchTab('einsatz')">
-      <span class="ico">⏱️</span><span>Einsatz</span>
+      <span class="ico">📅</span><span>Einsätze</span>
     </button>
     <button type="button" class="nav-btn" data-tab="kasse" onclick="switchTab('kasse')">
       <span class="ico">🏥</span><span>Pflegekasse</span>
@@ -889,7 +669,8 @@
     const KEYS = {
       cfg: 'philina_v2_cfg',
       clients: 'philina_v2_clients',
-      queue: 'philina_v2_trip_queue'
+      queue: 'philina_v2_trip_queue',
+      doneIds: 'philina_v2_done_events'
     };
 
     let cfg = loadJson(KEYS.cfg, {
@@ -900,22 +681,12 @@
       defaultHourlyRate: 35.50
     });
 
-    let clients = loadJson(KEYS.clients, [
-      {
-        id: 'c_muster_1',
-        name: 'Hildegard Schulze (Muster)',
-        careGrade: 2,
-        address: 'Ringstraße 16, 29525 Uelzen',
-        phone: '0581 / 42190',
-        insuranceName: 'AOK Niedersachsen',
-        insuranceNumber: 'A123456789',
-        hourlyRate: 35.50,
-        notes: 'Klingel defekt – bitte vorher kurz anrufen.'
-      }
-    ]);
-
+    let clients = loadJson(KEYS.clients, []);
     let tripQueue = loadJson(KEYS.queue, []);
+    let doneEventIds = loadJson(KEYS.doneIds, []);
     let calendarEvents = [];
+    let currentCalendarFilter = 'Alle';
+    let currentEvent = null;
 
     let activeStaff = 'Philipp Kath';
     let tripType = 'Anfahrt';
@@ -997,23 +768,18 @@
     }
 
     function getSignatureDataUrl() {
-      if (!hasSignature) return '';
-      return sigCanvas.toDataURL('image/png');
+      return hasSignature ? sigCanvas.toDataURL('image/png') : '';
     }
 
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (_) {
-        return fallback;
-      }
+      } catch (_) { return fallback; }
     }
 
     function saveJson(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (_) {}
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
 
     function nowTime() {
@@ -1032,162 +798,185 @@
     }
 
     function switchTab(tabName) {
+      closeShiftDetail();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       const panel = document.getElementById('tab-' + tabName);
       const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
       if (panel) panel.classList.add('active');
       if (navBtn) navBtn.classList.add('active');
-      if (tabName === 'einsatz') {
-        requestAnimationFrame(resizeSignatureCanvas);
-      }
+    }
+
+    function setCalendarFilter(filter) {
+      currentCalendarFilter = filter;
+      document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderCalendarEvents();
+    }
+
+    function calendarBadgeClass(calName) {
+      const n = String(calName || '').toLowerCase();
+      if (n.includes('zhaki')) return 'badge-zhaki';
+      if (n.includes('tandem')) return 'badge-tandem';
+      return 'badge-philipp';
     }
 
     function renderCalendarEvents() {
-      const card = document.getElementById('upcomingCalendarCard');
       const list = document.getElementById('upcomingCalendarList');
-      if (!calendarEvents || !calendarEvents.length) {
-        card.style.display = 'none';
+      const filtered = (calendarEvents || []).filter(ev => {
+        if (currentCalendarFilter === 'Alle') return true;
+        return String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase();
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<p style="color:var(--muted); margin:6px 0 0; font-size:0.9rem;">Keine geplanten Termine für „${escapeHtml(currentCalendarFilter)}“ in den nächsten 14 Tagen.</p>`;
         return;
       }
-      card.style.display = 'block';
-      list.innerHTML = calendarEvents.map((ev, idx) => `
-        <div class="client-card" style="cursor:pointer; margin-top:8px;" onclick="applyCalendarEvent(${idx})">
-          <div class="client-top">
-            <span class="client-name">${escapeHtml(ev.title || 'Termin')}</span>
-            <span class="pill-tag">${escapeHtml(ev.date)} · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</span>
+
+      list.innerHTML = filtered.map(ev => {
+        const realIdx = calendarEvents.indexOf(ev);
+        const isDone = doneEventIds.includes(ev.id);
+        const calLabel = ev.calendarName || 'Philipp';
+        return `
+          <div class="todo-item ${isDone ? 'done' : ''}" onclick="openShiftDetail(${realIdx})">
+            <div class="todo-top">
+              <div class="todo-title">${isDone ? '✅ ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <span class="pill-tag ${calendarBadgeClass(calLabel)}">${escapeHtml(calLabel)}</span>
+                ${isDone ? '<span class="pill-tag badge-done">Erledigt</span>' : ''}
+              </div>
+            </div>
+            <div class="todo-meta">
+              🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr
+              ${ev.location ? `<br>📍 ${escapeHtml(ev.location)}` : ''}
+            </div>
+            ${ev.description ? `<div class="todo-task">📝 ${escapeHtml(ev.description)}</div>` : ''}
           </div>
-          ${ev.location ? `<div class="client-meta">📍 ${escapeHtml(ev.location)}</div>` : ''}
-          ${ev.description ? `<div class="client-note-box">📝 ${escapeHtml(ev.description)}</div>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function applyCalendarEvent(idx) {
+    function openShiftDetail(idx) {
       const ev = calendarEvents[idx];
       if (!ev) return;
+      currentEvent = ev;
+
+      const calLabel = ev.calendarName || 'Philipp';
+      document.getElementById('detailTitle').textContent = ev.title || 'Einsatz';
+      document.getElementById('detailSubtitle').textContent = `${ev.date} · ${ev.startTime}–${ev.endTime} Uhr (${calLabel})`;
+
+      const badge = document.getElementById('detailCalendarBadge');
+      const isDone = doneEventIds.includes(ev.id);
+      badge.textContent = isDone ? '✅ Erledigt' : calLabel;
+      badge.className = 'pill-tag ' + (isDone ? 'badge-done' : calendarBadgeClass(calLabel));
 
       document.getElementById('entryDate').value = ev.date || todayDate();
       document.getElementById('entryStart').value = ev.startTime || '';
       document.getElementById('entryEnd').value = ev.endTime || '';
-      if (ev.location) {
-        document.getElementById('tripEndAddr').value = ev.location;
-      }
+      document.getElementById('entryService').value = ev.description || ev.title || '';
+      document.getElementById('entryMsg').style.display = 'none';
+      document.getElementById('tripMsg').style.display = 'none';
+
+      // Mitarbeiter anhand des Kalenders vorauswählen
+      let targetStaff = 'Philipp Kath';
+      if (calLabel === 'Zhaki') targetStaff = 'Zhaklina Pavlovska-Mitreva';
+      else if (calLabel === 'Tandem') targetStaff = 'Tandem (Philipp & Zhaklina)';
+      document.querySelectorAll('#staffChips .staff-chip').forEach(btn => {
+        const match = btn.dataset.staff === targetStaff;
+        btn.classList.toggle('active', match);
+        if (match) activeStaff = btn.dataset.staff;
+      });
+
+      const taskBox = document.getElementById('detailTaskBox');
       if (ev.description) {
-        document.getElementById('entryService').value = ev.description;
+        taskBox.style.display = 'block';
+        taskBox.textContent = '📝 Aufgabe: ' + ev.description;
+      } else {
+        taskBox.style.display = 'none';
       }
+
+      document.getElementById('tripStartAddr').value = cfg.homeAddr || '';
+      document.getElementById('tripEndAddr').value = ev.location || '';
 
       const titleLower = String(ev.title || '').toLowerCase();
       const matched = clients.find(c => titleLower.includes(String(c.name || '').toLowerCase()));
       if (matched) {
         document.getElementById('entryClient').value = matched.name;
         onSelectClient();
+      } else {
+        document.getElementById('entryClient').value = '';
+        document.getElementById('detailCallBtn').style.display = 'none';
+        document.getElementById('clientAlertBox').style.display = 'none';
       }
-      showNotice('entryMsg', `📅 Termin „${ev.title}“ übernommen.`, false);
+
+      document.getElementById('detailPlannedInfo').innerHTML =
+        `Geplante Zeit: <strong>${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</strong>` +
+        (ev.location ? `<br>📍 ${escapeHtml(ev.location)}` : '');
+
+      document.getElementById('shiftDetailOverlay').classList.add('open');
+      requestAnimationFrame(resizeSignatureCanvas);
     }
 
-    function formatNominatimAddress(item) {
-      const a = item && item.address ? item.address : {};
-      const street = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].filter(Boolean).join(' ').trim();
-      const city = a.city || a.town || a.village || a.municipality || '';
-      const postcodeCity = [a.postcode || '', city].filter(Boolean).join(' ').trim();
-      const parts = [street, postcodeCity].filter(Boolean);
-      return parts.length ? parts.join(', ') : (item.display_name || '');
+    function openUnplannedShift() {
+      currentEvent = null;
+      document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz';
+      document.getElementById('detailSubtitle').textContent = todayDate() + ' · Spontan';
+      const badge = document.getElementById('detailCalendarBadge');
+      badge.textContent = 'Manuell';
+      badge.className = 'pill-tag';
+      document.getElementById('detailPlannedInfo').textContent = 'Spontaner Einsatz ohne Kalendertermin.';
+      document.getElementById('detailTaskBox').style.display = 'none';
+      document.getElementById('detailCallBtn').style.display = 'none';
+      document.getElementById('clientAlertBox').style.display = 'none';
+      document.getElementById('entryDate').value = todayDate();
+      document.getElementById('entryStart').value = nowTime();
+      document.getElementById('entryEnd').value = '';
+      document.getElementById('entryService').value = '';
+      document.getElementById('tripStartAddr').value = cfg.homeAddr || '';
+      document.getElementById('tripEndAddr').value = '';
+      document.getElementById('entryMsg').style.display = 'none';
+      document.getElementById('shiftDetailOverlay').classList.add('open');
+      requestAnimationFrame(resizeSignatureCanvas);
     }
 
-    async function fetchAddressCandidates(query) {
-      const q = String(query || '').trim();
-      if (q.length < 4) return [];
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=5&q=${encodeURIComponent(q)}`;
-      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-      if (!res.ok) throw new Error('Adressdienst nicht erreichbar');
-      const items = await res.json();
-      const seen = new Set();
-      return (items || []).map(it => ({
-        formatted: formatNominatimAddress(it),
-        raw: it
-      })).filter(x => {
-        if (!x.formatted || seen.has(x.formatted)) return false;
-        seen.add(x.formatted);
-        return true;
-      });
+    function closeShiftDetail() {
+      document.getElementById('shiftDetailOverlay').classList.remove('open');
     }
 
-    function renderAddressSuggestions(candidates) {
-      const box = document.getElementById('newClientAddrSuggestions');
-      if (!candidates || !candidates.length) {
-        box.style.display = 'none';
-        box.innerHTML = '';
-        return;
-      }
-      box.innerHTML = candidates.map(c =>
-        `<button type="button" class="addr-suggestion-item" onclick="applySuggestedAddress(${JSON.stringify(escapeHtml(c.formatted))})">📍 ${escapeHtml(c.formatted)}</button>`
-      ).join('');
+    function getSelectedClientObj() {
+      const name = document.getElementById('entryClient').value;
+      return clients.find(c => c.name === name) || null;
+    }
+
+    function showClientAlert(clientObj, phaseLabel) {
+      const box = document.getElementById('clientAlertBox');
+      const note = (clientObj && (clientObj.notes || clientObj.note || '')).trim();
+      if (!clientObj || !note) { box.style.display = 'none'; return; }
+      box.innerHTML = `<strong>⚠️ Hinweis (${escapeHtml(phaseLabel)}) – ${escapeHtml(clientObj.name)}:</strong><br>${escapeHtml(note)}`;
       box.style.display = 'block';
     }
 
-    function applySuggestedAddress(addr) {
-      const decoded = addr.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-      const input = document.getElementById('newClientAddr');
-      input.value = decoded;
-      verifiedAddressValue = decoded;
-      renderAddressSuggestions([]);
-      setAddrStatus(`✓ Adresse geprüft & übernommen: ${decoded}`, true);
-    }
-
-    function setAddrStatus(msg, isOk) {
-      const el = document.getElementById('newClientAddrStatus');
-      el.textContent = msg;
-      el.className = isOk ? 'addr-status ok' : 'addr-status';
-    }
-
-    async function lookupClientAddress() {
-      const input = document.getElementById('newClientAddr');
-      const q = input.value.trim();
-      if (q.length < 4) {
-        setAddrStatus('Bitte erst Straße, Hausnummer und Ort/PLZ eingeben.', false);
+    function onSelectClient() {
+      const c = getSelectedClientObj();
+      const callBtn = document.getElementById('detailCallBtn');
+      if (!c) {
+        callBtn.style.display = 'none';
+        document.getElementById('clientAlertBox').style.display = 'none';
         return;
       }
-      setAddrStatus('Suche passende Adresse...', false);
-      try {
-        const candidates = await fetchAddressCandidates(q);
-        if (!candidates.length) {
-          setAddrStatus('Kein Treffer gefunden – bitte Schreibweise prüfen.', false);
-          renderAddressSuggestions([]);
-          return;
-        }
-        if (candidates.length === 1) {
-          input.value = candidates[0].formatted;
-          verifiedAddressValue = candidates[0].formatted;
-          renderAddressSuggestions([]);
-          setAddrStatus(`✓ Adresse bestätigt: ${candidates[0].formatted}`, true);
-        } else {
-          setAddrStatus('Bitte den passenden Vorschlag antippen:', false);
-          renderAddressSuggestions(candidates);
-        }
-      } catch (_) {
-        setAddrStatus('Adressprüfung gerade nicht möglich – Eingabe wird trotzdem übernommen.', false);
+      if (c.hourlyRate) document.getElementById('entryRate').value = c.hourlyRate;
+      if (!document.getElementById('signerName').value) document.getElementById('signerName').value = c.name;
+      if (c.address && !document.getElementById('tripEndAddr').value) {
+        document.getElementById('tripEndAddr').value = c.address;
       }
-    }
-
-    async function verifyClientAddress() {
-      const input = document.getElementById('newClientAddr');
-      const q = input.value.trim();
-      if (!q || q === verifiedAddressValue || q.length < 6) return;
-      try {
-        const candidates = await fetchAddressCandidates(q);
-        if (candidates.length === 1 && candidates[0].formatted.toLowerCase() !== q.toLowerCase()) {
-          input.value = candidates[0].formatted;
-          verifiedAddressValue = candidates[0].formatted;
-          setAddrStatus(`✓ Automatisch korrigiert: ${candidates[0].formatted}`, true);
-        } else if (candidates.length > 1) {
-          renderAddressSuggestions(candidates);
-          setAddrStatus('Mehrere Treffer gefunden – bitte einen auswählen:', false);
-        } else if (candidates.length === 1) {
-          verifiedAddressValue = candidates[0].formatted;
-          setAddrStatus(`✓ Adresse geprüft: ${candidates[0].formatted}`, true);
-        }
-      } catch (_) {}
+      if (c.phone) {
+        callBtn.href = 'tel:' + String(c.phone).replace(/[^0-9+]/g, '');
+        callBtn.style.display = 'inline-flex';
+      } else {
+        callBtn.style.display = 'none';
+      }
+      showClientAlert(c, 'Kunde gewählt');
     }
 
     function selectStaff(btn) {
@@ -1205,83 +994,27 @@
       const startInput = document.getElementById('tripStartAddr');
       const endInput = document.getElementById('tripEndAddr');
       const selectedClient = getSelectedClientObj();
-
       if (tripType === 'Anfahrt') {
         if (!startInput.value && cfg.homeAddr) startInput.value = cfg.homeAddr;
         if (selectedClient && selectedClient.address) endInput.value = selectedClient.address;
       } else if (tripType === 'Weiterfahrt') {
         if (endInput.value) startInput.value = endInput.value;
-        if (selectedClient && selectedClient.address) endInput.value = selectedClient.address;
-      } else if (tripType === 'Einsatzfahrt') {
-        if (selectedClient && selectedClient.address && !startInput.value) {
-          startInput.value = selectedClient.address;
-        }
+      } else if (tripType === 'Einsatzfahrt' && selectedClient && selectedClient.address) {
+        startInput.value = selectedClient.address;
       }
-    }
-
-    function getSelectedClientObj() {
-      const name = document.getElementById('entryClient').value;
-      return clients.find(c => c.name === name) || null;
-    }
-
-    function showClientAlert(clientObj, phaseLabel) {
-      const box = document.getElementById('clientAlertBox');
-      const titleEl = document.getElementById('clientAlertTitle');
-      const textEl = document.getElementById('clientAlertText');
-      const note = (clientObj && (clientObj.notes || clientObj.note || '')).trim();
-
-      if (!clientObj || !note) {
-        box.style.display = 'none';
-        return;
-      }
-
-      titleEl.textContent = `⚠️ Hinweis (${phaseLabel}) – ${clientObj.name}`;
-      textEl.textContent = note;
-      box.style.display = 'block';
-    }
-
-    function dismissClientAlert() {
-      document.getElementById('clientAlertBox').style.display = 'none';
-    }
-
-    function onSelectClient() {
-      const c = getSelectedClientObj();
-      if (!c) {
-        dismissClientAlert();
-        return;
-      }
-      if (c.hourlyRate) document.getElementById('entryRate').value = c.hourlyRate;
-      if (!document.getElementById('signerName').value) {
-        document.getElementById('signerName').value = c.name;
-      }
-      if (tripType === 'Anfahrt' || tripType === 'Weiterfahrt') {
-        if (c.address) document.getElementById('tripEndAddr').value = c.address;
-      } else if (tripType === 'Einsatzfahrt' && c.address && !document.getElementById('tripStartAddr').value) {
-        document.getElementById('tripStartAddr').value = c.address;
-      }
-      showClientAlert(c, 'Kunde gewählt');
     }
 
     function startShiftTimer() {
-      timerRunning = true;
-      timerPaused = false;
-      timerStartMs = Date.now();
-      pauseStartMs = null;
-      pausedTotalMs = 0;
-
+      timerRunning = true; timerPaused = false;
+      timerStartMs = Date.now(); pauseStartMs = null; pausedTotalMs = 0;
       document.getElementById('shiftTimerPanel').style.display = 'block';
       document.getElementById('btnStartShift').disabled = true;
       document.getElementById('entryDate').value = todayDate();
       document.getElementById('entryStart').value = nowTime();
       document.getElementById('entryPauseMinutes').value = 0;
-
-      const selectedClient = getSelectedClientObj();
-      showClientAlert(selectedClient, 'Einsatz gestartet');
-
+      showClientAlert(getSelectedClientObj(), 'Einsatz gestartet');
       const pBtn = document.getElementById('btnTogglePause');
-      pBtn.textContent = '⏸ Pause';
-      pBtn.classList.remove('paused');
-
+      pBtn.textContent = '⏸ Pause'; pBtn.classList.remove('paused');
       clearInterval(clockInterval);
       clockInterval = setInterval(renderClock, 500);
       renderClock();
@@ -1291,18 +1024,12 @@
       if (!timerRunning) return;
       const pBtn = document.getElementById('btnTogglePause');
       if (!timerPaused) {
-        timerPaused = true;
-        pauseStartMs = Date.now();
-        pBtn.textContent = '▶ Weiter';
-        pBtn.classList.add('paused');
+        timerPaused = true; pauseStartMs = Date.now();
+        pBtn.textContent = '▶ Weiter'; pBtn.classList.add('paused');
       } else {
         timerPaused = false;
-        if (pauseStartMs) {
-          pausedTotalMs += (Date.now() - pauseStartMs);
-          pauseStartMs = null;
-        }
-        pBtn.textContent = '⏸ Pause';
-        pBtn.classList.remove('paused');
+        if (pauseStartMs) { pausedTotalMs += (Date.now() - pauseStartMs); pauseStartMs = null; }
+        pBtn.textContent = '⏸ Pause'; pBtn.classList.remove('paused');
       }
       renderClock();
     }
@@ -1320,13 +1047,11 @@
     }
 
     function renderClock() {
-      const netMs = currentNetMs();
-      const sec = Math.floor(netMs / 1000);
+      const sec = Math.floor(currentNetMs() / 1000);
       const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
       const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       const ss = String(sec % 60).padStart(2, '0');
       document.getElementById('shiftClock').textContent = `${hh}:${mm}:${ss}`;
-
       const pMin = Math.round(currentPausedMs() / 60000);
       document.getElementById('shiftSub').textContent = timerPaused
         ? `⏸ Pause aktiv – bisherige Pause: ${pMin} Min.`
@@ -1335,26 +1060,16 @@
 
     function stopShiftTimer() {
       if (!timerRunning) return;
-      if (timerPaused && pauseStartMs) {
-        pausedTotalMs += (Date.now() - pauseStartMs);
-        pauseStartMs = null;
-      }
+      if (timerPaused && pauseStartMs) { pausedTotalMs += (Date.now() - pauseStartMs); pauseStartMs = null; }
       const netMin = Math.max(1, Math.round(currentNetMs() / 60000));
       const pMin = Math.round(pausedTotalMs / 60000);
-
-      timerRunning = false;
-      timerPaused = false;
-      clearInterval(clockInterval);
-
+      timerRunning = false; timerPaused = false; clearInterval(clockInterval);
       document.getElementById('btnStartShift').disabled = false;
       document.getElementById('entryEnd').value = nowTime();
       document.getElementById('entryNetMinutes').value = netMin;
       document.getElementById('entryPauseMinutes').value = pMin;
-      document.getElementById('shiftSub').textContent =
-        `Übernommen: ${netMin} Min. Netto (Pause: ${pMin} Min.)`;
-
-      const selectedClient = getSelectedClientObj();
-      showClientAlert(selectedClient, 'Einsatz beendet');
+      document.getElementById('shiftSub').textContent = `Übernommen: ${netMin} Min. Netto (Pause: ${pMin} Min.)`;
+      showClientAlert(getSelectedClientObj(), 'Einsatz beendet');
     }
 
     function startTrip() {
@@ -1367,15 +1082,16 @@
     function openInGoogleMaps() {
       const origin = document.getElementById('tripStartAddr').value.trim();
       const dest = document.getElementById('tripEndAddr').value.trim();
-      const url = routePreview.mapsRouteUrl ||
-        `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+      if (!dest) { showNotice('tripMsg', 'Bitte erst eine Ziel-Adresse eintragen.', true); return; }
+      const url = origin
+        ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=driving`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
       window.open(url, '_blank', 'noopener');
     }
 
     async function stopAndSaveTrip() {
       const endT = nowTime();
       document.getElementById('tripEndTime').value = endT;
-
       const trip = {
         id: 't_' + Date.now(),
         date: document.getElementById('entryDate').value || todayDate(),
@@ -1393,69 +1109,52 @@
       };
 
       if (!cfg.gasUrl) {
-        tripQueue.push(trip);
-        saveJson(KEYS.queue, tripQueue);
-        renderTripQueue();
-        document.getElementById('taxameterBadge').textContent = 'Bereit';
-        showNotice('tripMsg', '⚠️ Fahrt lokal gespeichert, noch nicht übertragen: Keine Google Apps Script URL unter „Sync & App“ hinterlegt.', true);
+        tripQueue.push(trip); saveJson(KEYS.queue, tripQueue); renderTripQueue();
+        showNotice('tripMsg', '⚠️ Fahrt lokal gespeichert – bitte unter „Sync & App“ verbinden.', true);
         return;
       }
 
       try {
         const res = await fetch(cfg.gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ token: cfg.token, action: 'syncTrip', trip })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Fehler beim Senden');
         setCloudStatus(true, 'Cloud OK');
         document.getElementById('taxameterBadge').textContent = 'Gespeichert';
-        showNotice('tripMsg', `✅ ${trip.tripType} gespeichert (${Number(data.distanceKm || 0).toFixed(2)} km · Kunden-Fahrtkosten: ${Number(data.travelFee || 0).toFixed(2)} €).`, false);
+        showNotice('tripMsg', `✅ ${trip.tripType} gespeichert (${Number(data.distanceKm || 0).toFixed(2)} km · ${Number(data.travelFee || 0).toFixed(2)} €).`, false);
       } catch (err) {
         setCloudStatus(false, 'Lokal');
-        tripQueue.push(trip);
-        saveJson(KEYS.queue, tripQueue);
-        renderTripQueue();
+        tripQueue.push(trip); saveJson(KEYS.queue, tripQueue); renderTripQueue();
         showNotice('tripMsg', `⚠️ Lokal vorgemerkt: ${err.message}`, true);
       }
     }
 
     async function retryTrip(idx) {
       const item = tripQueue[idx];
-      if (!item) return;
-      if (!cfg.gasUrl) {
-        showNotice('tripMsg', 'Bitte zuerst unter „Sync & App“ die Google Apps Script URL hinterlegen.', true);
-        return;
-      }
+      if (!item || !cfg.gasUrl) return;
       try {
         const res = await fetch(cfg.gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ token: cfg.token, action: 'syncTrip', trip: item })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Sync fehlgeschlagen');
-        tripQueue.splice(idx, 1);
-        saveJson(KEYS.queue, tripQueue);
-        renderTripQueue();
+        tripQueue.splice(idx, 1); saveJson(KEYS.queue, tripQueue); renderTripQueue();
         setCloudStatus(true, 'Cloud OK');
-        showNotice('tripMsg', '✅ Vorgemerkte Fahrt erfolgreich an Google Sheets übertragen.', false);
+        showNotice('tripMsg', '✅ Vorgemerkte Fahrt übertragen.', false);
       } catch (err) {
-        showNotice('tripMsg', `Erneutes Senden fehlgeschlagen: ${err.message}`, true);
+        showNotice('tripMsg', `Fehler: ${err.message}`, true);
       }
     }
 
     function renderTripQueue() {
       const box = document.getElementById('queuedTripsList');
-      if (!tripQueue.length) {
-        box.innerHTML = '';
-        return;
-      }
+      if (!tripQueue.length) { box.innerHTML = ''; return; }
       box.innerHTML = tripQueue.map((t, i) => `
         <div class="queued-trip-box">
-          ⚠️ Fahrt lokal gespeichert, noch nicht übertragen: Keine Google Apps Script URL unter „Sync & App“ hinterlegt<br>
-          <strong>${t.date}, ${t.startTime}–${t.endTime} Uhr · ${t.clientName} (${t.tripType})</strong><br>
+          <strong>${t.date}, ${t.startTime}–${t.endTime} Uhr · ${escapeHtml(t.clientName)} (${t.tripType})</strong><br>
           <button type="button" class="btn-retry" onclick="retryTrip(${i})">↻ Erneut senden</button>
         </div>
       `).join('');
@@ -1469,6 +1168,7 @@
 
       const entry = {
         id: 'e_' + Date.now(),
+        calendarEventId: currentEvent ? currentEvent.id : '',
         date: document.getElementById('entryDate').value || todayDate(),
         startTime: document.getElementById('entryStart').value,
         endTime: document.getElementById('entryEnd').value,
@@ -1476,6 +1176,7 @@
         pauseMinutes: pauseMin,
         clientName: document.getElementById('entryClient').value,
         staff: activeStaff,
+        tandem: activeStaff.includes('Tandem'),
         serviceType: document.getElementById('entryService').value.trim(),
         notes: document.getElementById('entryNotes').value.trim(),
         hourlyRate: Number(document.getElementById('entryRate').value || cfg.defaultHourlyRate || 35.50),
@@ -1495,12 +1196,18 @@
 
       try {
         const res = await fetch(cfg.gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ token: cfg.token, action: 'syncEntry', entry, syncToCalendar: true })
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: cfg.token, action: 'syncEntry', entry, syncToCalendar: false })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Fehler beim Speichern');
+
+        if (currentEvent && currentEvent.id && !doneEventIds.includes(currentEvent.id)) {
+          doneEventIds.push(currentEvent.id);
+          saveJson(KEYS.doneIds, doneEventIds);
+          renderCalendarEvents();
+        }
+
         setCloudStatus(true, 'Cloud OK');
         clearSignature();
         showNotice('entryMsg', `✅ Einsatz gespeichert (${netMin} Min. Netto, Pause: ${pauseMin} Min.${data.signatureUrl ? ' · Unterschrift gesichert' : ''}).`, false);
@@ -1510,6 +1217,90 @@
       }
     }
 
+    // Adress-Prüfung (Nominatim DE)
+    function formatNominatimAddress(item) {
+      const a = item && item.address ? item.address : {};
+      const street = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].filter(Boolean).join(' ').trim();
+      const city = a.city || a.town || a.village || a.municipality || '';
+      const postcodeCity = [a.postcode || '', city].filter(Boolean).join(' ').trim();
+      const parts = [street, postcodeCity].filter(Boolean);
+      return parts.length ? parts.join(', ') : (item.display_name || '');
+    }
+
+    async function fetchAddressCandidates(query) {
+      const q = String(query || '').trim();
+      if (q.length < 4) return [];
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=5&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Adressdienst nicht erreichbar');
+      const items = await res.json();
+      const seen = new Set();
+      return (items || []).map(it => ({ formatted: formatNominatimAddress(it) })).filter(x => {
+        if (!x.formatted || seen.has(x.formatted)) return false;
+        seen.add(x.formatted);
+        return true;
+      });
+    }
+
+    function renderAddressSuggestions(candidates) {
+      const box = document.getElementById('newClientAddrSuggestions');
+      if (!candidates || !candidates.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.innerHTML = candidates.map(c =>
+        `<button type="button" class="addr-suggestion-item" onclick="applySuggestedAddress(${JSON.stringify(escapeHtml(c.formatted))})">📍 ${escapeHtml(c.formatted)}</button>`
+      ).join('');
+      box.style.display = 'block';
+    }
+
+    function applySuggestedAddress(addr) {
+      const decoded = addr.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+      document.getElementById('newClientAddr').value = decoded;
+      verifiedAddressValue = decoded;
+      renderAddressSuggestions([]);
+      setAddrStatus(`✓ Adresse bestätigt: ${decoded}`, true);
+    }
+
+    function setAddrStatus(msg, isOk) {
+      const el = document.getElementById('newClientAddrStatus');
+      el.textContent = msg;
+      el.className = isOk ? 'addr-status ok' : 'addr-status';
+    }
+
+    async function lookupClientAddress() {
+      const input = document.getElementById('newClientAddr');
+      const q = input.value.trim();
+      if (q.length < 4) { setAddrStatus('Bitte erst Straße, Hausnummer und Ort/PLZ eingeben.', false); return; }
+      setAddrStatus('Suche passende Adresse...', false);
+      try {
+        const candidates = await fetchAddressCandidates(q);
+        if (!candidates.length) { setAddrStatus('Kein Treffer gefunden – bitte Schreibweise prüfen.', false); renderAddressSuggestions([]); return; }
+        if (candidates.length === 1) {
+          input.value = candidates[0].formatted; verifiedAddressValue = candidates[0].formatted;
+          renderAddressSuggestions([]); setAddrStatus(`✓ Adresse bestätigt: ${candidates[0].formatted}`, true);
+        } else {
+          setAddrStatus('Bitte den passenden Vorschlag antippen:', false);
+          renderAddressSuggestions(candidates);
+        }
+      } catch (_) {
+        setAddrStatus('Adressprüfung gerade nicht möglich – Eingabe wird trotzdem übernommen.', false);
+      }
+    }
+
+    async function verifyClientAddress() {
+      const input = document.getElementById('newClientAddr');
+      const q = input.value.trim();
+      if (!q || q === verifiedAddressValue || q.length < 6) return;
+      try {
+        const candidates = await fetchAddressCandidates(q);
+        if (candidates.length === 1 && candidates[0].formatted.toLowerCase() !== q.toLowerCase()) {
+          input.value = candidates[0].formatted; verifiedAddressValue = candidates[0].formatted;
+          setAddrStatus(`✓ Automatisch korrigiert: ${candidates[0].formatted}`, true);
+        } else if (candidates.length > 1) {
+          renderAddressSuggestions(candidates);
+          setAddrStatus('Mehrere Treffer gefunden – bitte einen auswählen:', false);
+        }
+      } catch (_) {}
+    }
+
     function toggleNewClientForm() {
       const el = document.getElementById('newClientForm');
       el.style.display = (el.style.display === 'none') ? 'block' : 'none';
@@ -1517,47 +1308,29 @@
 
     async function createClient() {
       const name = document.getElementById('newClientName').value.trim();
-      if (!name) {
-        showNotice('clientMsg', 'Bitte einen Kundennamen eingeben.', true);
-        return;
-      }
-
-      const addrVal = document.getElementById('newClientAddr').value.trim();
-      const notesText = document.getElementById('newClientNotes').value.trim();
-
+      if (!name) { showNotice('clientMsg', 'Bitte einen Kundennamen eingeben.', true); return; }
       const client = {
-        id: 'c_' + Date.now(),
-        name: name,
+        id: 'c_' + Date.now(), name,
         careGrade: Number(document.getElementById('newClientPG').value || 0),
-        address: addrVal,
+        address: document.getElementById('newClientAddr').value.trim(),
         phone: document.getElementById('newClientPhone').value.trim(),
         insuranceName: document.getElementById('newClientInsurance').value.trim(),
         insuranceNumber: document.getElementById('newClientInsNr').value.trim(),
         hourlyRate: Number(cfg.defaultHourlyRate || 35.50),
-        notes: notesText
+        notes: document.getElementById('newClientNotes').value.trim()
       };
+      clients.unshift(client); saveJson(KEYS.clients, clients); renderClients();
 
-      clients.unshift(client);
-      saveJson(KEYS.clients, clients);
-      renderClients();
-
-      if (!cfg.gasUrl) {
-        showNotice('clientMsg', 'Lokal gespeichert. Für Google-Kontakte-Sync bitte unter „Sync & App“ verbinden.', false);
-        return;
-      }
-
+      if (!cfg.gasUrl) { showNotice('clientMsg', 'Lokal gespeichert.', false); return; }
       try {
         const res = await fetch(cfg.gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ token: cfg.token, action: 'syncClient', client })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Sync fehlgeschlagen');
         setCloudStatus(true, 'Cloud OK');
-        showNotice('clientMsg', data.contactSynced
-          ? '✅ Kunde gespeichert & in Google Kontakte (für Google Maps) synchronisiert.'
-          : '✅ Kunde in Google Sheets gespeichert.', false);
+        showNotice('clientMsg', data.contactSynced ? '✅ Kunde gespeichert & in Google Kontakte synchronisiert.' : '✅ Kunde in Google Sheets gespeichert.', false);
       } catch (err) {
         showNotice('clientMsg', `⚠️ Lokal gespeichert, Cloud-Sync fehlgeschlagen: ${err.message}`, true);
       }
@@ -1569,24 +1342,17 @@
       sel.innerHTML = '<option value="">– Kunde wählen –</option>';
       clients.forEach(c => {
         const opt = document.createElement('option');
-        opt.value = c.name;
-        opt.textContent = c.name;
+        opt.value = c.name; opt.textContent = c.name;
         sel.appendChild(opt);
       });
       if (prevVal) sel.value = prevVal;
-
-      const list = document.getElementById('clientsList');
-      const kasseList = document.getElementById('kasseClientList');
 
       const cardsHtml = clients.map(c => {
         const note = (c.notes || c.note || '').trim();
         return `
           <div class="client-card">
             <div class="client-top">
-              <div>
-                <span class="client-name">${escapeHtml(c.name)}</span>
-                ${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}
-              </div>
+              <div><span class="client-name">${escapeHtml(c.name)}</span>${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div>
             </div>
             <div class="client-meta">
               ${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>
@@ -1598,8 +1364,8 @@
         `;
       }).join('');
 
-      list.innerHTML = cardsHtml || '<p style="color:var(--muted);">Noch keine Kunden angelegt.</p>';
-      kasseList.innerHTML = cardsHtml;
+      document.getElementById('clientsList').innerHTML = cardsHtml || '<p style="color:var(--muted);">Noch keine Kunden angelegt.</p>';
+      document.getElementById('kasseClientList').innerHTML = cardsHtml;
     }
 
     async function connectAndSync() {
@@ -1629,13 +1395,10 @@
 
         if (Array.isArray(data.clients) && data.clients.length > 0) {
           const localByName = new Map(clients.map(c => [c.name, c]));
-          clients = data.clients.map(remote => {
-            const localMatch = localByName.get(remote.name);
-            return {
-              ...remote,
-              notes: (remote.notes || remote.note || (localMatch && localMatch.notes) || '')
-            };
-          });
+          clients = data.clients.map(remote => ({
+            ...remote,
+            notes: (remote.notes || remote.note || (localByName.get(remote.name) && localByName.get(remote.name).notes) || '')
+          }));
           saveJson(KEYS.clients, clients);
           renderClients();
         }
@@ -1675,12 +1438,7 @@
 
     renderClients();
     renderTripQueue();
-    requestAnimationFrame(resizeSignatureCanvas);
-    if (cfg.gasUrl) {
-      connectAndSync();
-    } else {
-      setCloudStatus(false, 'Lokal');
-    }
+    if (cfg.gasUrl) connectAndSync(); else setCloudStatus(false, 'Lokal');
   </script>
 </body>
 </html>
