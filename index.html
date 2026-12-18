@@ -327,6 +327,13 @@
     let calendarEvents = [], currentCalendarFilter = 'Alle', currentEvent = null, currentEntryId = null, editingClientIndex = -1, activeStaff = 'Philipp Kath';
     let timerRunning = false, timerPaused = false, timerStartMs = null, pauseStartMs = null, pausedTotalMs = 0, clockInterval = null;
 
+    function fmtDateDE(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+      return s || '–';
+    }
+
     function updateCalendarBadge() {
       const now = new Date();
       const months = ['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ'];
@@ -624,13 +631,13 @@
       box.innerHTML = clients.map(c => {
         const b = calcClientBudget(c, monthKey);
         const lastInfo = b.lastVisit
-          ? `Zuletzt vor Ort: <strong>${escapeHtml(b.lastVisit.date || '–')}</strong> · ${escapeHtml(b.lastVisit.staff || '–')}`
+          ? `Zuletzt vor Ort: <strong>${escapeHtml(fmtDateDE(b.lastVisit.date))}</strong> · ${escapeHtml(b.lastVisit.staff || '–')}`
           : 'Noch keine Einsätze erfasst';
         const historyHtml = b.clientEntries.length
           ? b.clientEntries.slice(0, 12).map(e => {
               const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate;
               return `<div class="history-entry">
-                <strong>${escapeHtml(e.date || '–')}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>
+                <strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>
                 ${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong>${fmtEur(amt)}</strong>
                 ${e.notes ? `<div style="color:var(--muted); margin-top:2px;">📝 ${escapeHtml(e.notes)}</div>` : ''}
               </div>`;
@@ -738,7 +745,7 @@
     function renderEventCardHtml(ev, idx) {
       const done = isEventDone(ev), cal = ev.calendarName || 'Philipp';
       const clickAttr = idx >= 0 ? `onclick="openShiftDetail(${idx})"` : '';
-      return `<div class="todo-item ${done ? 'done' : ''}" ${clickAttr}><div class="todo-top"><div class="todo-title">${done ? '📦 ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${done ? 'badge-done' : calendarBadgeClass(cal)}">${done ? 'Archiv' : escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`;
+      return `<div class="todo-item ${done ? 'done' : ''}" ${clickAttr}><div class="todo-top"><div class="todo-title">${done ? '📦 ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${done ? 'badge-done' : calendarBadgeClass(cal)}">${done ? 'Archiv' : escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(fmtDateDE(ev.date))}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`;
     }
     function renderCalendarEvents() {
       cleanupExpiredEvents();
@@ -766,7 +773,7 @@
       const ev = calendarEvents[idx]; if (!ev) return;
       currentEvent = ev; currentEntryId = 'e_' + (ev.id || Date.now());
       document.getElementById('detailTitle').textContent = ev.title || 'Einsatz';
-      document.getElementById('detailSubtitle').textContent = `${ev.date} · ${ev.startTime}–${ev.endTime} Uhr`;
+      document.getElementById('detailSubtitle').textContent = `${fmtDateDE(ev.date)} · ${ev.startTime}–${ev.endTime} Uhr`;
       document.getElementById('entryDate').value = ev.date || todayDate();
       document.getElementById('entryStart').value = ev.startTime || '';
       document.getElementById('entryEnd').value = ev.endTime || '';
