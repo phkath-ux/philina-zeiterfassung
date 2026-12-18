@@ -44,7 +44,7 @@
     .filter-chip { background: #f5eff7; color: var(--primary); border: 1px solid #dfd0e5; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
     .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .todo-item { border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; margin-top: 10px; background: #fcfafd; cursor: pointer; }
-    .todo-item.done { opacity: 0.85; background: #f4fbf6; border-color: #bbf7d0; }
+    .todo-item.done { opacity: 0.88; background: #f4fbf6; border-color: #bbf7d0; }
     .todo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .todo-title { font-weight: 800; font-size: 1rem; }
     .todo-meta { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
@@ -242,6 +242,9 @@
             <div class="row-2"><button type="button" id="btnTogglePause" class="btn-pause" onclick="togglePause()">⏸ Pause</button><button type="button" id="btnStopShift" class="btn-green" onclick="stopShiftTimer()">■ Stoppen &amp; übernehmen</button></div>
           </div>
         </div>
+        <div class="row-2" id="doneToggleRow" style="display:none;">
+          <button type="button" id="btnToggleDone" class="btn-outline" onclick="toggleCurrentEventDone()">✅ Als beendet markieren</button>
+        </div>
       </div>
       <div class="card">
         <div class="card-header"><h2 class="card-title">📝 Zeiten korrigieren &amp; unterschreiben</h2><span class="pill-tag">Drive-Update</span></div>
@@ -351,11 +354,45 @@
         if (ev.id && e.calendarEventId && String(e.calendarEventId) === String(ev.id)) return true;
         if (e.date && ev.date && String(e.date) === String(ev.date)) {
           const cName = String(e.clientName || '').trim().toLowerCase();
-          const sType = String(e.serviceType || '').trim().toLowerCase();
-          if (cName && evTitle.includes(cName) && (!sType || evTitle.includes(sType.slice(0, 12)))) return true;
+          if (cName && evTitle.includes(cName)) return true;
         }
         return false;
       });
+    }
+
+    function syncDoneUiForCurrentEvent() {
+      const row = document.getElementById('doneToggleRow');
+      const btn = document.getElementById('btnToggleDone');
+      const badge = document.getElementById('detailCalendarBadge');
+      const warn = document.getElementById('alreadyDoneWarn');
+      const btnStart = document.getElementById('btnStartShift');
+      if (!currentEvent || !currentEvent.id) {
+        row.style.display = 'none';
+        return;
+      }
+      const done = isEventDone(currentEvent);
+      row.style.display = 'flex';
+      btn.textContent = done ? '↩ Wieder als offen markieren' : '✅ Als beendet markieren';
+      badge.textContent = done ? 'Erledigt' : 'Geplant';
+      warn.style.display = done ? 'block' : 'none';
+      btnStart.textContent = done ? '🔁 Einsatz erneut starten (Bestätigung)' : '▶ Einsatz starten';
+      btnStart.classList.toggle('reopen', done);
+    }
+
+    function toggleCurrentEventDone() {
+      if (!currentEvent || !currentEvent.id) return;
+      const id = currentEvent.id;
+      if (isEventDone(currentEvent)) {
+        doneEventIds = doneEventIds.filter(x => x !== id);
+        entries = (entries || []).filter(e => !(e.calendarEventId === id || (e.date === currentEvent.date && String(currentEvent.title || '').toLowerCase().includes(String(e.clientName || '').toLowerCase()))));
+        saveJson(KEYS.entries, entries);
+      } else if (!doneEventIds.includes(id)) {
+        doneEventIds.push(id);
+      }
+      saveJson(KEYS.doneIds, doneEventIds);
+      syncDoneUiForCurrentEvent();
+      renderCalendarEvents();
+      renderBudgetPlanner();
     }
 
     function applyDocTemplate() {
@@ -428,7 +465,7 @@
     }
     function renderActiveShiftBanner() { const s = loadJson(KEYS.activeShift, null); const b = document.getElementById('activeShiftBanner'); if (!s || !s.running) { b.style.display = 'none'; return; } b.style.display = 'block'; document.getElementById('activeShiftBannerText').textContent = `${(s.event && s.event.title) || s.clientName || 'Einsatz'} · Gestartet ${s.startTime || ''}`; }
     function restoreActiveShiftIfAny() { const s = loadJson(KEYS.activeShift, null); if (!s || !s.running) return; timerRunning = true; timerPaused = !!s.paused; timerStartMs = s.startMs || Date.now(); pauseStartMs = s.pauseStartMs || null; pausedTotalMs = s.pausedTotalMs || 0; currentEvent = s.event || null; currentEntryId = s.entryId || null; activeStaff = s.staff || 'Philipp Kath'; renderActiveShiftBanner(); }
-    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Laufender Einsatz'; if (s.clientName) { document.getElementById('entryClient').value = s.clientName; document.getElementById('signerName').value = s.clientName; } document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
+    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Laufender Einsatz'; if (s.clientName) { document.getElementById('entryClient').value = s.clientName; document.getElementById('signerName').value = s.clientName; } document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; syncDoneUiForCurrentEvent(); document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
     window.addEventListener('beforeunload', e => { if (timerRunning) { e.preventDefault(); e.returnValue = ''; } });
     function updateAmountPreview() { const min = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50); document.getElementById('amountPreview').textContent = `Berechnet: ${(min/60).toFixed(2).replace('.', ',')} Std. · ${fmtEur((min/60)*rate)}`; }
     function updatePauseUI(ms) {
@@ -525,14 +562,8 @@
     function openShiftDetail(idx) {
       const ev = calendarEvents[idx]; if (!ev) return;
       currentEvent = ev; currentEntryId = 'e_' + (ev.id || Date.now());
-      const done = isEventDone(ev);
       document.getElementById('detailTitle').textContent = ev.title || 'Einsatz';
       document.getElementById('detailSubtitle').textContent = `${ev.date} · ${ev.startTime}–${ev.endTime} Uhr`;
-      document.getElementById('detailCalendarBadge').textContent = done ? 'Erledigt' : 'Geplant';
-      document.getElementById('alreadyDoneWarn').style.display = done ? 'block' : 'none';
-      const btnStart = document.getElementById('btnStartShift');
-      btnStart.textContent = done ? '🔁 Einsatz erneut starten (Bestätigung)' : '▶ Einsatz starten';
-      btnStart.classList.toggle('reopen', done);
       document.getElementById('entryDate').value = ev.date || todayDate();
       document.getElementById('entryStart').value = ev.startTime || '';
       document.getElementById('entryEnd').value = ev.endTime || '';
@@ -542,6 +573,7 @@
       const m = findMatchingClient(ev.title);
       document.getElementById('entryClient').value = m ? m.name : '';
       document.getElementById('signerName').value = m ? m.name : '';
+      syncDoneUiForCurrentEvent();
       onSelectClient();
       updateAmountPreview();
       document.getElementById('shiftDetailOverlay').classList.add('open');
@@ -552,6 +584,7 @@
       document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz';
       document.getElementById('detailCalendarBadge').textContent = 'Ungeplant';
       document.getElementById('alreadyDoneWarn').style.display = 'none';
+      document.getElementById('doneToggleRow').style.display = 'none';
       const btnStart = document.getElementById('btnStartShift');
       btnStart.textContent = '▶ Einsatz starten';
       btnStart.classList.remove('reopen');
@@ -613,6 +646,7 @@
           doneEventIds.push(currentEvent.id);
           saveJson(KEYS.doneIds, doneEventIds);
         }
+        syncDoneUiForCurrentEvent();
         renderCalendarEvents();
         renderBudgetPlanner();
         timerRunning = false; clearInterval(clockInterval);
