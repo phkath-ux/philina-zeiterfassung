@@ -44,7 +44,7 @@
     .filter-chip { background: #f5eff7; color: var(--primary); border: 1px solid #dfd0e5; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
     .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .todo-item { border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; margin-top: 10px; background: #fcfafd; cursor: pointer; }
-    .todo-item.done { opacity: 0.82; background: #f4fbf6; border-color: #bbf7d0; }
+    .todo-item.done { opacity: 0.85; background: #f4fbf6; border-color: #bbf7d0; }
     .todo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .todo-title { font-weight: 800; font-size: 1rem; }
     .todo-meta { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
@@ -61,6 +61,7 @@
     button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px; font-weight: 700; touch-action: manipulation; }
     .btn-primary { background: var(--primary); color: #fff; padding: 11px 16px; font-size: 0.9rem; }
     .btn-green-lg { width: 100%; background: linear-gradient(180deg, #27ae60 0%, #1e8449 100%); color: #fff; padding: 14px 18px; font-size: 1rem; border-radius: 14px; }
+    .btn-green-lg.reopen { background: linear-gradient(180deg, #5b185c 0%, #3f0e40 100%); }
     .btn-green { background: var(--green); color: #fff; padding: 11px 15px; font-size: 0.9rem; flex: 1; }
     .btn-danger { background: var(--rose-soft); color: var(--rose-text); border: 1px solid var(--rose-border); padding: 11px 14px; font-size: 0.88rem; }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid #d7c3de; padding: 10px 14px; font-size: 0.88rem; flex: 1; text-align: center; text-decoration: none; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -132,7 +133,7 @@
           <button type="button" class="filter-chip" data-filter="Tandem" onclick="setCalendarFilter('Tandem')">Tandem</button>
         </div>
         <div id="upcomingCalendarList"></div>
-        <details id="doneEventsFolder" class="done-folder" style="display:none;">
+        <details id="doneEventsFolder" class="done-folder" style="display:none;" open>
           <summary><span id="doneEventsSummary">✅ Beendete Einsätze (0)</span><span>▾</span></summary>
           <div id="doneCalendarList" style="margin-top:8px;"></div>
         </details>
@@ -231,6 +232,7 @@
         <div id="detailTaskBox" class="todo-task" style="display:none;"></div>
         <div id="clientAlertBox" class="alert-banner"></div>
         <div id="detailBudgetBox" class="ok-banner" style="display:none;"></div>
+        <div id="alreadyDoneWarn" class="warn-banner" style="display:none;">⚠️ Dieser Einsatz wurde bereits beendet. Ein erneutes Starten erfordert eine Bestätigung.</div>
         <div class="row-2" style="margin-top:12px;"><a id="detailCallBtn" href="#" class="btn-outline" style="display:none;">📞 Anrufen</a><button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Navigation</button></div>
         <div style="margin-top:12px;">
           <button type="button" id="btnStartShift" class="btn-green-lg" onclick="startShiftTimer()">▶ Einsatz starten</button>
@@ -341,6 +343,21 @@
     function fmtEur(n) { return parseNum(n, 0).toFixed(2).replace('.', ',') + ' €'; }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 
+    function isEventDone(ev) {
+      if (!ev) return false;
+      if (ev.id && doneEventIds.includes(ev.id)) return true;
+      const evTitle = String(ev.title || '').trim().toLowerCase();
+      return (entries || []).some(e => {
+        if (ev.id && e.calendarEventId && String(e.calendarEventId) === String(ev.id)) return true;
+        if (e.date && ev.date && String(e.date) === String(ev.date)) {
+          const cName = String(e.clientName || '').trim().toLowerCase();
+          const sType = String(e.serviceType || '').trim().toLowerCase();
+          if (cName && evTitle.includes(cName) && (!sType || evTitle.includes(sType.slice(0, 12)))) return true;
+        }
+        return false;
+      });
+    }
+
     function applyDocTemplate() {
       const type = document.getElementById('docType').value;
       const client = clients.find(c => c.name === document.getElementById('docClient').value);
@@ -429,6 +446,10 @@
       }
     }
     function startShiftTimer() {
+      if (currentEvent && isEventDone(currentEvent)) {
+        const ok = confirm('Dieser Einsatz wurde bereits beendet. Wirklich erneut starten?');
+        if (!ok) return;
+      }
       timerRunning = true; timerPaused = false; timerStartMs = Date.now(); pauseStartMs = null; pausedTotalMs = 0;
       currentEntryId = currentEntryId || ('e_' + Date.now());
       document.getElementById('shiftTimerPanel').style.display = 'block';
@@ -477,8 +498,8 @@
     function setCalendarFilter(f) { currentCalendarFilter = f; document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === f)); renderCalendarEvents(); }
     function calendarBadgeClass(n) { const s = String(n || '').toLowerCase(); return s.includes('zhaki') ? 'badge-zhaki' : s.includes('tandem') ? 'badge-tandem' : 'badge-philipp'; }
     function renderEventCardHtml(ev) {
-      const idx = calendarEvents.indexOf(ev), done = doneEventIds.includes(ev.id), cal = ev.calendarName || 'Philipp';
-      return `<div class="todo-item ${done ? 'done' : ''}" onclick="openShiftDetail(${idx})"><div class="todo-top"><div class="todo-title">${done ? '✅ ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${calendarBadgeClass(cal)}">${escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`;
+      const idx = calendarEvents.indexOf(ev), done = isEventDone(ev), cal = ev.calendarName || 'Philipp';
+      return `<div class="todo-item ${done ? 'done' : ''}" onclick="openShiftDetail(${idx})"><div class="todo-top"><div class="todo-title">${done ? '✅ ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${done ? 'badge-done' : calendarBadgeClass(cal)}">${done ? 'Erledigt' : escapeHtml(cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(ev.date)}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`;
     }
     function renderCalendarEvents() {
       const list = document.getElementById('upcomingCalendarList');
@@ -486,8 +507,8 @@
       const doneList = document.getElementById('doneCalendarList');
       const doneSummary = document.getElementById('doneEventsSummary');
       const filtered = calendarEvents.filter(ev => currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase());
-      const openEvents = filtered.filter(ev => !doneEventIds.includes(ev.id));
-      const doneEvents = filtered.filter(ev => doneEventIds.includes(ev.id));
+      const openEvents = filtered.filter(ev => !isEventDone(ev));
+      const doneEvents = filtered.filter(ev => isEventDone(ev));
 
       list.innerHTML = openEvents.length
         ? openEvents.map(renderEventCardHtml).join('')
@@ -504,8 +525,14 @@
     function openShiftDetail(idx) {
       const ev = calendarEvents[idx]; if (!ev) return;
       currentEvent = ev; currentEntryId = 'e_' + (ev.id || Date.now());
+      const done = isEventDone(ev);
       document.getElementById('detailTitle').textContent = ev.title || 'Einsatz';
       document.getElementById('detailSubtitle').textContent = `${ev.date} · ${ev.startTime}–${ev.endTime} Uhr`;
+      document.getElementById('detailCalendarBadge').textContent = done ? 'Erledigt' : 'Geplant';
+      document.getElementById('alreadyDoneWarn').style.display = done ? 'block' : 'none';
+      const btnStart = document.getElementById('btnStartShift');
+      btnStart.textContent = done ? '🔁 Einsatz erneut starten (Bestätigung)' : '▶ Einsatz starten';
+      btnStart.classList.toggle('reopen', done);
       document.getElementById('entryDate').value = ev.date || todayDate();
       document.getElementById('entryStart').value = ev.startTime || '';
       document.getElementById('entryEnd').value = ev.endTime || '';
@@ -523,6 +550,11 @@
     function openUnplannedShift() {
       currentEvent = null; currentEntryId = 'e_' + Date.now();
       document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz';
+      document.getElementById('detailCalendarBadge').textContent = 'Ungeplant';
+      document.getElementById('alreadyDoneWarn').style.display = 'none';
+      const btnStart = document.getElementById('btnStartShift');
+      btnStart.textContent = '▶ Einsatz starten';
+      btnStart.classList.remove('reopen');
       document.getElementById('entryDate').value = todayDate();
       document.getElementById('entryStart').value = nowTime();
       document.getElementById('entryPauseMinutes').value = 0;
@@ -580,8 +612,8 @@
         if (currentEvent && currentEvent.id && !doneEventIds.includes(currentEvent.id)) {
           doneEventIds.push(currentEvent.id);
           saveJson(KEYS.doneIds, doneEventIds);
-          renderCalendarEvents();
         }
+        renderCalendarEvents();
         renderBudgetPlanner();
         timerRunning = false; clearInterval(clockInterval);
         persistActiveShiftState();
