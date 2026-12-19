@@ -211,7 +211,11 @@
         <div id="evelinStatusBanner" class="ok-banner" style="display:none;"></div>
         <div id="optimizedTourSummary" class="ok-banner" style="display:none;"></div>
         <div id="optimizedTourList"></div>
-        <div class="row-2"><button type="button" class="btn-green" style="flex:1;" onclick="openOptimizedGoogleMapsRoute()">🗺️ Optimierte Tour in Google Maps öffnen</button></div>
+        <div class="row-2">
+          <button type="button" class="btn-green" style="flex:1;" onclick="openOptimizedGoogleMapsRoute()">🗺️ Optimierte Tour in Google Maps öffnen</button>
+          <button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, applyOptimizedTourToCalendar)">📅 Tour in Einsätze / Kalender übernehmen</button>
+        </div>
+        <div id="tourApplyMsg" class="ok-banner" style="display:none;"></div>
       </div>
 
       <div class="card">
@@ -354,6 +358,7 @@
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {});
     let selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, []));
+    let lastComputedTourSteps = [];
     let pendingDeleteClientId = null;
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
@@ -427,7 +432,6 @@
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
-    /* ============== TOURENPLANUNG: KUNDEN-AUSWAHL + EVELIN-ABHOLUNG + FAHRERLOGIK ============== */
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
     function onTourDateOrClusterChange(){ renderCalBadges(); renderTourClientPicker(); renderOptimizedTour(); }
@@ -485,6 +489,7 @@
       const sumEl = document.getElementById('optimizedTourSummary');
       if (!pool.length) {
         currentOptimizedStops = [];
+        lastComputedTourSteps = [];
         sumEl.style.display = 'none';
         listEl.innerHTML = '<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';
         return;
@@ -505,7 +510,7 @@
         if (pickupEnabled && isSchoolDay && !pickupInserted && (cursorMin + slotMin > pickupStartMin)) {
           const pStart = Math.max(cursorMin, pickupStartMin);
           const pEnd = pStart + pickupMin;
-          steps.push({ type:'pickup', title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pStart)}–${fmtMin(pEnd)}`, note:'Nur Philipp (Führerschein erforderlich)' });
+          steps.push({ type:'pickup', date:isoDate, startTime:fmtMin(pStart), endTime:fmtMin(pEnd), title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pStart)}–${fmtMin(pEnd)}`, note:'Nur Philipp (Führerschein erforderlich)' });
           cursorMin = pEnd + 15;
           curLat = 52.965; curLon = 10.566;
           pickupInserted = true;
@@ -516,15 +521,16 @@
         const sMin = cursorMin;
         const eMin = sMin + slotMin;
         const driverWarn = (driver === 'Zhaki' && needsCar);
-        steps.push({ type:'client', client:next, cluster:cl, legKm, s:fmtMin(sMin), e:fmtMin(eMin), driverWarn });
+        steps.push({ type:'client', date:isoDate, startTime:fmtMin(sMin), endTime:fmtMin(eMin), client:next, cluster:cl, legKm, s:fmtMin(sMin), e:fmtMin(eMin), driverWarn });
         curLat = next.lat || 52.965; curLon = next.lng || 10.566;
         cursorMin = eMin + travelMin;
       }
 
       if (pickupEnabled && isSchoolDay && !pickupInserted) {
-        steps.push({ type:'pickup', title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)}`, note:'Nur Philipp (Führerschein erforderlich)' });
+        steps.push({ type:'pickup', date:isoDate, startTime:fmtMin(pickupStartMin), endTime:fmtMin(pickupEndMin), title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)}`, note:'Nur Philipp (Führerschein erforderlich)' });
       }
 
+      lastComputedTourSteps = steps.slice();
       currentOptimizedStops = steps.filter(x => x.type === 'client').map(x => x.client.address).filter(Boolean);
       const clientCount = steps.filter(x => x.type === 'client').length;
       sumEl.textContent = `⚡ ${clientCount} Kunden · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm * parseNum(cfg.kmPauschale, 0.30))}`;
@@ -540,6 +546,75 @@
       }).join('');
     }
     function openOptimizedGoogleMapsRoute(){if(!currentOptimizedStops.length)return;const o=cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen',d=currentOptimizedStops[currentOptimizedStops.length-1],wps=currentOptimizedStops.slice(0,-1);window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}${wps.length?'&waypoints='+encodeURIComponent(wps.join('|')):''}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
+
+    async function applyOptimizedTourToCalendar(){
+      const clientSteps = (lastComputedTourSteps || []).filter(x => x.type === 'client');
+      if (!clientSteps.length) {
+        showNotice('tourApplyMsg', '⚠️ Keine Kunden-Stopps in der Tour zum Übernehmen.', true);
+        return;
+      }
+      const driver = document.getElementById('tourDriver')?.value || 'Philipp';
+      const staffName = driver === 'Zhaki' ? 'Zhaklina Pavlovska-Mitreva' : 'Philipp Kath';
+      const calName = driver === 'Zhaki' ? 'Zhaki' : 'Philipp';
+
+      // Lokale Einsätze-Liste im Tab "Einsätze" ergänzen (idempotent per Datum + Kunde + Start)
+      let addedLocal = 0;
+      clientSteps.forEach(step => {
+        const exists = calendarEvents.some(ev => ev.date === step.date && ev.startTime === step.startTime && String(ev.title || '').includes(step.client.name));
+        if (!exists) {
+          calendarEvents.push({
+            id: `tour_${step.date}_${step.startTime}_${step.client.id}`,
+            calendarName: calName,
+            isBlocking: false,
+            isAllDay: false,
+            title: `PhiLina Einsatz: ${step.client.name}`,
+            description: `Aus Tourenplaner (${step.cluster}, ~${step.legKm} km)`,
+            location: step.client.address || '',
+            date: step.date,
+            startTime: step.startTime,
+            endTime: step.endTime
+          });
+          addedLocal++;
+        }
+      });
+      calendarEvents.sort((a,b) => (a.date + ' ' + a.startTime).localeCompare(b.date + ' ' + b.startTime));
+      renderCalendarEvents();
+
+      if (demoMode) {
+        showNotice('tourApplyMsg', `🧪 Demo-Modus: ${addedLocal} Einsatz/Einsätze lokal in „Einsätze“ übernommen (NICHT in Google Kalender geschrieben).`, false);
+        return;
+      }
+
+      if (!cfg.gasUrl || !navigator.onLine) {
+        clientSteps.forEach(step => enqueueAction({
+          action:'createFollowUpEvent',
+          event:{ clientName:step.client.name, title:`PhiLina Einsatz: ${step.client.name}`, date:step.date, startTime:step.startTime, endTime:step.endTime, calendarName:calName, location:step.client.address||'', description:`Aus Tourenplaner (${staffName})` }
+        }));
+        showNotice('tourApplyMsg', `⚠️ Offline: ${clientSteps.length} Termin(e) in Warteschlange gelegt.`, true);
+        return;
+      }
+
+      let synced = 0;
+      for (const step of clientSteps) {
+        const payload = {
+          action:'createFollowUpEvent',
+          event:{
+            clientName: step.client.name,
+            title: `PhiLina Einsatz: ${step.client.name}`,
+            date: step.date,
+            startTime: step.startTime,
+            endTime: step.endTime,
+            calendarName: calName,
+            location: step.client.address || '',
+            description: `Aus Tourenplaner (${staffName})`
+          }
+        };
+        try { await postGas(payload); synced++; }
+        catch (_) { enqueueAction(payload); }
+      }
+      showNotice('tourApplyMsg', `✅ ${synced} Termin(e) in Google Kalender (${calName}) übernommen.`, false);
+      await mandatorySync();
+    }
 
     function getWeeksInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const weeks=[];let cur=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);const dow=dt.getDay();if(dow>=1&&dow<=5)cur.push({iso:`${monthKey}-${String(d).padStart(2,'0')}`,label:`${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m-1]}`});if(dow===5||d===last){if(cur.length){weeks.push({idx:weeks.length+1,key:`${monthKey}_w${weeks.length+1}`,days:cur});cur=[];}}}return weeks;}
     function getWeekendsInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const sats=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);if(dt.getDay()===6){const sun=new Date(y,m-1,d+1,12,0,0);const m1=MONTH_NAMES_DE[m-1],m2=MONTH_NAMES_DE[sun.getMonth()];sats.push({n:sats.length+1,text:m1===m2?`${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`:`${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`});}}return sats;}
