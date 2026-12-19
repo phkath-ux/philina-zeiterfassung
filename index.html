@@ -231,7 +231,7 @@
         <div class="grid-2">
           <div><label for="docClient">Kunde</label><select id="docClient" onchange="onDocClientChange()"><option value="">– wählen –</option></select></div>
           <div><label for="docType">Vorlage</label><select id="docType" onchange="applyDocTemplate()"><option value="Betreuungsvertrag">Betreuungsvertrag</option><option value="Datenschutz_DSGVO">DSGVO-Einwilligung</option><option value="Schluesseluebergabe">Schlüsselübergabe</option></select></div>
-          <div><label for="docSignerRole">Unterzeichnet von (Rolle)</label><select id="docSignerRole" onchange="onDocSignerRoleChange()"></select></div>
+          <div><label for="docSignerRole">Unterzeichnet von (Kunde / Vertretung)</label><select id="docSignerRole" onchange="onDocSignerRoleChange()"></select></div>
           <div><label for="docSignerName">Name des Unterzeichners</label><input type="text" id="docSignerName" /></div>
           <div><label for="docDate">Datum</label><input type="date" id="docDate" onchange="applyDocTemplate()" /></div>
         </div>
@@ -516,7 +516,20 @@
       }
     }
 
-    function rebuildDocSignerOptions(clientName) { const sel=document.getElementById('docSignerRole'),c=clients.find(x=>x.name===clientName),opts=[]; if(c){opts.push({label:`Kunde: ${c.name}`,val:c.name});if(String(c.guardianName||'').trim())opts.push({label:`Betreuer: ${c.guardianName.trim()}`,val:c.guardianName.trim()});if(String(c.relativeContact||'').trim())opts.push({label:`Angehörige/r: ${c.relativeContact.trim()}`,val:c.relativeContact.trim()});} opts.push({label:'GbR: Philipp Kath',val:'Philipp Kath (PhiLina GbR)'},{label:'GbR: Zhaklina Pavlovska-Mitreva',val:'Zhaklina Pavlovska-Mitreva (PhiLina GbR)'},{label:'Anderer Bevollmächtigter (frei)',val:'__CUSTOM__'}); sel.innerHTML=opts.map(o=>`<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join(''); const inp=document.getElementById('docSignerName'); inp.value=(opts[0]&&opts[0].val!=='__CUSTOM__')?opts[0].val:''; }
+    function rebuildDocSignerOptions(clientName) {
+      const sel = document.getElementById('docSignerRole');
+      const c = clients.find(x => x.name === clientName);
+      const opts = [];
+      if (c) {
+        opts.push({ label: `Kunde: ${c.name}`, val: c.name });
+        if (String(c.guardianName || '').trim()) opts.push({ label: `Betreuer: ${c.guardianName.trim()}`, val: c.guardianName.trim() });
+        if (String(c.relativeContact || '').trim()) opts.push({ label: `Angehörige/r: ${c.relativeContact.trim()}`, val: c.relativeContact.trim() });
+      }
+      opts.push({ label: 'Anderer Bevollmächtigter (frei)', val: '__CUSTOM__' });
+      sel.innerHTML = opts.map(o => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');
+      const inp = document.getElementById('docSignerName');
+      inp.value = (opts[0] && opts[0].val !== '__CUSTOM__') ? opts[0].val : '';
+    }
     function onDocClientChange() { rebuildDocSignerOptions(document.getElementById('docClient').value); applyDocTemplate(); }
     function onDocSignerRoleChange() { const v=document.getElementById('docSignerRole').value,inp=document.getElementById('docSignerName'); if(v==='__CUSTOM__'){inp.value='';inp.focus();}else inp.value=v; applyDocTemplate(); }
     function setDocGbrMode(mode) { document.getElementById('docGbrPhilippBox').style.display=mode!=='Zhaki'?'block':'none'; document.getElementById('docGbrZhakiBox').style.display=mode!=='Philipp'?'block':'none'; requestAnimationFrame(()=>{if(mode!=='Zhaki')docGbrPhilipp.resize();if(mode!=='Philipp')docGbrZhaki.resize();}); }
