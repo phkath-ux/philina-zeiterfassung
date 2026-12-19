@@ -40,6 +40,9 @@
     .week-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; margin-top:8px; background:#fff; }
     .week-row.missing { border-color:#e67e22; background:#fef9e7; }
     .route-step.warn { border-color:#e67e22; background:#fef9e7; }
+    .route-step.pickup { border-color:#2563eb; background:#eff6ff; }
+    .pick-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:6px; margin-top:8px; }
+    .pick-item { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#fff; font-size:.83rem; cursor:pointer; }
     .todo-item { cursor:pointer; }
     .stop-chip { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 11px; margin-top:6px; background:#fff; }
     .history-box { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; display:none; }
@@ -100,20 +103,13 @@
     </div>
   </div>
 
-  <!-- Lösch-Sperre: Fingerabdruck/Face ID + Passwort -->
   <div id="deleteAuthModal" class="modal-backdrop" style="z-index:260;">
     <div class="modal-card" style="border:2px solid var(--rose-border);">
       <div class="card-header"><h3 class="card-title" style="color:var(--rose-text);">🗑️ Kundendaten löschen – Freigabe</h3><button type="button" class="btn-mini" onclick="closeDeleteAuthModal()">✖</button></div>
       <div id="deleteAuthTargetText" style="font-size:.88rem;margin-bottom:10px;"></div>
       <button type="button" id="btnDeleteBio" class="btn-primary" style="width:100%;display:none;" onclick="confirmDeleteWithBiometrics()">🪪 Mit Fingerabdruck / Face ID löschen</button>
-      <div style="margin-top:10px;">
-        <label for="deleteAuthPass">🔑 Passwort-Bestätigung</label>
-        <input type="password" id="deleteAuthPass" onkeydown="if(event.key==='Enter') confirmDeleteWithPassword();" placeholder="Passwort eingeben …" />
-      </div>
-      <div class="row-2">
-        <button type="button" class="btn-danger" style="flex:1;" onclick="confirmDeleteWithPassword()">🗑️ Endgültig löschen</button>
-        <button type="button" class="btn-outline" onclick="closeDeleteAuthModal()">Abbrechen</button>
-      </div>
+      <div style="margin-top:10px;"><label for="deleteAuthPass">🔑 Passwort-Bestätigung</label><input type="password" id="deleteAuthPass" onkeydown="if(event.key==='Enter') confirmDeleteWithPassword();" placeholder="Passwort eingeben …" /></div>
+      <div class="row-2"><button type="button" class="btn-danger" style="flex:1;" onclick="confirmDeleteWithPassword()">🗑️ Endgültig löschen</button><button type="button" class="btn-outline" onclick="closeDeleteAuthModal()">Abbrechen</button></div>
       <div id="deleteAuthMsg" class="warn-banner" style="display:none;"></div>
     </div>
   </div>
@@ -197,10 +193,21 @@
       <div class="card">
         <div class="card-header"><h2 class="card-title">🧭 Streckenoptimierte Tourenplanung</h2><button type="button" class="btn-primary" onclick="renderOptimizedTour()">⚡ Neu berechnen</button></div>
         <div class="grid-2">
-          <div><label for="tourDate">Tag</label><input type="date" id="tourDate" onchange="renderOptimizedTour();renderCalBadges();" /></div>
-          <div><label for="tourCluster">Gebiet / Cluster</label><select id="tourCluster" onchange="renderOptimizedTour()"><option value="Alle">Alle Orte (Gesamt-Tour)</option><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option></select></div>
+          <div><label for="tourDate">Tag</label><input type="date" id="tourDate" onchange="onTourDateOrClusterChange()" /></div>
+          <div><label for="tourCluster">Gebiet / Cluster</label><select id="tourCluster" onchange="onTourDateOrClusterChange()"><option value="Alle">Alle Orte (Gesamt-Tour)</option><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option></select></div>
+          <div><label for="tourStartTime">Startzeit</label><input type="time" id="tourStartTime" value="08:30" onchange="renderOptimizedTour()" /></div>
+          <div><label for="tourSlotMinutes">Einsatzdauer / Stopp (Min.)</label><input type="number" id="tourSlotMinutes" min="15" step="15" value="60" onchange="renderOptimizedTour()" /></div>
+          <div><label for="tourDriver">Fahrer / Zuordnung</label><select id="tourDriver" onchange="renderOptimizedTour()"><option value="Philipp">🚗 Philipp (Führerschein – alle Orte)</option><option value="Zhaki">🚶 Zhaki (ohne Führerschein – nur Uelzen)</option></select></div>
+          <div><label for="tourPickupDuration">Evelin-Abholfenster (Min.)</label><input type="number" id="tourPickupDuration" min="15" step="15" value="30" onchange="renderOptimizedTour()" /></div>
         </div>
-        <div style="margin-top:10px;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="evelinSickToggle" style="width:auto;" onchange="renderOptimizedTour()" /><span>🤒 Evelin heute krank / zu Hause (Schulzeit übersteuern)</span></label></div>
+        <div style="margin-top:10px;display:grid;gap:6px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="tourEvelinPickupToggle" checked style="width:auto;" onchange="renderOptimizedTour()" /><span>🎒 Evelin-Abholung am Schultag einplanen (Mo/Mi ab 11:55, Di/Do/Fr ab 13:00)</span></label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="evelinSickToggle" style="width:auto;" onchange="renderOptimizedTour()" /><span>🤒 Evelin heute krank / zu Hause (Schulzeit übersteuern)</span></label>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="card-header" style="margin-bottom:4px;"><label style="margin:0;">Kunden für diesen Tag auswählen</label><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="selectAllTourClients(true)">Alle</button><button type="button" class="btn-mini" onclick="selectAllTourClients(false)">Keine</button></div></div>
+          <div id="tourClientPicker" class="pick-grid"></div>
+        </div>
         <div id="evelinStatusBanner" class="ok-banner" style="display:none;"></div>
         <div id="optimizedTourSummary" class="ok-banner" style="display:none;"></div>
         <div id="optimizedTourList"></div>
@@ -228,27 +235,13 @@
         <input type="search" id="budgetSearch" placeholder="🔍 Suchen …" oninput="renderBudgetPlanner()" />
         <div id="kasseClientList"></div>
       </div>
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">🕒 Einsatzverlauf (alle Kunden im Monat)</h2></div>
-        <div id="globalHistoryList"></div>
-      </div>
+      <div class="card"><div class="card-header"><h2 class="card-title">🕒 Einsatzverlauf (alle Kunden im Monat)</h2></div><div id="globalHistoryList"></div></div>
     </section>
 
     <section id="tab-kunden" class="tab-panel">
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">👥 Kunden</h2>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn-outline" onclick="resetDemoOnly()">🧪 Demo zurücksetzen</button>
-            <button type="button" class="btn-primary" onclick="openClientForm()">➕ Neu</button>
-          </div>
-        </div>
-        <div style="margin-bottom:8px;">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-            <input type="checkbox" id="demoModeToggleClients" style="width:auto;" onchange="toggleDemoMode(this.checked)" />
-            <span><strong>🧪 Demo-Modus aktiv</strong> (nur 10 Musterkunden – Cloud-Sync überschreibt sie nicht)</span>
-          </label>
-        </div>
+        <div class="card-header"><h2 class="card-title">👥 Kunden</h2><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-outline" onclick="resetDemoOnly()">🧪 Demo zurücksetzen</button><button type="button" class="btn-primary" onclick="openClientForm()">➕ Neu</button></div></div>
+        <div style="margin-bottom:8px;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="demoModeToggleClients" style="width:auto;" onchange="toggleDemoMode(this.checked)" /><span><strong>🧪 Demo-Modus aktiv</strong> (nur 10 Musterkunden – Cloud-Sync überschreibt sie nicht)</span></label></div>
         <input type="search" id="clientSearch" placeholder="🔍 Name, Ort, Kasse, Schlüssel …" oninput="renderClients()" />
         <div id="clientFormWrap" style="display:none;margin-top:12px;border:1.5px solid var(--border);border-radius:14px;padding:12px;background:#fcfafd;">
           <div class="card-header" style="margin-bottom:4px;"><strong id="clientFormTitle">Neuer Kunde</strong><button type="button" class="btn-mini" onclick="closeClientForm()">✖</button></div>
@@ -296,10 +289,7 @@
     <section id="tab-sync" class="tab-panel">
       <div class="card">
         <div class="card-header"><h2 class="card-title">☁️ Sync &amp; App</h2><span id="queueBadge" class="pill-tag">📤 0</span></div>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;">
-          <input type="checkbox" id="demoModeToggleSync" style="width:auto;" onchange="toggleDemoMode(this.checked)" />
-          <span><strong>🧪 Demo-Modus</strong> (getrennter Speicher, nur 10 Musterkunden, kein Kalender-Schreiben)</span>
-        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;"><input type="checkbox" id="demoModeToggleSync" style="width:auto;" onchange="toggleDemoMode(this.checked)" /><span><strong>🧪 Demo-Modus</strong> (getrennter Speicher, nur 10 Musterkunden, kein Kalender-Schreiben)</span></label>
         <label for="cfgGasUrl">Web-App-URL</label><input type="url" id="cfgGasUrl" />
         <div class="grid-2"><div><label for="cfgToken">Token</label><input type="text" id="cfgToken" value="PHILINA-2027-Uelzen" /></div><div><label for="cfgHomeAddr">Startadresse</label><input type="text" id="cfgHomeAddr" /></div><div><label for="cfgKmRate">Fahrkostenpauschale (€/km)</label><input type="number" id="cfgKmRate" step="0.05" value="0.30" /></div></div>
         <div style="margin-top:12px;"><label>Stundenplan Klasse 1b (Ende-Zeiten Mo–Fr – ohne Betreuung/Mittagspause)</label></div>
@@ -360,8 +350,10 @@
 
     const DEMO_FLAG_KEY = 'philina_demo_mode_v1';
     const WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1';
+    const TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1';
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {});
+    let selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, []));
     let pendingDeleteClientId = null;
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
@@ -401,7 +393,7 @@
       entries = loadJson(activeKey('entries'), []);
       trips = loadJson(activeKey('trips'), []);
       if (demoMode && !clients.length) resetDemoOnly();
-      syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour();
+      syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderTourClientPicker(); renderOptimizedTour();
     }
     function resetDemoOnly() {
       demoMode = true; localStorage.setItem(DEMO_FLAG_KEY, '1');
@@ -409,8 +401,10 @@
       const m = currentMonth();
       entries = [{ id:'demo_e1', date:`${m}-05`, startTime:'09:00', endTime:'10:00', durationMinutes:60, hoursDecimal:1, hourlyRate:35.50, distanceKm:4.2, travelFee:1.26, totalAmount:36.76, clientName:'Muster: Helene Richter', staff:'Philipp Kath', serviceType:'Alltagsbegleitung', stopsSummary:'[#Einkauf] Edeka Uelzen' }];
       trips = [];
+      selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id)));
+      saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds));
       saveJson('philina_demo_clients', clients); saveJson('philina_demo_entries', entries); saveJson('philina_demo_trips', trips);
-      syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour();
+      syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderTourClientPicker(); renderOptimizedTour();
     }
 
     function loadJson(k, fb) { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch (_) { return fb; } }
@@ -429,39 +423,149 @@
     function updateQueueBadge() { document.getElementById('queueBadge').textContent = `📤 ${pendingQueue.length}`; }
     function enqueueAction(p) { pendingQueue.push(p); saveJson(KEYS.queue, pendingQueue); updateQueueBadge(); }
     function toMin(t) { const [h,m] = String(t||'00:00').split(':').map(Number); return (h||0)*60 + (m||0); }
+    function fmtMin(m) { const x = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`; }
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
-    function getWeeksInMonth(monthKey) { const [y,m]=monthKey.split('-').map(Number); const last=new Date(y,m,0).getDate(); const weeks=[]; let cur=[]; for(let d=1;d<=last;d++){ const dt=new Date(y,m-1,d,12,0,0); const dow=dt.getDay(); if(dow>=1&&dow<=5) cur.push({iso:`${monthKey}-${String(d).padStart(2,'0')}`,label:`${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m-1]}`}); if(dow===5||d===last){ if(cur.length){ weeks.push({idx:weeks.length+1,key:`${monthKey}_w${weeks.length+1}`,days:cur}); cur=[]; } } } return weeks; }
-    function getWeekendsInMonth(monthKey) { const [y,m]=monthKey.split('-').map(Number); const last=new Date(y,m,0).getDate(); const sats=[]; for(let d=1;d<=last;d++){ const dt=new Date(y,m-1,d,12,0,0); if(dt.getDay()===6){ const sun=new Date(y,m-1,d+1,12,0,0); const m1=MONTH_NAMES_DE[m-1],m2=MONTH_NAMES_DE[sun.getMonth()]; sats.push({n:sats.length+1,text:m1===m2?`${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`:`${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`}); } } return sats; }
-    function renderEvelinWeekSelectors() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const weeks=getWeeksInMonth(m); document.getElementById('veronikaWeeksContainer').innerHTML=weeks.map(w=>{ const val=weeklyPicks[w.key]||''; const opts=`<option value="">– bitte Tag wählen –</option>`+w.days.map(d=>`<option value="${d.iso}" ${val===d.iso?'selected':''}>${d.label} (15:00–18:30)</option>`).join(''); return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong><div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:220px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`; }).join(''); }
-    function setWeeklyPick(key, val) { if(val) weeklyPicks[key]=val; else delete weeklyPicks[key]; saveJson(WEEKLY_PICKS_KEY, weeklyPicks); renderEvelinWeekSelectors(); buildVeronikaMessage(); }
-    function buildVeronikaMessage() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const [y,mo]=m.split('-').map(Number); const dueDate=new Date(y,mo-2,15,12,0,0); const monthLabel=fmtMonthYearDE(m); const dueLabel=`${dueDate.getDate()}. ${MONTH_NAMES_DE[dueDate.getMonth()]} ${dueDate.getFullYear()}`; document.getElementById('veronikaDueHint').textContent=`Fällig zum 15. des Vormonats (${dueLabel}) für ${monthLabel}.`; const weeks=getWeeksInMonth(m); const missing=weeks.filter(w=>!weeklyPicks[w.key]); const missBanner=document.getElementById('veronikaMissingBanner'); if(missing.length){ missBanner.textContent=`⚠️ Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch der 15:00–18:30-Uhr-Tag! Bitte vor dem Kopieren auswählen.`; missBanner.style.display='block'; } else missBanner.style.display='none'; const wes=getWeekendsInMonth(m); const withMe=wes.filter(w=>w.n!==3).map(w=>w.text); const thirdWe=wes.find(w=>w.n===3); const pickedLines=weeks.map(w=>{ const iso=weeklyPicks[w.key]; if(!iso) return `• Woche ${w.idx}: [BITTE TAG WÄHLEN] (15:00–18:30 Uhr)`; const d=new Date(iso+'T12:00:00'); return `• Woche ${w.idx}: ${['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]}, ${fmtDayMonthDE(iso)}, 15:00–18:30 Uhr`; }); document.getElementById('veronikaMsgText').value=`Hallo Veronika,\nhier die geplante Übersicht für Evelin im ${monthLabel} gemäß Beschluss vom 14.12.2026:\n\n• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe?` (3. Wochenende ${thirdWe.text} ausgenommen)`:''}.\n• Wöchentliche Termine (15:00–18:30 Uhr):\n${pickedLines.join('\n')}\n• Reguläre Schulzeiten (Mo/Mi bis 11:55 Uhr, Di/Do/Fr bis 13:00 Uhr) bleiben wie gehabt.\n\nViele Grüße\nPhilipp`; }
-    async function copyVeronikaMessage() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const missing=getWeeksInMonth(m).filter(w=>!weeklyPicks[w.key]); if(missing.length&&!confirm(`Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag (15:00–18:30). Trotzdem kopieren?`))return; try{await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value);showNotice('veronikaCopyMsg','✅ Text kopiert – einfach in WhatsApp einfügen.',false);}catch(_){showNotice('veronikaCopyMsg','⚠️ Bitte Text manuell markieren & kopieren.',true);} }
-    async function syncEvelinWeeklyToCalendar() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const weeks=getWeeksInMonth(m); const missing=weeks.filter(w=>!weeklyPicks[w.key]); const dates=weeks.map(w=>weeklyPicks[w.key]).filter(Boolean); if(!dates.length){showNotice('veronikaCopyMsg','⚠️ Bitte zuerst mindestens einen Tag auswählen.',true);return;} if(missing.length&&!confirm(`In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag. Nur die ${dates.length} gewählten Tage übernehmen?`))return; if(demoMode){showNotice('veronikaCopyMsg',`🧪 Demo-Modus: ${dates.length} Tag(e) geprüft, aber NICHT an Google Kalender übertragen. Deaktiviere den Demo-Modus für die echte Übertragung.`,false);return;} if(!cfg.gasUrl||!navigator.onLine){showNotice('veronikaCopyMsg','⚠️ Keine Internet-/Cloud-Verbindung. Bitte zuerst online verbinden.',true);return;} try{const res=await postGas({action:'syncEvelinWeeklyPicks',monthKey:m,dates});showNotice('veronikaCopyMsg',`✅ Evelin-Kalender aktualisiert: ${res.created} neu angelegt, ${res.skipped} bereits vorhanden.`,false);await mandatorySync();}catch(e){showNotice('veronikaCopyMsg','⚠️ Fehler beim Übertragen: '+e.message,true);} }
+    /* ============== TOURENPLANUNG: KUNDEN-AUSWAHL + EVELIN-ABHOLUNG + FAHRERLOGIK ============== */
+    function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
+    function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+    function onTourDateOrClusterChange(){ renderCalBadges(); renderTourClientPicker(); renderOptimizedTour(); }
+    function renderTourClientPicker(){
+      const cluster = document.getElementById('tourCluster')?.value || 'Alle';
+      const pool = clients.filter(c => cluster === 'Alle' || detectCluster(c) === cluster);
+      const box = document.getElementById('tourClientPicker');
+      if (!box) return;
+      if (!pool.length) { box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);">Keine Kunden im Cluster.</div>'; return; }
+      box.innerHTML = pool.map(c => {
+        const id = String(c.id);
+        const checked = selectedTourIds.has(id) ? 'checked' : '';
+        return `<label class="pick-item"><input type="checkbox" style="width:auto;" ${checked} onchange="toggleTourClient('${escapeHtml(id)}', this.checked)" /><span><strong>${escapeHtml(c.name)}</strong> <span style="color:var(--muted);">(${escapeHtml(detectCluster(c))})</span></span></label>`;
+      }).join('');
+    }
+    function toggleTourClient(id, checked){
+      if (checked) selectedTourIds.add(String(id)); else selectedTourIds.delete(String(id));
+      saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds));
+      renderOptimizedTour();
+    }
+    function selectAllTourClients(all){
+      const cluster = document.getElementById('tourCluster')?.value || 'Alle';
+      const pool = clients.filter(c => cluster === 'Alle' || detectCluster(c) === cluster);
+      pool.forEach(c => { if (all) selectedTourIds.add(String(c.id)); else selectedTourIds.delete(String(c.id)); });
+      saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds));
+      renderTourClientPicker(); renderOptimizedTour();
+    }
 
-    function rebuildDocSignerOptions(clientName) { const sel=document.getElementById('docSignerRole'),c=clients.find(x=>x.name===clientName),opts=[]; if(c){opts.push({label:`Kunde: ${c.name}`,val:c.name});if(String(c.guardianName||'').trim())opts.push({label:`Betreuer: ${c.guardianName.trim()}`,val:c.guardianName.trim()});if(String(c.relativeContact||'').trim())opts.push({label:`Angehörige/r: ${c.relativeContact.trim()}`,val:c.relativeContact.trim()});} opts.push({label:'Anderer Bevollmächtigter (frei)',val:'__CUSTOM__'}); sel.innerHTML=opts.map(o=>`<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join(''); const inp=document.getElementById('docSignerName'); inp.value=(opts[0]&&opts[0].val!=='__CUSTOM__')?opts[0].val:''; }
-    function onDocClientChange() { rebuildDocSignerOptions(document.getElementById('docClient').value); applyDocTemplate(); }
-    function onDocSignerRoleChange() { const v=document.getElementById('docSignerRole').value,inp=document.getElementById('docSignerName'); if(v==='__CUSTOM__'){inp.value='';inp.focus();}else inp.value=v; applyDocTemplate(); }
-    function setDocGbrMode(mode) { document.getElementById('docGbrPhilippBox').style.display=mode!=='Zhaki'?'block':'none'; document.getElementById('docGbrZhakiBox').style.display=mode!=='Philipp'?'block':'none'; requestAnimationFrame(()=>{if(mode!=='Zhaki')docGbrPhilipp.resize();if(mode!=='Philipp')docGbrZhaki.resize();}); }
-    function applyDocTemplate() { const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=fmtDateDE(document.getElementById('docDate').value||todayDate()),signer=document.getElementById('docSignerName').value.trim()||'[Unterzeichner]',cname=c?c.name:'[Kunde]',addr=c?.address||'[Anschrift]',pg=c?.careGrade??'-',kasse=c?.insuranceName||'[Pflegekasse]'; if(t==='Datenschutz_DSGVO')document.getElementById('docBody').value=`DATENSCHUTZ-EINWILLIGUNG (DSGVO)\nPhiLina GbR (Philipp Kath & Zhaklina Pavlovska-Mitreva), Uelzen\nKunde: ${cname} (${addr})\nDatum: ${dt} · Unterzeichner: ${signer}\n\nIch willige ein, dass die PhiLina GbR meine für die Alltagsbegleitung und Abrechnung erforderlichen Daten verarbeitet.`; else if(t==='Schluesseluebergabe')document.getElementById('docBody').value=`SCHLÜSSELÜBERGABEPROTOKOLL\nKunde: ${cname} (${addr}) · Schlüssel-Nr.: ${c?.keyNumber||'-'}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nDie Übergabe/Rücknahme des Hausschlüssels wird hiermit quittiert.`; else document.getElementById('docBody').value=`BETREUUNGSVERTRAG (§ 45b SGB XI / Alltagsbegleitung)\nAuftragnehmer: PhiLina GbR, Uelzen\nKunde: ${cname} (${addr}) · PG ${pg} · Kasse: ${kasse}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nVereinbart wird die Alltags- und Haushaltsunterstützung zum vereinbarten Stundensatz zzgl. dokumentierter Fahrtkosten.`; }
-    async function saveClientDocument() { const clientName=document.getElementById('docClient').value; if(!clientName)return; const gbrMode=document.getElementById('docGbrMode').value,docType=document.getElementById('docType').value,date=document.getElementById('docDate').value||todayDate(),signerName=document.getElementById('docSignerName').value.trim()||clientName,bodyText=document.getElementById('docBody').value; const doc={clientName,docType,signerRole:document.getElementById('docSignerRole').value,signerName,date,bodyText,gbrSignerMode:gbrMode,signatureDataUrl:docSigPad.getUrl(),gbrSignaturePhilippDataUrl:gbrMode!=='Zhaki'?docGbrPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrMode!=='Philipp'?docGbrZhaki.getUrl():''}; doc.documentHash=await sha256Hex(JSON.stringify({clientName,docType,date,signerName,gbrMode})); try{const res=await postGas({action:'saveClientDocument',doc});docSigPad.clear();docGbrPhilipp.clear();docGbrZhaki.clear();lockAllSignatures();showNotice('docMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){enqueueAction({action:'saveClientDocument',doc});showNotice('docMsg','⚠️ Offline in Warteschlange gelegt ('+e.message+')',true);} }
-    async function saveStatementPdfToDrive() { const c=clients[stmtClientIndex]; if(!c)return; const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m); const statement={clientName:c.name,monthKey:m,gbrSignerMode:stmtGbrMode,clientSignerName:document.getElementById('stmtClientSignerName').value.trim()||c.name,travelTotal:fmtEur(b.travelTotal),spent:fmtEur(b.spent),remaining:fmtEur(b.remaining),gbrSignaturePhilippDataUrl:stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',clientSignatureDataUrl:stmtSigClient.getUrl(),rows:b.list.map(e=>({date:fmtDateDE(e.date),service:e.serviceType||'Einsatz',duration:(e.durationMinutes||0)+' Min.',travel:parseNum(e.distanceKm,0)>0?`${e.distanceKm} km (${fmtEur(e.travelFee)})`:'–',amount:fmtEur(e.totalAmount)}))}; try{const res=await postGas({action:'saveStatementPdf',statement});showNotice('stmtMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){showNotice('stmtMsg','⚠️ '+e.message,true);} }
+    function renderOptimizedTour(){
+      const isoDate = document.getElementById('tourDate').value || todayDate();
+      const cluster = document.getElementById('tourCluster').value || 'Alle';
+      const driver = document.getElementById('tourDriver')?.value || 'Philipp';
+      const slotMin = Math.max(15, parseNum(document.getElementById('tourSlotMinutes')?.value, 60));
+      const pickupEnabled = !!document.getElementById('tourEvelinPickupToggle')?.checked;
+      const pickupMin = Math.max(15, parseNum(document.getElementById('tourPickupDuration')?.value, 30));
+      const sick = !!document.getElementById('evelinSickToggle')?.checked;
 
-    function getEvelinEventsForDate(isoDate) { return (calendarEvents||[]).filter(ev=>(ev.isBlocking||String(ev.calendarName||'').toLowerCase()==='evelin'||/\bevelin\b/i.test(String(ev.title||'')))&&(ev.isAllDay||String(ev.date||'')===String(isoDate||''))); }
-    function isSchoolCovered(isoDate,s,e) { if(document.getElementById('evelinSickToggle')?.checked||isNdsVacationOrHoliday(isoDate))return false; if(getEvelinEventsForDate(isoDate).some(ev=>/krank|zuhause|zu hause/i.test(String(ev.title||'')+' '+String(ev.description||''))))return false; return toMin(s)>=toMin(cfg.schoolStart||'07:30')&&toMin(e)<=toMin(getScheduleEndForDate(isoDate)); }
-    function checkHouseholdCoverage(isoDate,s,e,staffLabel) { const evs=getEvelinEventsForDate(isoDate); if(!evs.length)return{warn:false,text:''}; if(isSchoolCovered(isoDate,s,e))return{warn:false,text:`🏫 Schulzeit (bis ${getScheduleEndForDate(isoDate)}) – beide verfügbar`}; if(String(staffLabel||'').toLowerCase().includes('tandem'))return{warn:true,text:'⚠️ Tandem während Evelin-Betreuung'}; return{warn:false,text:'ℹ️ Evelin aktiv – mind. 1 Person zu Hause'}; }
+      const d = new Date(isoDate + 'T12:00:00');
+      const isSchoolDay = d.getDay() >= 1 && d.getDay() <= 5 && !isNdsVacationOrHoliday(isoDate) && !sick;
+      const schoolEndMin = toMin(getScheduleEndForDate(isoDate));
+      const pickupStartMin = schoolEndMin;
+      const pickupEndMin = schoolEndMin + pickupMin;
+
+      const status = document.getElementById('evelinStatusBanner');
+      status.className = (sick || isSchoolDay) ? 'warn-banner' : 'ok-banner';
+      status.textContent = sick
+        ? '🤒 Evelin krank/zu Hause: Mind. 1 Person zu Hause einplanen.'
+        : (isSchoolDay
+          ? `🎒 Schultag: Unterrichtsende ${getScheduleEndForDate(isoDate)} Uhr${pickupEnabled ? ` · Abholfenster ${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)} (nur Philipp/Führerschein)` : ''}.`
+          : `📅 ${isNdsVacationOrHoliday(isoDate) || 'Kein Schultag'} – keine reguläre Schulzeit.`);
+      status.style.display = 'block';
+
+      const pool = clients.filter(c => (cluster === 'Alle' || detectCluster(c) === cluster) && selectedTourIds.has(String(c.id)));
+      const listEl = document.getElementById('optimizedTourList');
+      const sumEl = document.getElementById('optimizedTourSummary');
+      if (!pool.length) {
+        currentOptimizedStops = [];
+        sumEl.style.display = 'none';
+        listEl.innerHTML = '<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';
+        return;
+      }
+
+      let curLat = 52.965, curLon = 10.566, cursorMin = toMin(document.getElementById('tourStartTime')?.value || '08:30');
+      let pickupInserted = false;
+      const remaining = pool.slice(), steps = [];
+      let totalKm = 0;
+
+      while (remaining.length) {
+        remaining.sort((a,b) => haversineKm(curLat,curLon,a.lat||52.965,a.lng||10.566) - haversineKm(curLat,curLon,b.lat||52.965,b.lng||10.566));
+        const next = remaining.shift();
+        const cl = detectCluster(next);
+        const needsCar = cl !== 'Uelzen';
+        const travelMin = needsCar ? 20 : 10;
+
+        if (pickupEnabled && isSchoolDay && !pickupInserted && (cursorMin + slotMin > pickupStartMin)) {
+          const pStart = Math.max(cursorMin, pickupStartMin);
+          const pEnd = pStart + pickupMin;
+          steps.push({ type:'pickup', title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pStart)}–${fmtMin(pEnd)}`, note:'Nur Philipp (Führerschein erforderlich)' });
+          cursorMin = pEnd + 15;
+          curLat = 52.965; curLon = 10.566;
+          pickupInserted = true;
+        }
+
+        const legKm = Number(haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566).toFixed(1));
+        totalKm += legKm;
+        const sMin = cursorMin;
+        const eMin = sMin + slotMin;
+        const driverWarn = (driver === 'Zhaki' && needsCar);
+        steps.push({ type:'client', client:next, cluster:cl, legKm, s:fmtMin(sMin), e:fmtMin(eMin), driverWarn });
+        curLat = next.lat || 52.965; curLon = next.lng || 10.566;
+        cursorMin = eMin + travelMin;
+      }
+
+      if (pickupEnabled && isSchoolDay && !pickupInserted) {
+        steps.push({ type:'pickup', title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)}`, note:'Nur Philipp (Führerschein erforderlich)' });
+      }
+
+      currentOptimizedStops = steps.filter(x => x.type === 'client').map(x => x.client.address).filter(Boolean);
+      const clientCount = steps.filter(x => x.type === 'client').length;
+      sumEl.textContent = `⚡ ${clientCount} Kunden · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm * parseNum(cfg.kmPauschale, 0.30))}`;
+      sumEl.style.display = 'block';
+
+      let idx = 0;
+      listEl.innerHTML = steps.map(x => {
+        if (x.type === 'pickup') {
+          return `<div class="route-step pickup"><strong>${escapeHtml(x.title)}</strong> <span class="pill-tag">${escapeHtml(x.time)}</span><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(x.note)}</div></div>`;
+        }
+        idx++;
+        return `<div class="route-step ${x.driverWarn ? 'warn' : ''}"><div class="card-header" style="margin-bottom:2px;"><strong>${idx}. ${escapeHtml(x.client.name)}</strong><div style="display:flex;gap:6px;"><span class="pill-tag">${escapeHtml(x.cluster)}</span>${x.driverWarn ? '<span class="pill-tag pill-warn">⚠️ Kein Führerschein</span>' : ''}</div></div><div style="font-size:.82rem;color:var(--muted);">Ca. ${x.s}–${x.e} · ${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div></div>`;
+      }).join('');
+    }
+    function openOptimizedGoogleMapsRoute(){if(!currentOptimizedStops.length)return;const o=cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen',d=currentOptimizedStops[currentOptimizedStops.length-1],wps=currentOptimizedStops.slice(0,-1);window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}${wps.length?'&waypoints='+encodeURIComponent(wps.join('|')):''}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
+
+    function getWeeksInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const weeks=[];let cur=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);const dow=dt.getDay();if(dow>=1&&dow<=5)cur.push({iso:`${monthKey}-${String(d).padStart(2,'0')}`,label:`${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m-1]}`});if(dow===5||d===last){if(cur.length){weeks.push({idx:weeks.length+1,key:`${monthKey}_w${weeks.length+1}`,days:cur});cur=[];}}}return weeks;}
+    function getWeekendsInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const sats=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);if(dt.getDay()===6){const sun=new Date(y,m-1,d+1,12,0,0);const m1=MONTH_NAMES_DE[m-1],m2=MONTH_NAMES_DE[sun.getMonth()];sats.push({n:sats.length+1,text:m1===m2?`${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`:`${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`});}}return sats;}
+    function renderEvelinWeekSelectors(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const weeks=getWeeksInMonth(m);document.getElementById('veronikaWeeksContainer').innerHTML=weeks.map(w=>{const val=weeklyPicks[w.key]||'';const opts=`<option value="">– bitte Tag wählen –</option>`+w.days.map(d=>`<option value="${d.iso}" ${val===d.iso?'selected':''}>${d.label} (15:00–18:30)</option>`).join('');return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong><div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:220px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`;}).join('');}
+    function setWeeklyPick(key,val){if(val)weeklyPicks[key]=val;else delete weeklyPicks[key];saveJson(WEEKLY_PICKS_KEY,weeklyPicks);renderEvelinWeekSelectors();buildVeronikaMessage();}
+    function buildVeronikaMessage(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const[y,mo]=m.split('-').map(Number);const dueDate=new Date(y,mo-2,15,12,0,0);const monthLabel=fmtMonthYearDE(m);const dueLabel=`${dueDate.getDate()}. ${MONTH_NAMES_DE[dueDate.getMonth()]} ${dueDate.getFullYear()}`;document.getElementById('veronikaDueHint').textContent=`Fällig zum 15. des Vormonats (${dueLabel}) für ${monthLabel}.`;const weeks=getWeeksInMonth(m);const missing=weeks.filter(w=>!weeklyPicks[w.key]);const missBanner=document.getElementById('veronikaMissingBanner');if(missing.length){missBanner.textContent=`⚠️ Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch der 15:00–18:30-Uhr-Tag! Bitte vor dem Kopieren auswählen.`;missBanner.style.display='block';}else missBanner.style.display='none';const wes=getWeekendsInMonth(m);const withMe=wes.filter(w=>w.n!==3).map(w=>w.text);const thirdWe=wes.find(w=>w.n===3);const pickedLines=weeks.map(w=>{const iso=weeklyPicks[w.key];if(!iso)return`• Woche ${w.idx}: [BITTE TAG WÄHLEN] (15:00–18:30 Uhr)`;const d=new Date(iso+'T12:00:00');return`• Woche ${w.idx}: ${['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]}, ${fmtDayMonthDE(iso)}, 15:00–18:30 Uhr`;});document.getElementById('veronikaMsgText').value=`Hallo Veronika,\nhier die geplante Übersicht für Evelin im ${monthLabel} gemäß Beschluss vom 14.12.2026:\n\n• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe?` (3. Wochenende ${thirdWe.text} ausgenommen)`:''}.\n• Wöchentliche Termine (15:00–18:30 Uhr):\n${pickedLines.join('\n')}\n• Reguläre Schulzeiten (Mo/Mi bis 11:55 Uhr, Di/Do/Fr bis 13:00 Uhr) bleiben wie gehabt.\n\nViele Grüße\nPhilipp`;}
+    async function copyVeronikaMessage(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const missing=getWeeksInMonth(m).filter(w=>!weeklyPicks[w.key]);if(missing.length&&!confirm(`Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag (15:00–18:30). Trotzdem kopieren?`))return;try{await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value);showNotice('veronikaCopyMsg','✅ Text kopiert – einfach in WhatsApp einfügen.',false);}catch(_){showNotice('veronikaCopyMsg','⚠️ Bitte Text manuell markieren & kopieren.',true);}}
+    async function syncEvelinWeeklyToCalendar(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const weeks=getWeeksInMonth(m);const missing=weeks.filter(w=>!weeklyPicks[w.key]);const dates=weeks.map(w=>weeklyPicks[w.key]).filter(Boolean);if(!dates.length){showNotice('veronikaCopyMsg','⚠️ Bitte zuerst mindestens einen Tag auswählen.',true);return;}if(missing.length&&!confirm(`In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag. Nur die ${dates.length} gewählten Tage übernehmen?`))return;if(demoMode){showNotice('veronikaCopyMsg',`🧪 Demo-Modus: ${dates.length} Tag(e) geprüft, aber NICHT an Google Kalender übertragen. Deaktiviere den Demo-Modus für die echte Übertragung.`,false);return;}if(!cfg.gasUrl||!navigator.onLine){showNotice('veronikaCopyMsg','⚠️ Keine Internet-/Cloud-Verbindung. Bitte zuerst online verbinden.',true);return;}try{const res=await postGas({action:'syncEvelinWeeklyPicks',monthKey:m,dates});showNotice('veronikaCopyMsg',`✅ Evelin-Kalender aktualisiert: ${res.created} neu angelegt, ${res.skipped} bereits vorhanden.`,false);await mandatorySync();}catch(e){showNotice('veronikaCopyMsg','⚠️ Fehler beim Übertragen: '+e.message,true);}}
+
+    function rebuildDocSignerOptions(clientName){const sel=document.getElementById('docSignerRole'),c=clients.find(x=>x.name===clientName),opts=[];if(c){opts.push({label:`Kunde: ${c.name}`,val:c.name});if(String(c.guardianName||'').trim())opts.push({label:`Betreuer: ${c.guardianName.trim()}`,val:c.guardianName.trim()});if(String(c.relativeContact||'').trim())opts.push({label:`Angehörige/r: ${c.relativeContact.trim()}`,val:c.relativeContact.trim()});}opts.push({label:'Anderer Bevollmächtigter (frei)',val:'__CUSTOM__'});sel.innerHTML=opts.map(o=>`<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');const inp=document.getElementById('docSignerName');inp.value=(opts[0]&&opts[0].val!=='__CUSTOM__')?opts[0].val:'';}
+    function onDocClientChange(){rebuildDocSignerOptions(document.getElementById('docClient').value);applyDocTemplate();}
+    function onDocSignerRoleChange(){const v=document.getElementById('docSignerRole').value,inp=document.getElementById('docSignerName');if(v==='__CUSTOM__'){inp.value='';inp.focus();}else inp.value=v;applyDocTemplate();}
+    function setDocGbrMode(mode){document.getElementById('docGbrPhilippBox').style.display=mode!=='Zhaki'?'block':'none';document.getElementById('docGbrZhakiBox').style.display=mode!=='Philipp'?'block':'none';requestAnimationFrame(()=>{if(mode!=='Zhaki')docGbrPhilipp.resize();if(mode!=='Philipp')docGbrZhaki.resize();});}
+    function applyDocTemplate(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=fmtDateDE(document.getElementById('docDate').value||todayDate()),signer=document.getElementById('docSignerName').value.trim()||'[Unterzeichner]',cname=c?c.name:'[Kunde]',addr=c?.address||'[Anschrift]',pg=c?.careGrade??'-',kasse=c?.insuranceName||'[Pflegekasse]';if(t==='Datenschutz_DSGVO')document.getElementById('docBody').value=`DATENSCHUTZ-EINWILLIGUNG (DSGVO)\nPhiLina GbR (Philipp Kath & Zhaklina Pavlovska-Mitreva), Uelzen\nKunde: ${cname} (${addr})\nDatum: ${dt} · Unterzeichner: ${signer}\n\nIch willige ein, dass die PhiLina GbR meine für die Alltagsbegleitung und Abrechnung erforderlichen Daten verarbeitet.`;else if(t==='Schluesseluebergabe')document.getElementById('docBody').value=`SCHLÜSSELÜBERGABEPROTOKOLL\nKunde: ${cname} (${addr}) · Schlüssel-Nr.: ${c?.keyNumber||'-'}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nDie Übergabe/Rücknahme des Hausschlüssels wird hiermit quittiert.`;else document.getElementById('docBody').value=`BETREUUNGSVERTRAG (§ 45b SGB XI / Alltagsbegleitung)\nAuftragnehmer: PhiLina GbR, Uelzen\nKunde: ${cname} (${addr}) · PG ${pg} · Kasse: ${kasse}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nVereinbart wird die Alltags- und Haushaltsunterstützung zum vereinbarten Stundensatz zzgl. dokumentierter Fahrtkosten.`;}
+    async function saveClientDocument(){const clientName=document.getElementById('docClient').value;if(!clientName)return;const gbrMode=document.getElementById('docGbrMode').value,docType=document.getElementById('docType').value,date=document.getElementById('docDate').value||todayDate(),signerName=document.getElementById('docSignerName').value.trim()||clientName,bodyText=document.getElementById('docBody').value;const doc={clientName,docType,signerRole:document.getElementById('docSignerRole').value,signerName,date,bodyText,gbrSignerMode:gbrMode,signatureDataUrl:docSigPad.getUrl(),gbrSignaturePhilippDataUrl:gbrMode!=='Zhaki'?docGbrPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrMode!=='Philipp'?docGbrZhaki.getUrl():''};doc.documentHash=await sha256Hex(JSON.stringify({clientName,docType,date,signerName,gbrMode}));try{const res=await postGas({action:'saveClientDocument',doc});docSigPad.clear();docGbrPhilipp.clear();docGbrZhaki.clear();lockAllSignatures();showNotice('docMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){enqueueAction({action:'saveClientDocument',doc});showNotice('docMsg','⚠️ Offline in Warteschlange gelegt ('+e.message+')',true);}}
+    async function saveStatementPdfToDrive(){const c=clients[stmtClientIndex];if(!c)return;const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m);const statement={clientName:c.name,monthKey:m,gbrSignerMode:stmtGbrMode,clientSignerName:document.getElementById('stmtClientSignerName').value.trim()||c.name,travelTotal:fmtEur(b.travelTotal),spent:fmtEur(b.spent),remaining:fmtEur(b.remaining),gbrSignaturePhilippDataUrl:stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',clientSignatureDataUrl:stmtSigClient.getUrl(),rows:b.list.map(e=>({date:fmtDateDE(e.date),service:e.serviceType||'Einsatz',duration:(e.durationMinutes||0)+' Min.',travel:parseNum(e.distanceKm,0)>0?`${e.distanceKm} km (${fmtEur(e.travelFee)})`:'–',amount:fmtEur(e.totalAmount)}))};try{const res=await postGas({action:'saveStatementPdf',statement});showNotice('stmtMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){showNotice('stmtMsg','⚠️ '+e.message,true);}}
+
+    function getEvelinEventsForDate(isoDate){return(calendarEvents||[]).filter(ev=>(ev.isBlocking||String(ev.calendarName||'').toLowerCase()==='evelin'||/\bevelin\b/i.test(String(ev.title||'')))&&(ev.isAllDay||String(ev.date||'')===String(isoDate||'')));}
+    function isSchoolCovered(isoDate,s,e){if(document.getElementById('evelinSickToggle')?.checked||isNdsVacationOrHoliday(isoDate))return false;if(getEvelinEventsForDate(isoDate).some(ev=>/krank|zuhause|zu hause/i.test(String(ev.title||'')+' '+String(ev.description||''))))return false;return toMin(s)>=toMin(cfg.schoolStart||'07:30')&&toMin(e)<=toMin(getScheduleEndForDate(isoDate));}
+    function checkHouseholdCoverage(isoDate,s,e,staffLabel){const evs=getEvelinEventsForDate(isoDate);if(!evs.length)return{warn:false,text:''};if(isSchoolCovered(isoDate,s,e))return{warn:false,text:`🏫 Schulzeit (bis ${getScheduleEndForDate(isoDate)}) – beide verfügbar`};if(String(staffLabel||'').toLowerCase().includes('tandem'))return{warn:true,text:'⚠️ Tandem während Evelin-Betreuung'};return{warn:false,text:'ℹ️ Evelin aktiv – mind. 1 Person zu Hause'};}
 
     const sigPads={};
     function setupCanvas(id,wrapId,name){const c=document.getElementById(id),wrap=document.getElementById(wrapId),ctx=c.getContext('2d');let drawing=false,hasSig=false,unlocked=false;function syncLockUi(){if(wrap)wrap.classList.toggle('unlocked',unlocked);document.querySelectorAll(`.js-sig-lock[data-pad="${name}"]`).forEach(b=>b.textContent=unlocked?'🔒 Sperren':'🔓 Freigeben');}function unlock(){unlocked=true;syncLockUi();requestAnimationFrame(resize);}function lock(){drawing=false;unlocked=false;syncLockUi();}function resize(){const r=c.getBoundingClientRect();if(!r.width)return;const ratio=window.devicePixelRatio||1,snap=hasSig?c.toDataURL('image/png'):null;c.width=Math.round(r.width*ratio);c.height=Math.round(120*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.strokeStyle='#1f1122';if(snap){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,r.width,120);img.src=snap;}}function pt(e){const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}c.addEventListener('pointerdown',e=>{if(!unlocked)return;e.preventDefault();c.setPointerCapture(e.pointerId);drawing=true;const p=pt(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});c.addEventListener('pointermove',e=>{if(!unlocked||!drawing)return;e.preventDefault();const p=pt(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasSig=true;});const stop=()=>{drawing=false;};c.addEventListener('pointerup',stop);c.addEventListener('pointercancel',stop);window.addEventListener('resize',resize);const api={resize,unlock,lock,toggleLock:()=>unlocked?lock():unlock(),clear:()=>{ctx.clearRect(0,0,c.width,c.height);hasSig=false;},getUrl:()=>hasSig?c.toDataURL('image/png'):''};sigPads[name]=api;syncLockUi();return api;}
     const sigPad=setupCanvas('signatureCanvas','sigClientWrap','sigPad'),docSigPad=setupCanvas('docSignatureCanvas','docSigWrap','docSigPad'),docGbrPhilipp=setupCanvas('docGbrPhilippCanvas','docGbrPhilippWrap','docGbrPhilipp'),docGbrZhaki=setupCanvas('docGbrZhakiCanvas','docGbrZhakiWrap','docGbrZhaki'),gbrSigPhilipp=setupCanvas('gbrSigPhilippCanvas','gbrSigPhilippWrap','gbrSigPhilipp'),gbrSigZhaki=setupCanvas('gbrSigZhakiCanvas','gbrSigZhakiWrap','gbrSigZhaki'),stmtSigPhilipp=setupCanvas('stmtSigPhilippCanvas','stmtSigPhilippWrap','stmtSigPhilipp'),stmtSigZhaki=setupCanvas('stmtSigZhakiCanvas','stmtSigZhakiWrap','stmtSigZhaki'),stmtSigClient=setupCanvas('stmtSigClientCanvas','stmtSigClientWrap','stmtSigClient');
     document.addEventListener('click',e=>{const b=e.target.closest('.js-sig-lock');if(b&&sigPads[b.dataset.pad])sigPads[b.dataset.pad].toggleLock();});
     function lockAllSignatures(){Object.values(sigPads).forEach(p=>p.lock());}
-
-    function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
-    function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-    function renderOptimizedTour(){const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',reason=isNdsVacationOrHoliday(isoDate),evList=getEvelinEventsForDate(isoDate),status=document.getElementById('evelinStatusBanner');status.className=(document.getElementById('evelinSickToggle').checked||evList.length)?'warn-banner':'ok-banner';status.textContent=document.getElementById('evelinSickToggle').checked?'🤒 Evelin krank/zu Hause: Mind. 1 Person zu Hause einplanen.':(reason?`📅 ${reason} – keine reguläre Schulzeit.`:`🏫 Schultag (bis ${getScheduleEndForDate(isoDate)}) – in diesem Zeitfenster beide verfügbar.`);status.style.display='block';const pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);if(!pool.length){document.getElementById('optimizedTourList').innerHTML='<p style="color:var(--muted);">Keine Kunden im Cluster.</p>';return;}let curLat=52.965,curLon=10.566,cursorMin=9*60;const remaining=pool.slice(),ordered=[];while(remaining.length){remaining.sort((a,b)=>haversineKm(curLat,curLon,a.lat||52.965,a.lng||10.566)-haversineKm(curLat,curLon,b.lat||52.965,b.lng||10.566));const next=remaining.shift(),legKm=haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566),s=`${String(Math.floor(cursorMin/60)%24).padStart(2,'0')}:${String(cursorMin%60).padStart(2,'0')}`,e=`${String(Math.floor((cursorMin+60)/60)%24).padStart(2,'0')}:${String((cursorMin+60)%60).padStart(2,'0')}`;ordered.push({client:next,legKm:Number(legKm.toFixed(1)),s,e,cov:checkHouseholdCoverage(isoDate,s,e,activeStaff)});curLat=next.lat||52.965;curLon=next.lng||10.566;cursorMin+=80;}currentOptimizedStops=ordered.map(x=>x.client.address).filter(Boolean);const totalKm=ordered.reduce((s,x)=>s+x.legKm,0),sum=document.getElementById('optimizedTourSummary');sum.textContent=`⚡ ${ordered.length} Stopps · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;sum.style.display='block';document.getElementById('optimizedTourList').innerHTML=ordered.map((x,i)=>`<div class="route-step ${x.cov.warn?'warn':''}"><strong>${i+1}. ${escapeHtml(x.client.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(x.client))}</span> ${x.cov.warn?'<span class="pill-tag pill-warn">⚠️ Abdeckung</span>':''}<div style="font-size:.82rem;color:var(--muted);">Ca. ${x.s}–${x.e} · ${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div></div>`).join('');}
-    function openOptimizedGoogleMapsRoute(){if(!currentOptimizedStops.length)return;const o=cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen',d=currentOptimizedStops[currentOptimizedStops.length-1],wps=currentOptimizedStops.slice(0,-1);window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}${wps.length?'&waypoints='+encodeURIComponent(wps.join('|')):''}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
 
     function refreshFollowUpConflictHint(){const c=checkHouseholdCoverage(document.getElementById('fuDate').value,document.getElementById('fuStart').value,document.getElementById('fuEnd').value,document.getElementById('fuStaff').value);document.getElementById('followUpHint').textContent=c.text||'✅ Slot frei.';}
     function suggestNextFollowUp(clientName,lastDate,lastStart,dur){const base=new Date((lastDate||todayDate())+'T12:00:00');base.setDate(base.getDate()+7);document.getElementById('fuClient').value=clientName||'';document.getElementById('fuDate').value=base.toISOString().slice(0,10);document.getElementById('fuStart').value=lastStart||'09:00';const[h,m]=(lastStart||'09:00').split(':').map(Number),em=(h||9)*60+(m||0)+Math.max(30,parseNum(dur,60));document.getElementById('fuEnd').value=`${String(Math.floor(em/60)%24).padStart(2,'0')}:${String(em%60).padStart(2,'0')}`;document.getElementById('fuStaff').value=activeStaff.includes('Tandem')?'Tandem':(activeStaff.includes('Zhaki')?'Zhaki':'Philipp');refreshFollowUpConflictHint();document.getElementById('followUpModal').classList.add('open');}
@@ -494,74 +598,18 @@
     function lockApp(){lockAllSignatures();initLockScreen();}
     async function changePasswordPrompt(){const cur=prompt('Aktuelles Passwort:');if(cur===null||(await sha256Hex(cur))!==localStorage.getItem(KEYS.authHash))return;const next=prompt('Neues Passwort (min. 6):');if(!next||next.length<6)return;localStorage.setItem(KEYS.authHash,await sha256Hex(next));showNotice('syncMsg','✅ Geändert.',false);}
 
-    /* ============== LÖSCH-SPERRE FÜR KUNDENDATEN ============== */
-    function openDeleteAuthModal(id){
-      const c = clients.find(x => String(x.id) === String(id));
-      if (!c) return;
-      pendingDeleteClientId = String(id);
-      document.getElementById('deleteAuthTargetText').innerHTML = `Kunde <strong>${escapeHtml(c.name)}</strong> wird dauerhaft entfernt. Bitte mit Fingerabdruck/Face ID oder Passwort bestätigen.`;
-      document.getElementById('deleteAuthPass').value = '';
-      document.getElementById('deleteAuthMsg').style.display = 'none';
-      const hasBio = !!(localStorage.getItem(KEYS.bioCredId) && window.PublicKeyCredential);
-      document.getElementById('btnDeleteBio').style.display = hasBio ? 'block' : 'none';
-      document.getElementById('deleteAuthModal').classList.add('open');
-    }
-    function closeDeleteAuthModal(){ pendingDeleteClientId = null; document.getElementById('deleteAuthModal').classList.remove('open'); }
-    async function executeClientDelete(){
-      const id = pendingDeleteClientId;
-      if (!id) return;
-      const c = clients.find(x => String(x.id) === String(id));
-      if (!c) { closeDeleteAuthModal(); return; }
-      clients = clients.filter(x => String(x.id) !== String(id));
-      saveJson(activeKey('clients'), clients);
-      closeDeleteAuthModal();
-      renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour();
-      if (!demoMode) {
-        try { await postGas({ action:'deleteClient', client:c }); }
-        catch (_) { enqueueAction({ action:'deleteClient', client:c }); }
-      }
-    }
-    async function confirmDeleteWithBiometrics(){
-      const ok = await verifyBiometricPrompt();
-      if (!ok) { showNotice('deleteAuthMsg','⚠️ Fingerabdruck / Face ID fehlgeschlagen.',true); return; }
-      await executeClientDelete();
-    }
-    async function confirmDeleteWithPassword(){
-      const storedHash = localStorage.getItem(KEYS.authHash);
-      const entered = document.getElementById('deleteAuthPass').value || '';
-      if (!storedHash) { showNotice('deleteAuthMsg','⚠️ Zuerst ein App-Passwort im Login einrichten.',true); return; }
-      if ((await sha256Hex(entered)) !== storedHash) { showNotice('deleteAuthMsg','⚠️ Falsches Passwort – Löschen abgebrochen.',true); return; }
-      await executeClientDelete();
-    }
+    function openDeleteAuthModal(id){const c=clients.find(x=>String(x.id)===String(id));if(!c)return;pendingDeleteClientId=String(id);document.getElementById('deleteAuthTargetText').innerHTML=`Kunde <strong>${escapeHtml(c.name)}</strong> wird dauerhaft entfernt. Bitte mit Fingerabdruck/Face ID oder Passwort bestätigen.`;document.getElementById('deleteAuthPass').value='';document.getElementById('deleteAuthMsg').style.display='none';const hasBio=!!(localStorage.getItem(KEYS.bioCredId)&&window.PublicKeyCredential);document.getElementById('btnDeleteBio').style.display=hasBio?'block':'none';document.getElementById('deleteAuthModal').classList.add('open');}
+    function closeDeleteAuthModal(){pendingDeleteClientId=null;document.getElementById('deleteAuthModal').classList.remove('open');}
+    async function executeClientDelete(){const id=pendingDeleteClientId;if(!id)return;const c=clients.find(x=>String(x.id)===String(id));if(!c){closeDeleteAuthModal();return;}clients=clients.filter(x=>String(x.id)!==String(id));saveJson(activeKey('clients'),clients);closeDeleteAuthModal();renderClients();renderBudgetPlanner();renderGlobalHistory();renderTourClientPicker();renderOptimizedTour();if(!demoMode){try{await postGas({action:'deleteClient',client:c});}catch(_){enqueueAction({action:'deleteClient',client:c});}}}
+    async function confirmDeleteWithBiometrics(){const ok=await verifyBiometricPrompt();if(!ok){showNotice('deleteAuthMsg','⚠️ Fingerabdruck / Face ID fehlgeschlagen.',true);return;}await executeClientDelete();}
+    async function confirmDeleteWithPassword(){const storedHash=localStorage.getItem(KEYS.authHash);const entered=document.getElementById('deleteAuthPass').value||'';if(!storedHash){showNotice('deleteAuthMsg','⚠️ Zuerst ein App-Passwort im Login einrichten.',true);return;}if((await sha256Hex(entered))!==storedHash){showNotice('deleteAuthMsg','⚠️ Falsches Passwort – Löschen abgebrochen.',true);return;}await executeClientDelete();}
 
     async function postGas(payload){const res=await fetch(cfg.gasUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:cfg.token},payload))});const d=await res.json();if(!d.ok)throw new Error(d.error);return d;}
     async function flushQueue(manual=false){updateQueueBadge();if(!pendingQueue.length||!navigator.onLine||!cfg.gasUrl)return;const rest=[];for(const item of pendingQueue){try{await postGas(item);}catch(_){rest.push(item);}}pendingQueue=rest;saveJson(KEYS.queue,pendingQueue);updateQueueBadge();if(manual)showNotice('syncMsg',rest.length?`⚠️ ${rest.length} offen.`:'✅ Leer.',!!rest.length);}
     function checkAndShowTourChanges(list){if(!Array.isArray(list)||!list.length)return;const acked=new Set(loadJson(KEYS.ackTour,[])),unseen=list.filter(c=>c.id&&!acked.has(String(c.id)));if(!unseen.length)return;pendingAckIds=unseen.map(c=>String(c.id));document.getElementById('tourChangeBody').innerHTML=unseen.map(c=>`<div style="border-bottom:1px solid var(--border);padding:8px 0;"><strong>${escapeHtml(c.changeType)}: ${escapeHtml(c.title)}</strong><div>${escapeHtml(c.details)}</div></div>`).join('');document.getElementById('tourChangeModal').classList.add('open');}
     function acknowledgeTourChanges(){const acked=new Set(loadJson(KEYS.ackTour,[]));pendingAckIds.forEach(id=>acked.add(id));saveJson(KEYS.ackTour,Array.from(acked).slice(-120));pendingAckIds=[];document.getElementById('tourChangeModal').classList.remove('open');}
 
-    async function connectAndSync(){
-      cfg.gasUrl=document.getElementById('cfgGasUrl').value.trim();
-      cfg.token=document.getElementById('cfgToken').value.trim()||'PHILINA-2027-Uelzen';
-      cfg.homeAddr=document.getElementById('cfgHomeAddr').value.trim();
-      cfg.kmPauschale=parseNum(document.getElementById('cfgKmRate').value,0.30);
-      cfg.schoolEndByDay={ 1:document.getElementById('schMon').value||'11:55', 2:document.getElementById('schTue').value||'13:00', 3:document.getElementById('schWed').value||'11:55', 4:document.getElementById('schThu').value||'13:00', 5:document.getElementById('schFri').value||'13:00' };
-      saveJson(KEYS.cfg,cfg);
-      if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');renderOptimizedTour();buildVeronikaMessage();return;}
-      try{
-        const res=await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);
-        const d=await res.json();
-        if(!d.ok)throw new Error(d.error);
-        if(!demoMode){
-          if(Array.isArray(d.clients)&&d.clients.length){clients=d.clients;saveJson(activeKey('clients'),clients);}
-          if(Array.isArray(d.entries)){entries=d.entries;saveJson(activeKey('entries'),entries);}
-          if(Array.isArray(d.trips)){trips=d.trips;saveJson(activeKey('trips'),trips);}
-        }
-        if(Array.isArray(d.calendarEvents)){calendarEvents=d.calendarEvents;renderCalendarEvents();}
-        renderClients();renderBudgetPlanner();renderGlobalHistory();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();
-        if(Array.isArray(d.tourChanges))checkAndShowTourChanges(d.tourChanges);
-        setCloudUi(true,demoMode?'Demo / Cal OK':'Cloud OK');
-      }catch(_){setCloudUi(false,'Offline');}
-    }
+    async function connectAndSync(){cfg.gasUrl=document.getElementById('cfgGasUrl').value.trim();cfg.token=document.getElementById('cfgToken').value.trim()||'PHILINA-2027-Uelzen';cfg.homeAddr=document.getElementById('cfgHomeAddr').value.trim();cfg.kmPauschale=parseNum(document.getElementById('cfgKmRate').value,0.30);cfg.schoolEndByDay={1:document.getElementById('schMon').value||'11:55',2:document.getElementById('schTue').value||'13:00',3:document.getElementById('schWed').value||'11:55',4:document.getElementById('schThu').value||'13:00',5:document.getElementById('schFri').value||'13:00'};saveJson(KEYS.cfg,cfg);if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');renderTourClientPicker();renderOptimizedTour();buildVeronikaMessage();return;}try{const res=await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);const d=await res.json();if(!d.ok)throw new Error(d.error);if(!demoMode){if(Array.isArray(d.clients)&&d.clients.length){clients=d.clients;saveJson(activeKey('clients'),clients);}if(Array.isArray(d.entries)){entries=d.entries;saveJson(activeKey('entries'),entries);}if(Array.isArray(d.trips)){trips=d.trips;saveJson(activeKey('trips'),trips);}}if(Array.isArray(d.calendarEvents)){calendarEvents=d.calendarEvents;renderCalendarEvents();}renderClients();renderBudgetPlanner();renderGlobalHistory();renderTourClientPicker();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();if(Array.isArray(d.tourChanges))checkAndShowTourChanges(d.tourChanges);setCloudUi(true,demoMode?'Demo / Cal OK':'Cloud OK');}catch(_){setCloudUi(false,'Offline');}}
     async function mandatorySync(){if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');return;}try{await Promise.race([(async()=>{await flushQueue(false);await connectAndSync();})(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))]);}catch(_){}}
 
     function persistWorkShift(){if(!workRunning){localStorage.removeItem(KEYS.activeWorkShift);renderWorkShiftUI();return;}saveJson(KEYS.activeWorkShift,{running:true,paused:workPaused,category:workCategory,startMs:workStartMs,pauseStartMs:workPauseStartMs,pausedTotalMs:workPausedTotalMs,id:workId});renderWorkShiftUI();}
@@ -590,7 +638,7 @@
 
     function openClientForm(editId){const wrap=document.getElementById('clientFormWrap');wrap.style.display='block';if(editId){const c=clients.find(x=>String(x.id)===String(editId));if(!c)return;document.getElementById('clientFormTitle').textContent='Kunde bearbeiten';document.getElementById('editClientId').value=c.id;document.getElementById('newClientName').value=c.name||'';document.getElementById('newClientPG').value=String(c.careGrade??2);document.getElementById('newClientAddr').value=c.address||'';document.getElementById('newClientPhone').value=c.phone||'';document.getElementById('newClientGuardian').value=c.guardianName||'';document.getElementById('newClientRelative').value=c.relativeContact||'';document.getElementById('newClientInsurance').value=c.insuranceName||'';document.getElementById('newClientKeyNumber').value=c.keyNumber||'';document.getElementById('newClientKeyStatus').value=c.keyStatus||'Im Büro';document.getElementById('newClientRate').value=String(c.hourlyRate??35.50);}else{document.getElementById('clientFormTitle').textContent='Neuer Kunde';document.getElementById('editClientId').value='';['newClientName','newClientAddr','newClientPhone','newClientGuardian','newClientRelative','newClientInsurance','newClientKeyNumber'].forEach(id=>document.getElementById(id).value='');document.getElementById('newClientPG').value='2';document.getElementById('newClientKeyStatus').value='Im Büro';document.getElementById('newClientRate').value='35.50';}wrap.scrollIntoView({behavior:'smooth',block:'nearest'});}
     function closeClientForm(){document.getElementById('clientFormWrap').style.display='none';}
-    async function saveClientForm(){const name=document.getElementById('newClientName').value.trim();if(!name)return;const existingId=document.getElementById('editClientId').value,old=existingId?clients.find(x=>String(x.id)===String(existingId)):null;const client=Object.assign({},old||{},{id:existingId||('c_'+Date.now()),name,careGrade:parseNum(document.getElementById('newClientPG').value,2),address:document.getElementById('newClientAddr').value.trim(),phone:document.getElementById('newClientPhone').value.trim(),guardianName:document.getElementById('newClientGuardian').value.trim(),relativeContact:document.getElementById('newClientRelative').value.trim(),insuranceName:document.getElementById('newClientInsurance').value.trim(),keyNumber:document.getElementById('newClientKeyNumber').value.trim(),keyStatus:document.getElementById('newClientKeyStatus').value.trim()||'Im Büro',hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50)});if(existingId)clients=clients.map(x=>String(x.id)===String(existingId)?client:x);else clients.unshift(client);saveJson(activeKey('clients'),clients);renderClients();renderBudgetPlanner();renderGlobalHistory();renderOptimizedTour();closeClientForm();if(!demoMode){try{await postGas({action:'syncClient',client});}catch(_){enqueueAction({action:'syncClient',client});}}}
+    async function saveClientForm(){const name=document.getElementById('newClientName').value.trim();if(!name)return;const existingId=document.getElementById('editClientId').value,old=existingId?clients.find(x=>String(x.id)===String(existingId)):null;const client=Object.assign({},old||{},{id:existingId||('c_'+Date.now()),name,careGrade:parseNum(document.getElementById('newClientPG').value,2),address:document.getElementById('newClientAddr').value.trim(),phone:document.getElementById('newClientPhone').value.trim(),guardianName:document.getElementById('newClientGuardian').value.trim(),relativeContact:document.getElementById('newClientRelative').value.trim(),insuranceName:document.getElementById('newClientInsurance').value.trim(),keyNumber:document.getElementById('newClientKeyNumber').value.trim(),keyStatus:document.getElementById('newClientKeyStatus').value.trim()||'Im Büro',hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50)});if(existingId)clients=clients.map(x=>String(x.id)===String(existingId)?client:x);else clients.unshift(client);saveJson(activeKey('clients'),clients);renderClients();renderBudgetPlanner();renderGlobalHistory();renderTourClientPicker();renderOptimizedTour();closeClientForm();if(!demoMode){try{await postGas({action:'syncClient',client});}catch(_){enqueueAction({action:'syncClient',client});}}}
     function renderClients(){['entryClient','docClient'].forEach(id=>{const sel=document.getElementById(id),prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev&&clients.some(x=>x.name===prev))sel.value=prev;});rebuildDocSignerOptions(document.getElementById('docClient').value);const q=(document.getElementById('clientSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||[c.name,c.address,c.insuranceName,c.keyNumber,c.guardianName,c.relativeContact].some(v=>String(v||'').toLowerCase().includes(q)));document.getElementById('clientsList').innerHTML=list.map(c=>`<div class="client-card"><div class="card-header" style="margin-bottom:4px;"><div><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(c))}</span> · PG ${c.careGrade||0}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button><button type="button" class="btn-mini danger" onclick="openDeleteAuthModal('${escapeHtml(c.id)}')">🔒 🗑️</button></div></div><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(c.address||'–')}${c.phone?' · Tel: '+escapeHtml(c.phone):''}${c.keyNumber?' · 🔑 '+escapeHtml(c.keyNumber):''}</div>${(c.guardianName||c.relativeContact)?`<div style="font-size:.78rem;color:var(--muted);margin-top:2px;">${c.guardianName?'Betreuer: '+escapeHtml(c.guardianName):''}${(c.guardianName&&c.relativeContact)?' · ':''}${c.relativeContact?'Angehörige: '+escapeHtml(c.relativeContact):''}</div>`:''}</div>`).join('');}
 
     function calcClientBudget(c,m){const rate=Math.max(0.01,parseNum(c.hourlyRate,35.50)),total=parseNum(c.careGrade,0)>=1?parseNum(cfg.entlastungsbetrag,131):0,list=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase()&&String(e.date||'').startsWith(m)),spent=list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0),travelTotal=list.reduce((s,e)=>s+parseNum(e.travelFee,0),0),remaining=total-spent,rawPct=total>0?(spent/total)*100:0,spentPct=Math.min(100,Math.max(0,rawPct));return{total,spent,travelTotal,remaining,remainingHours:remaining/rate,rawPct,spentPct,remPct:Math.max(0,100-spentPct),list};}
@@ -601,15 +649,16 @@
     function exportDocForExternalQes(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=document.getElementById('docDate').value||todayDate(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;max-width:720px;margin:24px auto;"><h2>PhiLina GbR – ${escapeHtml(t)}</h2><p><strong>Kunde:</strong> ${escapeHtml(c?c.name:'-')} · <strong>Datum:</strong> ${escapeHtml(fmtDateDE(dt))}</p><p><strong>Unterzeichner:</strong> ${escapeHtml(document.getElementById('docSignerName').value||'-')}</p><hr><pre style="white-space:pre-wrap;">${escapeHtml(document.getElementById('docBody').value)}</pre></body>`],{type:'text/html'}));a.download=`PhiLina_${t}_${dt}.html`;a.click();}
     function openKeyChecklist(){document.getElementById('keyChecklistBody').innerHTML=clients.filter(c=>c.keyNumber).map(c=>`<div class="key-check-row"><strong>🔑 Nr. ${escapeHtml(c.keyNumber)}</strong> · ${escapeHtml(c.name)}</div>`).join('');document.getElementById('keyModal').classList.add('open');}
     function closeKeyChecklist(){document.getElementById('keyModal').classList.remove('open');}
-    function switchTab(t){closeShiftDetail();document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active');if(t==='touren'){renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();}if(t==='kasse'){renderBudgetPlanner();renderGlobalHistory();}if(t==='vertraege')requestAnimationFrame(()=>{docSigPad.resize();docGbrPhilipp.resize();});}
+    function switchTab(t){closeShiftDetail();document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active');if(t==='touren'){renderTourClientPicker();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();}if(t==='kasse'){renderBudgetPlanner();renderGlobalHistory();}if(t==='vertraege')requestAnimationFrame(()=>{docSigPad.resize();docGbrPhilipp.resize();});}
 
     if (demoMode && !clients.length) resetDemoOnly();
+    if (!selectedTourIds.size && clients.length) selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id)));
     syncDemoUi();
     document.getElementById('budgetMonth').value=currentMonth();document.getElementById('tourDate').value=todayDate();document.getElementById('docDate').value=todayDate();document.getElementById('veronikaMonth').value=nextMonthKey();
     document.getElementById('cfgGasUrl').value=cfg.gasUrl||'';document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen';document.getElementById('cfgHomeAddr').value=cfg.homeAddr||'';document.getElementById('cfgKmRate').value=cfg.kmPauschale||0.30;
     const endMap = cfg.schoolEndByDay || {};
     document.getElementById('schMon').value=endMap[1]||'11:55';document.getElementById('schTue').value=endMap[2]||'13:00';document.getElementById('schWed').value=endMap[3]||'11:55';document.getElementById('schThu').value=endMap[4]||'13:00';document.getElementById('schFri').value=endMap[5]||'13:00';
-    renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();applyDocTemplate();restoreWorkShiftIfAny();reopenActiveShift();initLockScreen();
+    renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();renderTourClientPicker();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();applyDocTemplate();restoreWorkShiftIfAny();reopenActiveShift();initLockScreen();
   </script>
 </body>
 </html>
