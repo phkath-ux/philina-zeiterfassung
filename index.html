@@ -48,6 +48,10 @@
     .history-box { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; display:none; }
     .history-box.open { display:block; }
     .history-item { font-size:.8rem; padding:6px 8px; border-radius:8px; background:#fff; border:1px solid var(--border); margin-top:6px; }
+    .addr-suggest { margin-top:6px; border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; display:none; }
+    .addr-suggest-item { padding:8px 10px; font-size:.82rem; cursor:pointer; border-bottom:1px solid var(--border); }
+    .addr-suggest-item:last-child { border-bottom:none; }
+    .addr-suggest-item:hover { background:var(--primary-soft); }
     button { font-family:inherit; cursor:pointer; border:none; border-radius:12px; font-weight:700; touch-action:manipulation; }
     button:disabled { opacity:.55; cursor:not-allowed; }
     .btn-primary { background:var(--primary); color:#fff; padding:11px 16px; }
@@ -57,7 +61,7 @@
     .btn-pause { background:var(--amber); color:#fff; padding:11px 14px; flex:1; } .btn-pause.paused { background:var(--blue); }
     .btn-danger { background:var(--rose-soft); color:var(--rose-text); border:1px solid var(--rose-border); padding:11px 14px; }
     .btn-outline { background:#fff; color:var(--primary); border:1.5px solid #d7c3de; padding:10px 14px; flex:1; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
-    .btn-mini { background:#fff; color:var(--primary); border:1px solid #d7c3de; padding:7px 11px; font-size:.8rem; border-radius:9px; }
+    .btn-mini { background:#fff; color:var(--primary); border:1px solid #d7c3de; padding:7px 11px; font-size:.8rem; border-radius:9px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
     .btn-mini.danger { background:var(--rose-soft); color:var(--rose-text); border-color:var(--rose-border); }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; }
     label { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
@@ -100,6 +104,24 @@
       <div id="setupPassFields" style="display:none;"><label for="setupPass1">🔑 Neues Passwort</label><input type="password" id="setupPass1" /><label for="setupPass2" style="margin-top:8px;">🔁 Wiederholen</label><input type="password" id="setupPass2" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="setupPassword()">✅ Speichern</button></div>
       <div id="loginPassFields"><label for="loginPass">🔑 Passwort</label><input type="password" id="loginPass" onkeydown="if(event.key==='Enter') unlockWithPassword();" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockWithPassword()">🔓 Entsperren</button><button type="button" id="btnBiometricLogin" class="btn-outline" style="width:100%;margin-top:8px;display:none;" onclick="unlockWithBiometrics()">🪪 Face ID / Fingerabdruck</button></div>
       <div id="lockMsg" class="warn-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- E-Mail Direktversand Modal -->
+  <div id="emailModal" class="modal-backdrop" style="z-index:265;">
+    <div class="modal-card">
+      <div class="card-header"><h3 class="card-title">✉️ E-Mail senden</h3><button type="button" class="btn-mini" onclick="closeEmailModal()">✖</button></div>
+      <div class="grid-2">
+        <div><label for="mailRecipientRole">Empfänger</label><select id="mailRecipientRole" onchange="onMailRecipientChange()"></select></div>
+        <div><label for="mailTo">E-Mail-Adresse</label><input type="email" id="mailTo" placeholder="name@beispiel.de" /></div>
+      </div>
+      <div style="margin-top:10px;"><label for="mailSubject">Betreff</label><input type="text" id="mailSubject" /></div>
+      <div style="margin-top:10px;"><label for="mailBody">Nachricht</label><textarea id="mailBody" style="min-height:130px;"></textarea></div>
+      <div class="row-2">
+        <a id="mailMailtoLink" class="btn-primary" href="mailto:" onclick="closeEmailModal()">📧 Im E-Mail-Programm öffnen</a>
+        <button type="button" class="btn-outline" onclick="copyMailDraft()">📋 Text kopieren</button>
+      </div>
+      <div id="mailCopyMsg" class="ok-banner" style="display:none;"></div>
     </div>
   </div>
 
@@ -253,10 +275,22 @@
           <div class="grid-2">
             <div><label for="newClientName">Name</label><input type="text" id="newClientName" /></div>
             <div><label for="newClientPG">Pflegegrad</label><select id="newClientPG"><option value="0">Privat</option><option value="1">PG 1</option><option value="2" selected>PG 2</option><option value="3">PG 3</option><option value="4">PG 4</option><option value="5">PG 5</option></select></div>
-            <div><label for="newClientAddr">Anschrift</label><input type="text" id="newClientAddr" /></div>
+            <div>
+              <label for="newClientAddr">Anschrift (mit Live-Abgleich)</label>
+              <input type="text" id="newClientAddr" placeholder="z. B. Hauenriede 4, Uelzen" oninput="scheduleAddressLookup()" />
+              <div class="row-2" style="margin-top:6px;">
+                <button type="button" class="btn-mini" onclick="lookupAddressCandidates(true)">📍 Adresse prüfen</button>
+                <button type="button" class="btn-mini" onclick="openMapsForClientAddr()">🗺️ Maps</button>
+              </div>
+              <div id="addrCheckBanner" class="warn-banner" style="display:none;"></div>
+              <div id="addrSuggestList" class="addr-suggest"></div>
+            </div>
             <div><label for="newClientPhone">Telefon</label><input type="text" id="newClientPhone" /></div>
+            <div><label for="newClientEmail">E-Mail Kunde</label><input type="email" id="newClientEmail" placeholder="kunde@beispiel.de" /></div>
             <div><label for="newClientGuardian">Gesetzlicher Betreuer</label><input type="text" id="newClientGuardian" /></div>
+            <div><label for="newClientGuardianEmail">E-Mail Betreuer</label><input type="email" id="newClientGuardianEmail" placeholder="betreuer@beispiel.de" /></div>
             <div><label for="newClientRelative">Angehörige / Kontakt</label><input type="text" id="newClientRelative" /></div>
+            <div><label for="newClientRelativeEmail">E-Mail Angehörige</label><input type="email" id="newClientRelativeEmail" placeholder="angehoerige@beispiel.de" /></div>
             <div><label for="newClientInsurance">Pflegekasse</label><input type="text" id="newClientInsurance" /></div>
             <div><label for="newClientKeyNumber">Schlüssel-Nr.</label><input type="text" id="newClientKeyNumber" /></div>
             <div><label for="newClientKeyStatus">Schlüssel-Status</label><input type="text" id="newClientKeyStatus" placeholder="z. B. Im Büro" /></div>
@@ -360,6 +394,8 @@
     let selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, []));
     let lastComputedTourSteps = [];
     let pendingDeleteClientId = null;
+    let addrLookupTimer = null;
+    let activeMailClient = null;
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
@@ -374,16 +410,16 @@
     let timerRunning = false, timerPaused = false, timerStartMs = null, pauseStartMs = null, pausedTotalMs = 0, clockInterval = null, workRunning = false, workPaused = false, workCategory = 'Büro / Verwaltung', workStartMs = null, workPauseStartMs = null, workPausedTotalMs = 0, workId = null, workInterval = null;
 
     const DEMO_CLIENTS = [
-      { id:'demo_1', name:'Muster: Helene Richter', careGrade:2, address:'Bahnhofstraße 12, 29525 Uelzen', phone:'0581-1001', guardianName:'Dr. Thomas Richter (Betreuer)', relativeContact:'Sabine Richter (Tochter)', insuranceName:'AOK Niedersachsen', keyNumber:'K-01', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.965, lng:10.566 },
-      { id:'demo_2', name:'Muster: Werner Lindner', careGrade:3, address:'Lüneburger Straße 44, 29525 Uelzen', phone:'0581-1002', guardianName:'', relativeContact:'Petra Lindner (Ehefrau)', insuranceName:'DAK-Gesundheit', keyNumber:'K-02', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.976, lng:10.558 },
-      { id:'demo_3', name:'Muster: Gisela Hoffmann', careGrade:2, address:'Veerßer Straße 19, 29525 Uelzen', phone:'0581-1003', guardianName:'Kanzlei Meyer (Betreuung)', relativeContact:'', insuranceName:'Barmer', keyNumber:'K-03', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.959, lng:10.554 },
-      { id:'demo_4', name:'Muster: Horst Becker', careGrade:4, address:'Ringstraße 8, 29525 Uelzen', phone:'0581-1004', guardianName:'', relativeContact:'Jan Becker (Sohn)', insuranceName:'TK', keyNumber:'K-04', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.971, lng:10.577 },
-      { id:'demo_5', name:'Muster: Margot Krause', careGrade:2, address:'Marktplatz 5, 29574 Ebstorf', phone:'05822-2001', guardianName:'', relativeContact:'Uwe Krause (Neffe)', insuranceName:'AOK Niedersachsen', keyNumber:'K-05', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Ebstorf', lat:53.027, lng:10.415 },
-      { id:'demo_6', name:'Muster: Dieter Schulz', careGrade:3, address:'Klosterstraße 14, 29574 Ebstorf', phone:'05822-2002', guardianName:'Claudia Schulz (Betreuerin)', relativeContact:'', insuranceName:'KKH', keyNumber:'K-06', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Ebstorf', lat:53.030, lng:10.410 },
-      { id:'demo_7', name:'Muster: Erika Neumann', careGrade:2, address:'Dorfstraße 21, 29525 Westerweyhe', phone:'0581-3001', guardianName:'', relativeContact:'Heike Neumann (Tochter)', insuranceName:'IKK classic', keyNumber:'K-07', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Westerweyhe', lat:52.989, lng:10.612 },
-      { id:'demo_8', name:'Muster: Karl-Heinz Vogt', careGrade:3, address:'Am Mühlbach 6, 29525 Westerweyhe', phone:'0581-3002', guardianName:'', relativeContact:'Birgit Vogt (Ehefrau)', insuranceName:'DAK-Gesundheit', keyNumber:'K-08', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Westerweyhe', lat:52.993, lng:10.618 },
-      { id:'demo_9', name:'Muster: Irmgard Sommer', careGrade:2, address:'Hauptstraße 33, 29525 Holdenstedt', phone:'0581-4001', guardianName:'RA Weber (Betreuer)', relativeContact:'Marc Sommer (Sohn)', insuranceName:'Barmer', keyNumber:'K-09', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Holdenstedt', lat:52.918, lng:10.576 },
-      { id:'demo_10', name:'Muster: Siegfried Krüger', careGrade:4, address:'Schulweg 9, 29525 Holdenstedt', phone:'0581-4002', guardianName:'', relativeContact:'Anja Krüger (Tochter)', insuranceName:'AOK Niedersachsen', keyNumber:'K-10', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Holdenstedt', lat:52.922, lng:10.581 }
+      { id:'demo_1', name:'Muster: Helene Richter', careGrade:2, address:'Bahnhofstraße 12, 29525 Uelzen', phone:'0581-1001', email:'richter@beispiel.de', guardianName:'Dr. Thomas Richter (Betreuer)', guardianEmail:'betreuer.richter@beispiel.de', relativeContact:'Sabine Richter (Tochter)', relativeEmail:'sabine.richter@beispiel.de', insuranceName:'AOK Niedersachsen', keyNumber:'K-01', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.965, lng:10.566 },
+      { id:'demo_2', name:'Muster: Werner Lindner', careGrade:3, address:'Lüneburger Straße 44, 29525 Uelzen', phone:'0581-1002', email:'', guardianName:'', guardianEmail:'', relativeContact:'Petra Lindner (Ehefrau)', relativeEmail:'petra.lindner@beispiel.de', insuranceName:'DAK-Gesundheit', keyNumber:'K-02', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.976, lng:10.558 },
+      { id:'demo_3', name:'Muster: Gisela Hoffmann', careGrade:2, address:'Veerßer Straße 19, 29525 Uelzen', phone:'0581-1003', email:'', guardianName:'Kanzlei Meyer (Betreuung)', guardianEmail:'meyer@kanzlei-beispiel.de', relativeContact:'', relativeEmail:'', insuranceName:'Barmer', keyNumber:'K-03', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.959, lng:10.554 },
+      { id:'demo_4', name:'Muster: Horst Becker', careGrade:4, address:'Ringstraße 8, 29525 Uelzen', phone:'0581-1004', email:'', guardianName:'', guardianEmail:'', relativeContact:'Jan Becker (Sohn)', relativeEmail:'', insuranceName:'TK', keyNumber:'K-04', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Uelzen', lat:52.971, lng:10.577 },
+      { id:'demo_5', name:'Muster: Margot Krause', careGrade:2, address:'Marktplatz 5, 29574 Ebstorf', phone:'05822-2001', email:'', guardianName:'', guardianEmail:'', relativeContact:'Uwe Krause (Neffe)', relativeEmail:'', insuranceName:'AOK Niedersachsen', keyNumber:'K-05', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Ebstorf', lat:53.027, lng:10.415 },
+      { id:'demo_6', name:'Muster: Dieter Schulz', careGrade:3, address:'Klosterstraße 14, 29574 Ebstorf', phone:'05822-2002', email:'', guardianName:'Claudia Schulz (Betreuerin)', guardianEmail:'', relativeContact:'', relativeEmail:'', insuranceName:'KKH', keyNumber:'K-06', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Ebstorf', lat:53.030, lng:10.410 },
+      { id:'demo_7', name:'Muster: Erika Neumann', careGrade:2, address:'Dorfstraße 21, 29525 Westerweyhe', phone:'0581-3001', email:'', guardianName:'', guardianEmail:'', relativeContact:'Heike Neumann (Tochter)', relativeEmail:'', insuranceName:'IKK classic', keyNumber:'K-07', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Westerweyhe', lat:52.989, lng:10.612 },
+      { id:'demo_8', name:'Muster: Karl-Heinz Vogt', careGrade:3, address:'Am Mühlbach 6, 29525 Westerweyhe', phone:'0581-3002', email:'', guardianName:'', guardianEmail:'', relativeContact:'Birgit Vogt (Ehefrau)', relativeEmail:'', insuranceName:'DAK-Gesundheit', keyNumber:'K-08', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Westerweyhe', lat:52.993, lng:10.618 },
+      { id:'demo_9', name:'Muster: Irmgard Sommer', careGrade:2, address:'Hauptstraße 33, 29525 Holdenstedt', phone:'0581-4001', email:'', guardianName:'RA Weber (Betreuer)', guardianEmail:'', relativeContact:'Marc Sommer (Sohn)', relativeEmail:'', insuranceName:'Barmer', keyNumber:'K-09', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Holdenstedt', lat:52.918, lng:10.576 },
+      { id:'demo_10', name:'Muster: Siegfried Krüger', careGrade:4, address:'Schulweg 9, 29525 Holdenstedt', phone:'0581-4002', email:'', guardianName:'', guardianEmail:'', relativeContact:'Anja Krüger (Tochter)', relativeEmail:'', insuranceName:'AOK Niedersachsen', keyNumber:'K-10', keyStatus:'Im Büro', hourlyRate:35.50, cluster:'Holdenstedt', lat:52.922, lng:10.581 }
     ];
 
     function syncDemoUi() {
@@ -432,190 +468,93 @@
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
+    /* ============== ADRESS-ABGLEICH (LIVE-PRÜFUNG + MAPS) ============== */
+    function openMapsForClientAddr(){const q=(document.getElementById('newClientAddr').value||'').trim()||'Uelzen';window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`,'_blank','noopener');}
+    function scheduleAddressLookup(){clearTimeout(addrLookupTimer);addrLookupTimer=setTimeout(()=>lookupAddressCandidates(false),450);}
+    async function lookupAddressCandidates(showEmptyNotice){
+      const raw=(document.getElementById('newClientAddr').value||'').trim();
+      const banner=document.getElementById('addrCheckBanner'),list=document.getElementById('addrSuggestList');
+      if(raw.length<4){banner.style.display='none';list.style.display='none';return;}
+      const q=/uelzen|ebstorf|westerweyhe|holdenstedt|niedersachsen/i.test(raw)?raw:`${raw}, 29525 Uelzen`;
+      try{
+        const res=await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=4&countrycodes=de&q=${encodeURIComponent(q)}`,{headers:{'Accept-Language':'de'}});
+        const hits=await res.json();
+        if(!Array.isArray(hits)||!hits.length){
+          banner.className='warn-banner';
+          banner.textContent='⚠️ Keine exakte Adresse gefunden – bitte Schreibweise prüfen oder Maps öffnen.';
+          banner.style.display='block';list.style.display='none';return;
+        }
+        banner.className='ok-banner';
+        banner.textContent='📍 Treffer gefunden – zur Übernahme antippen:';
+        banner.style.display='block';
+        list.innerHTML=hits.map(h=>{
+          const a=h.address||{};
+          const street=[a.road,a.house_number].filter(Boolean).join(' ');
+          const city=[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(' ');
+          const formatted=[street,city].filter(Boolean).join(', ')||h.display_name;
+          return `<div class="addr-suggest-item" onclick="applyAddressCandidate('${escapeHtml(formatted)}',${Number(h.lat)||52.965},${Number(h.lon)||10.566})"><strong>${escapeHtml(formatted)}</strong><div style="font-size:.74rem;color:var(--muted);">${escapeHtml(h.display_name)}</div></div>`;
+        }).join('');
+        list.style.display='block';
+      }catch(_){
+        if(showEmptyNotice){banner.className='warn-banner';banner.textContent='⚠️ Online-Adressprüfung aktuell nicht erreichbar – Maps-Button nutzen.';banner.style.display='block';}
+      }
+    }
+    function applyAddressCandidate(formatted,lat,lng){
+      document.getElementById('newClientAddr').value=formatted;
+      document.getElementById('newClientAddr').dataset.lat=String(lat);
+      document.getElementById('newClientAddr').dataset.lng=String(lng);
+      document.getElementById('addrSuggestList').style.display='none';
+      const b=document.getElementById('addrCheckBanner');b.className='ok-banner';b.textContent='✅ Adresse abgeglichen: '+formatted;b.style.display='block';
+    }
+
+    /* ============== E-MAIL DIREKTVERSAND (KUNDE / BETREUER / ANGEHÖRIGE) ============== */
+    function openEmailModal(clientId){
+      const c=clients.find(x=>String(x.id)===String(clientId));
+      if(!c)return;
+      activeMailClient=c;
+      const sel=document.getElementById('mailRecipientRole');
+      const opts=[];
+      if(c.email)opts.push({label:`Kunde (${c.name})`,email:c.email});
+      if(c.guardianName||c.guardianEmail)opts.push({label:`Betreuer (${c.guardianName||'–'})`,email:c.guardianEmail||''});
+      if(c.relativeContact||c.relativeEmail)opts.push({label:`Angehörige (${c.relativeContact||'–'})`,email:c.relativeEmail||''});
+      if(!opts.length)opts.push({label:'Freier Empfänger',email:''});
+      sel.innerHTML=opts.map((o,i)=>`<option value="${i}" data-email="${escapeHtml(o.email)}">${escapeHtml(o.label)}</option>`).join('');
+      document.getElementById('mailSubject').value=`PhiLina GbR – Information zu ${c.name}`;
+      document.getElementById('mailBody').value=`Hallo,\n\nviele Grüße\nPhiLina GbR (Philipp Kath & Zhaklina Pavlovska-Mitreva)`;
+      document.getElementById('mailCopyMsg').style.display='none';
+      onMailRecipientChange();
+      document.getElementById('emailModal').classList.add('open');
+    }
+    function closeEmailModal(){document.getElementById('emailModal').classList.remove('open');}
+    function onMailRecipientChange(){
+      const sel=document.getElementById('mailRecipientRole');
+      const opt=sel.options[sel.selectedIndex];
+      document.getElementById('mailTo').value=opt?.dataset?.email||'';
+      refreshMailtoHref();
+    }
+    function refreshMailtoHref(){
+      const to=encodeURIComponent(document.getElementById('mailTo').value.trim());
+      const subj=encodeURIComponent(document.getElementById('mailSubject').value.trim());
+      const body=encodeURIComponent(document.getElementById('mailBody').value);
+      document.getElementById('mailMailtoLink').href=`mailto:${to}?subject=${subj}&body=${body}`;
+    }
+    async function copyMailDraft(){
+      const txt=`An: ${document.getElementById('mailTo').value}\nBetreff: ${document.getElementById('mailSubject').value}\n\n${document.getElementById('mailBody').value}`;
+      try{await navigator.clipboard.writeText(txt);showNotice('mailCopyMsg','✅ E-Mail-Entwurf kopiert.',false);}catch(_){showNotice('mailCopyMsg','⚠️ Bitte manuell kopieren.',true);}
+    }
+
+    /* ============== TOURENPLANUNG ============== */
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-    function onTourDateOrClusterChange(){ renderCalBadges(); renderTourClientPicker(); renderOptimizedTour(); }
-    function renderTourClientPicker(){
-      const cluster = document.getElementById('tourCluster')?.value || 'Alle';
-      const pool = clients.filter(c => cluster === 'Alle' || detectCluster(c) === cluster);
-      const box = document.getElementById('tourClientPicker');
-      if (!box) return;
-      if (!pool.length) { box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);">Keine Kunden im Cluster.</div>'; return; }
-      box.innerHTML = pool.map(c => {
-        const id = String(c.id);
-        const checked = selectedTourIds.has(id) ? 'checked' : '';
-        return `<label class="pick-item"><input type="checkbox" style="width:auto;" ${checked} onchange="toggleTourClient('${escapeHtml(id)}', this.checked)" /><span><strong>${escapeHtml(c.name)}</strong> <span style="color:var(--muted);">(${escapeHtml(detectCluster(c))})</span></span></label>`;
-      }).join('');
-    }
-    function toggleTourClient(id, checked){
-      if (checked) selectedTourIds.add(String(id)); else selectedTourIds.delete(String(id));
-      saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds));
-      renderOptimizedTour();
-    }
-    function selectAllTourClients(all){
-      const cluster = document.getElementById('tourCluster')?.value || 'Alle';
-      const pool = clients.filter(c => cluster === 'Alle' || detectCluster(c) === cluster);
-      pool.forEach(c => { if (all) selectedTourIds.add(String(c.id)); else selectedTourIds.delete(String(c.id)); });
-      saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds));
-      renderTourClientPicker(); renderOptimizedTour();
-    }
-
-    function renderOptimizedTour(){
-      const isoDate = document.getElementById('tourDate').value || todayDate();
-      const cluster = document.getElementById('tourCluster').value || 'Alle';
-      const driver = document.getElementById('tourDriver')?.value || 'Philipp';
-      const slotMin = Math.max(15, parseNum(document.getElementById('tourSlotMinutes')?.value, 60));
-      const pickupEnabled = !!document.getElementById('tourEvelinPickupToggle')?.checked;
-      const pickupMin = Math.max(15, parseNum(document.getElementById('tourPickupDuration')?.value, 30));
-      const sick = !!document.getElementById('evelinSickToggle')?.checked;
-
-      const d = new Date(isoDate + 'T12:00:00');
-      const isSchoolDay = d.getDay() >= 1 && d.getDay() <= 5 && !isNdsVacationOrHoliday(isoDate) && !sick;
-      const schoolEndMin = toMin(getScheduleEndForDate(isoDate));
-      const pickupStartMin = schoolEndMin;
-      const pickupEndMin = schoolEndMin + pickupMin;
-
-      const status = document.getElementById('evelinStatusBanner');
-      status.className = (sick || isSchoolDay) ? 'warn-banner' : 'ok-banner';
-      status.textContent = sick
-        ? '🤒 Evelin krank/zu Hause: Mind. 1 Person zu Hause einplanen.'
-        : (isSchoolDay
-          ? `🎒 Schultag: Unterrichtsende ${getScheduleEndForDate(isoDate)} Uhr${pickupEnabled ? ` · Abholfenster ${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)} (nur Philipp/Führerschein)` : ''}.`
-          : `📅 ${isNdsVacationOrHoliday(isoDate) || 'Kein Schultag'} – keine reguläre Schulzeit.`);
-      status.style.display = 'block';
-
-      const pool = clients.filter(c => (cluster === 'Alle' || detectCluster(c) === cluster) && selectedTourIds.has(String(c.id)));
-      const listEl = document.getElementById('optimizedTourList');
-      const sumEl = document.getElementById('optimizedTourSummary');
-      if (!pool.length) {
-        currentOptimizedStops = [];
-        lastComputedTourSteps = [];
-        sumEl.style.display = 'none';
-        listEl.innerHTML = '<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';
-        return;
-      }
-
-      let curLat = 52.965, curLon = 10.566, cursorMin = toMin(document.getElementById('tourStartTime')?.value || '08:30');
-      let pickupInserted = false;
-      const remaining = pool.slice(), steps = [];
-      let totalKm = 0;
-
-      while (remaining.length) {
-        remaining.sort((a,b) => haversineKm(curLat,curLon,a.lat||52.965,a.lng||10.566) - haversineKm(curLat,curLon,b.lat||52.965,b.lng||10.566));
-        const next = remaining.shift();
-        const cl = detectCluster(next);
-        const needsCar = cl !== 'Uelzen';
-        const travelMin = needsCar ? 20 : 10;
-
-        if (pickupEnabled && isSchoolDay && !pickupInserted && (cursorMin + slotMin > pickupStartMin)) {
-          const pStart = Math.max(cursorMin, pickupStartMin);
-          const pEnd = pStart + pickupMin;
-          steps.push({ type:'pickup', date:isoDate, startTime:fmtMin(pStart), endTime:fmtMin(pEnd), title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pStart)}–${fmtMin(pEnd)}`, note:'Nur Philipp (Führerschein erforderlich)' });
-          cursorMin = pEnd + 15;
-          curLat = 52.965; curLon = 10.566;
-          pickupInserted = true;
-        }
-
-        const legKm = Number(haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566).toFixed(1));
-        totalKm += legKm;
-        const sMin = cursorMin;
-        const eMin = sMin + slotMin;
-        const driverWarn = (driver === 'Zhaki' && needsCar);
-        steps.push({ type:'client', date:isoDate, startTime:fmtMin(sMin), endTime:fmtMin(eMin), client:next, cluster:cl, legKm, s:fmtMin(sMin), e:fmtMin(eMin), driverWarn });
-        curLat = next.lat || 52.965; curLon = next.lng || 10.566;
-        cursorMin = eMin + travelMin;
-      }
-
-      if (pickupEnabled && isSchoolDay && !pickupInserted) {
-        steps.push({ type:'pickup', date:isoDate, startTime:fmtMin(pickupStartMin), endTime:fmtMin(pickupEndMin), title:'🎒 Evelin abholen (Schule → Zuhause)', time:`${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)}`, note:'Nur Philipp (Führerschein erforderlich)' });
-      }
-
-      lastComputedTourSteps = steps.slice();
-      currentOptimizedStops = steps.filter(x => x.type === 'client').map(x => x.client.address).filter(Boolean);
-      const clientCount = steps.filter(x => x.type === 'client').length;
-      sumEl.textContent = `⚡ ${clientCount} Kunden · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm * parseNum(cfg.kmPauschale, 0.30))}`;
-      sumEl.style.display = 'block';
-
-      let idx = 0;
-      listEl.innerHTML = steps.map(x => {
-        if (x.type === 'pickup') {
-          return `<div class="route-step pickup"><strong>${escapeHtml(x.title)}</strong> <span class="pill-tag">${escapeHtml(x.time)}</span><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(x.note)}</div></div>`;
-        }
-        idx++;
-        return `<div class="route-step ${x.driverWarn ? 'warn' : ''}"><div class="card-header" style="margin-bottom:2px;"><strong>${idx}. ${escapeHtml(x.client.name)}</strong><div style="display:flex;gap:6px;"><span class="pill-tag">${escapeHtml(x.cluster)}</span>${x.driverWarn ? '<span class="pill-tag pill-warn">⚠️ Kein Führerschein</span>' : ''}</div></div><div style="font-size:.82rem;color:var(--muted);">Ca. ${x.s}–${x.e} · ${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div></div>`;
-      }).join('');
-    }
+    function onTourDateOrClusterChange(){renderCalBadges();renderTourClientPicker();renderOptimizedTour();}
+    function renderTourClientPicker(){const cluster=document.getElementById('tourCluster')?.value||'Alle',pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster),box=document.getElementById('tourClientPicker');if(!box)return;if(!pool.length){box.innerHTML='<div style="font-size:.82rem;color:var(--muted);">Keine Kunden im Cluster.</div>';return;}box.innerHTML=pool.map(c=>{const id=String(c.id),checked=selectedTourIds.has(id)?'checked':'';return `<label class="pick-item"><input type="checkbox" style="width:auto;" ${checked} onchange="toggleTourClient('${escapeHtml(id)}', this.checked)" /><span><strong>${escapeHtml(c.name)}</strong> <span style="color:var(--muted);">(${escapeHtml(detectCluster(c))})</span></span></label>`;}).join('');}
+    function toggleTourClient(id,checked){if(checked)selectedTourIds.add(String(id));else selectedTourIds.delete(String(id));saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderOptimizedTour();}
+    function selectAllTourClients(all){const cluster=document.getElementById('tourCluster')?.value||'Alle',pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);pool.forEach(c=>{if(all)selectedTourIds.add(String(c.id));else selectedTourIds.delete(String(c.id));});saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderTourClientPicker();renderOptimizedTour();}
+    function renderOptimizedTour(){const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',driver=document.getElementById('tourDriver')?.value||'Philipp',slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60)),pickupEnabled=!!document.getElementById('tourEvelinPickupToggle')?.checked,pickupMin=Math.max(15,parseNum(document.getElementById('tourPickupDuration')?.value,30)),sick=!!document.getElementById('evelinSickToggle')?.checked;const d=new Date(isoDate+'T12:00:00'),isSchoolDay=d.getDay()>=1&&d.getDay()<=5&&!isNdsVacationOrHoliday(isoDate)&&!sick,schoolEndMin=toMin(getScheduleEndForDate(isoDate)),pickupStartMin=schoolEndMin,pickupEndMin=schoolEndMin+pickupMin;const status=document.getElementById('evelinStatusBanner');status.className=(sick||isSchoolDay)?'warn-banner':'ok-banner';status.textContent=sick?'🤒 Evelin krank/zu Hause: Mind. 1 Person zu Hause einplanen.':(isSchoolDay?`🎒 Schultag: Unterrichtsende ${getScheduleEndForDate(isoDate)} Uhr${pickupEnabled?` · Abholfenster ${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)} (nur Philipp/Führerschein)`:''}.`:`📅 ${isNdsVacationOrHoliday(isoDate)||'Kein Schultag'} – keine reguläre Schulzeit.`);status.style.display='block';const pool=clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id))),listEl=document.getElementById('optimizedTourList'),sumEl=document.getElementById('optimizedTourSummary');if(!pool.length){currentOptimizedStops=[];lastComputedTourSteps=[];sumEl.style.display='none';listEl.innerHTML='<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';return;}let curLat=52.965,curLon=10.566,cursorMin=toMin(document.getElementById('tourStartTime')?.value||'08:30'),pickupInserted=false;const remaining=pool.slice(),steps=[];let totalKm=0;while(remaining.length){remaining.sort((a,b)=>haversineKm(curLat,curLon,a.lat||52.965,a.lng||10.566)-haversineKm(curLat,curLon,b.lat||52.965,b.lng||10.566));const next=remaining.shift(),cl=detectCluster(next),needsCar=cl!=='Uelzen',travelMin=needsCar?20:10;if(pickupEnabled&&isSchoolDay&&!pickupInserted&&(cursorMin+slotMin>pickupStartMin)){const pStart=Math.max(cursorMin,pickupStartMin),pEnd=pStart+pickupMin;steps.push({type:'pickup',date:isoDate,startTime:fmtMin(pStart),endTime:fmtMin(pEnd),title:'🎒 Evelin abholen (Schule → Zuhause)',time:`${fmtMin(pStart)}–${fmtMin(pEnd)}`,note:'Nur Philipp (Führerschein erforderlich)'});cursorMin=pEnd+15;curLat=52.965;curLon=10.566;pickupInserted=true;}const legKm=Number(haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566).toFixed(1));totalKm+=legKm;const sMin=cursorMin,eMin=sMin+slotMin,driverWarn=(driver==='Zhaki'&&needsCar);steps.push({type:'client',date:isoDate,startTime:fmtMin(sMin),endTime:fmtMin(eMin),client:next,cluster:cl,legKm,s:fmtMin(sMin),e:fmtMin(eMin),driverWarn});curLat=next.lat||52.965;curLon=next.lng||10.566;cursorMin=eMin+travelMin;}if(pickupEnabled&&isSchoolDay&&!pickupInserted)steps.push({type:'pickup',date:isoDate,startTime:fmtMin(pickupStartMin),endTime:fmtMin(pickupEndMin),title:'🎒 Evelin abholen (Schule → Zuhause)',time:`${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)}`,note:'Nur Philipp (Führerschein erforderlich)'});lastComputedTourSteps=steps.slice();currentOptimizedStops=steps.filter(x=>x.type==='client').map(x=>x.client.address).filter(Boolean);const clientCount=steps.filter(x=>x.type==='client').length;sumEl.textContent=`⚡ ${clientCount} Kunden · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;sumEl.style.display='block';let idx=0;listEl.innerHTML=steps.map(x=>{if(x.type==='pickup')return`<div class="route-step pickup"><strong>${escapeHtml(x.title)}</strong> <span class="pill-tag">${escapeHtml(x.time)}</span><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(x.note)}</div></div>`;idx++;return`<div class="route-step ${x.driverWarn?'warn':''}"><div class="card-header" style="margin-bottom:2px;"><strong>${idx}. ${escapeHtml(x.client.name)}</strong><div style="display:flex;gap:6px;"><span class="pill-tag">${escapeHtml(x.cluster)}</span>${x.driverWarn?'<span class="pill-tag pill-warn">⚠️ Kein Führerschein</span>':''}</div></div><div style="font-size:.82rem;color:var(--muted);">Ca. ${x.s}–${x.e} · ${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div></div>`;}).join('');}
     function openOptimizedGoogleMapsRoute(){if(!currentOptimizedStops.length)return;const o=cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen',d=currentOptimizedStops[currentOptimizedStops.length-1],wps=currentOptimizedStops.slice(0,-1);window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}${wps.length?'&waypoints='+encodeURIComponent(wps.join('|')):''}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
+    async function applyOptimizedTourToCalendar(){const clientSteps=(lastComputedTourSteps||[]).filter(x=>x.type==='client');if(!clientSteps.length){showNotice('tourApplyMsg','⚠️ Keine Kunden-Stopps in der Tour zum Übernehmen.',true);return;}const driver=document.getElementById('tourDriver')?.value||'Philipp',staffName=driver==='Zhaki'?'Zhaklina Pavlovska-Mitreva':'Philipp Kath',calName=driver==='Zhaki'?'Zhaki':'Philipp';let addedLocal=0;clientSteps.forEach(step=>{const exists=calendarEvents.some(ev=>ev.date===step.date&&ev.startTime===step.startTime&&String(ev.title||'').includes(step.client.name));if(!exists){calendarEvents.push({id:`tour_${step.date}_${step.startTime}_${step.client.id}`,calendarName:calName,isBlocking:false,isAllDay:false,title:`PhiLina Einsatz: ${step.client.name}`,description:`Aus Tourenplaner (${step.cluster}, ~${step.legKm} km)`,location:step.client.address||'',date:step.date,startTime:step.startTime,endTime:step.endTime});addedLocal++;}});calendarEvents.sort((a,b)=>(a.date+' '+a.startTime).localeCompare(b.date+' '+b.startTime));renderCalendarEvents();if(demoMode){showNotice('tourApplyMsg',`🧪 Demo-Modus: ${addedLocal} Einsatz/Einsätze lokal in „Einsätze“ übernommen (NICHT in Google Kalender geschrieben).`,false);return;}if(!cfg.gasUrl||!navigator.onLine){clientSteps.forEach(step=>enqueueAction({action:'createFollowUpEvent',event:{clientName:step.client.name,title:`PhiLina Einsatz: ${step.client.name}`,date:step.date,startTime:step.startTime,endTime:step.endTime,calendarName:calName,location:step.client.address||'',description:`Aus Tourenplaner (${staffName})`}}));showNotice('tourApplyMsg',`⚠️ Offline: ${clientSteps.length} Termin(e) in Warteschlange gelegt.`,true);return;}let synced=0;for(const step of clientSteps){const payload={action:'createFollowUpEvent',event:{clientName:step.client.name,title:`PhiLina Einsatz: ${step.client.name}`,date:step.date,startTime:step.startTime,endTime:step.endTime,calendarName:calName,location:step.client.address||'',description:`Aus Tourenplaner (${staffName})`}};try{await postGas(payload);synced++;}catch(_){enqueueAction(payload);}}showNotice('tourApplyMsg',`✅ ${synced} Termin(e) in Google Kalender (${calName}) übernommen.`,false);await mandatorySync();}
 
-    async function applyOptimizedTourToCalendar(){
-      const clientSteps = (lastComputedTourSteps || []).filter(x => x.type === 'client');
-      if (!clientSteps.length) {
-        showNotice('tourApplyMsg', '⚠️ Keine Kunden-Stopps in der Tour zum Übernehmen.', true);
-        return;
-      }
-      const driver = document.getElementById('tourDriver')?.value || 'Philipp';
-      const staffName = driver === 'Zhaki' ? 'Zhaklina Pavlovska-Mitreva' : 'Philipp Kath';
-      const calName = driver === 'Zhaki' ? 'Zhaki' : 'Philipp';
-
-      // Lokale Einsätze-Liste im Tab "Einsätze" ergänzen (idempotent per Datum + Kunde + Start)
-      let addedLocal = 0;
-      clientSteps.forEach(step => {
-        const exists = calendarEvents.some(ev => ev.date === step.date && ev.startTime === step.startTime && String(ev.title || '').includes(step.client.name));
-        if (!exists) {
-          calendarEvents.push({
-            id: `tour_${step.date}_${step.startTime}_${step.client.id}`,
-            calendarName: calName,
-            isBlocking: false,
-            isAllDay: false,
-            title: `PhiLina Einsatz: ${step.client.name}`,
-            description: `Aus Tourenplaner (${step.cluster}, ~${step.legKm} km)`,
-            location: step.client.address || '',
-            date: step.date,
-            startTime: step.startTime,
-            endTime: step.endTime
-          });
-          addedLocal++;
-        }
-      });
-      calendarEvents.sort((a,b) => (a.date + ' ' + a.startTime).localeCompare(b.date + ' ' + b.startTime));
-      renderCalendarEvents();
-
-      if (demoMode) {
-        showNotice('tourApplyMsg', `🧪 Demo-Modus: ${addedLocal} Einsatz/Einsätze lokal in „Einsätze“ übernommen (NICHT in Google Kalender geschrieben).`, false);
-        return;
-      }
-
-      if (!cfg.gasUrl || !navigator.onLine) {
-        clientSteps.forEach(step => enqueueAction({
-          action:'createFollowUpEvent',
-          event:{ clientName:step.client.name, title:`PhiLina Einsatz: ${step.client.name}`, date:step.date, startTime:step.startTime, endTime:step.endTime, calendarName:calName, location:step.client.address||'', description:`Aus Tourenplaner (${staffName})` }
-        }));
-        showNotice('tourApplyMsg', `⚠️ Offline: ${clientSteps.length} Termin(e) in Warteschlange gelegt.`, true);
-        return;
-      }
-
-      let synced = 0;
-      for (const step of clientSteps) {
-        const payload = {
-          action:'createFollowUpEvent',
-          event:{
-            clientName: step.client.name,
-            title: `PhiLina Einsatz: ${step.client.name}`,
-            date: step.date,
-            startTime: step.startTime,
-            endTime: step.endTime,
-            calendarName: calName,
-            location: step.client.address || '',
-            description: `Aus Tourenplaner (${staffName})`
-          }
-        };
-        try { await postGas(payload); synced++; }
-        catch (_) { enqueueAction(payload); }
-      }
-      showNotice('tourApplyMsg', `✅ ${synced} Termin(e) in Google Kalender (${calName}) übernommen.`, false);
-      await mandatorySync();
-    }
-
+    /* ============== VERONIKA-PLAN ============== */
     function getWeeksInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const weeks=[];let cur=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);const dow=dt.getDay();if(dow>=1&&dow<=5)cur.push({iso:`${monthKey}-${String(d).padStart(2,'0')}`,label:`${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m-1]}`});if(dow===5||d===last){if(cur.length){weeks.push({idx:weeks.length+1,key:`${monthKey}_w${weeks.length+1}`,days:cur});cur=[];}}}return weeks;}
     function getWeekendsInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const sats=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);if(dt.getDay()===6){const sun=new Date(y,m-1,d+1,12,0,0);const m1=MONTH_NAMES_DE[m-1],m2=MONTH_NAMES_DE[sun.getMonth()];sats.push({n:sats.length+1,text:m1===m2?`${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`:`${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`});}}return sats;}
     function renderEvelinWeekSelectors(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const weeks=getWeeksInMonth(m);document.getElementById('veronikaWeeksContainer').innerHTML=weeks.map(w=>{const val=weeklyPicks[w.key]||'';const opts=`<option value="">– bitte Tag wählen –</option>`+w.days.map(d=>`<option value="${d.iso}" ${val===d.iso?'selected':''}>${d.label} (15:00–18:30)</option>`).join('');return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong><div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:220px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`;}).join('');}
@@ -624,6 +563,7 @@
     async function copyVeronikaMessage(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const missing=getWeeksInMonth(m).filter(w=>!weeklyPicks[w.key]);if(missing.length&&!confirm(`Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag (15:00–18:30). Trotzdem kopieren?`))return;try{await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value);showNotice('veronikaCopyMsg','✅ Text kopiert – einfach in WhatsApp einfügen.',false);}catch(_){showNotice('veronikaCopyMsg','⚠️ Bitte Text manuell markieren & kopieren.',true);}}
     async function syncEvelinWeeklyToCalendar(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const weeks=getWeeksInMonth(m);const missing=weeks.filter(w=>!weeklyPicks[w.key]);const dates=weeks.map(w=>weeklyPicks[w.key]).filter(Boolean);if(!dates.length){showNotice('veronikaCopyMsg','⚠️ Bitte zuerst mindestens einen Tag auswählen.',true);return;}if(missing.length&&!confirm(`In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag. Nur die ${dates.length} gewählten Tage übernehmen?`))return;if(demoMode){showNotice('veronikaCopyMsg',`🧪 Demo-Modus: ${dates.length} Tag(e) geprüft, aber NICHT an Google Kalender übertragen. Deaktiviere den Demo-Modus für die echte Übertragung.`,false);return;}if(!cfg.gasUrl||!navigator.onLine){showNotice('veronikaCopyMsg','⚠️ Keine Internet-/Cloud-Verbindung. Bitte zuerst online verbinden.',true);return;}try{const res=await postGas({action:'syncEvelinWeeklyPicks',monthKey:m,dates});showNotice('veronikaCopyMsg',`✅ Evelin-Kalender aktualisiert: ${res.created} neu angelegt, ${res.skipped} bereits vorhanden.`,false);await mandatorySync();}catch(e){showNotice('veronikaCopyMsg','⚠️ Fehler beim Übertragen: '+e.message,true);}}
 
+    /* ============== VERTRÄGE & REST ============== */
     function rebuildDocSignerOptions(clientName){const sel=document.getElementById('docSignerRole'),c=clients.find(x=>x.name===clientName),opts=[];if(c){opts.push({label:`Kunde: ${c.name}`,val:c.name});if(String(c.guardianName||'').trim())opts.push({label:`Betreuer: ${c.guardianName.trim()}`,val:c.guardianName.trim()});if(String(c.relativeContact||'').trim())opts.push({label:`Angehörige/r: ${c.relativeContact.trim()}`,val:c.relativeContact.trim()});}opts.push({label:'Anderer Bevollmächtigter (frei)',val:'__CUSTOM__'});sel.innerHTML=opts.map(o=>`<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');const inp=document.getElementById('docSignerName');inp.value=(opts[0]&&opts[0].val!=='__CUSTOM__')?opts[0].val:'';}
     function onDocClientChange(){rebuildDocSignerOptions(document.getElementById('docClient').value);applyDocTemplate();}
     function onDocSignerRoleChange(){const v=document.getElementById('docSignerRole').value,inp=document.getElementById('docSignerName');if(v==='__CUSTOM__'){inp.value='';inp.focus();}else inp.value=v;applyDocTemplate();}
@@ -711,10 +651,85 @@
     function stopShiftTimer(){if(!timerRunning)return;const ref=(timerPaused&&pauseStartMs)?pauseStartMs:Date.now();timerRunning=false;timerPaused=false;clearInterval(clockInterval);localStorage.removeItem(KEYS.activeShift);document.getElementById('btnStartShift').disabled=false;document.getElementById('entryEnd').value=nowTime();document.getElementById('entryNetMinutes').value=Math.max(1,Math.ceil((ref-timerStartMs-pausedTotalMs)/60000));renderWorkShiftUI();}
     async function saveEntry(){const netMin=parseNum(document.getElementById('entryNetMinutes').value,0),rate=parseNum(document.getElementById('entryRate').value,35.50),distKm=parseNum(document.getElementById('entryDistanceKm').value,0),travelFee=parseNum(document.getElementById('entryTravelFee').value,distKm*parseNum(cfg.kmPauschale,0.30)),clientName=document.getElementById('entryClient').value;const entry={id:currentEntryId||('e_'+Date.now()),date:document.getElementById('entryDate').value||todayDate(),startTime:document.getElementById('entryStart').value,endTime:document.getElementById('entryEnd').value,durationMinutes:netMin,hoursDecimal:Number((netMin/60).toFixed(2)),startAddress:document.getElementById('entryStartAddr').value.trim(),endAddress:document.getElementById('entryEndAddr').value.trim(),distanceKm:distKm,travelFee:Number(travelFee.toFixed(2)),totalAmount:Number(((netMin/60)*rate+travelFee).toFixed(2)),clientName,staff:activeStaff,serviceType:document.getElementById('entryService').value.trim(),signatureDataUrl:sigPad.getUrl(),gbrSignerMode,gbrSignaturePhilippDataUrl:gbrSignerMode!=='Zhaki'?gbrSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrSignerMode!=='Philipp'?gbrSigZhaki.getUrl():''};entries.unshift(entry);saveJson(activeKey('entries'),entries);if(currentEvent?.id){doneEventIds=Array.from(new Set([...doneEventIds,String(currentEvent.id)]));saveJson(KEYS.doneIds,doneEventIds);}sigPad.clear();gbrSigPhilipp.clear();gbrSigZhaki.clear();lockAllSignatures();if(!demoMode){try{await postGas({action:'syncEntry',entry,syncToCalendar:false});showNotice('entryMsg','✅ Gespeichert.',false);}catch(_){enqueueAction({action:'syncEntry',entry,syncToCalendar:false});showNotice('entryMsg','⚠️ Offline gespeichert.',true);}}else showNotice('entryMsg','🧪 Im Demo-Modus lokal gespeichert.',false);renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();if(clientName)suggestNextFollowUp(clientName,entry.date,entry.startTime,entry.durationMinutes);}
 
-    function openClientForm(editId){const wrap=document.getElementById('clientFormWrap');wrap.style.display='block';if(editId){const c=clients.find(x=>String(x.id)===String(editId));if(!c)return;document.getElementById('clientFormTitle').textContent='Kunde bearbeiten';document.getElementById('editClientId').value=c.id;document.getElementById('newClientName').value=c.name||'';document.getElementById('newClientPG').value=String(c.careGrade??2);document.getElementById('newClientAddr').value=c.address||'';document.getElementById('newClientPhone').value=c.phone||'';document.getElementById('newClientGuardian').value=c.guardianName||'';document.getElementById('newClientRelative').value=c.relativeContact||'';document.getElementById('newClientInsurance').value=c.insuranceName||'';document.getElementById('newClientKeyNumber').value=c.keyNumber||'';document.getElementById('newClientKeyStatus').value=c.keyStatus||'Im Büro';document.getElementById('newClientRate').value=String(c.hourlyRate??35.50);}else{document.getElementById('clientFormTitle').textContent='Neuer Kunde';document.getElementById('editClientId').value='';['newClientName','newClientAddr','newClientPhone','newClientGuardian','newClientRelative','newClientInsurance','newClientKeyNumber'].forEach(id=>document.getElementById(id).value='');document.getElementById('newClientPG').value='2';document.getElementById('newClientKeyStatus').value='Im Büro';document.getElementById('newClientRate').value='35.50';}wrap.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    function openClientForm(editId){
+      const wrap=document.getElementById('clientFormWrap');wrap.style.display='block';
+      document.getElementById('addrCheckBanner').style.display='none';document.getElementById('addrSuggestList').style.display='none';
+      if(editId){
+        const c=clients.find(x=>String(x.id)===String(editId));if(!c)return;
+        document.getElementById('clientFormTitle').textContent='Kunde bearbeiten';
+        document.getElementById('editClientId').value=c.id;
+        document.getElementById('newClientName').value=c.name||'';
+        document.getElementById('newClientPG').value=String(c.careGrade??2);
+        document.getElementById('newClientAddr').value=c.address||'';
+        document.getElementById('newClientAddr').dataset.lat=String(c.lat??52.965);
+        document.getElementById('newClientAddr').dataset.lng=String(c.lng??10.566);
+        document.getElementById('newClientPhone').value=c.phone||'';
+        document.getElementById('newClientEmail').value=c.email||'';
+        document.getElementById('newClientGuardian').value=c.guardianName||'';
+        document.getElementById('newClientGuardianEmail').value=c.guardianEmail||'';
+        document.getElementById('newClientRelative').value=c.relativeContact||'';
+        document.getElementById('newClientRelativeEmail').value=c.relativeEmail||'';
+        document.getElementById('newClientInsurance').value=c.insuranceName||'';
+        document.getElementById('newClientKeyNumber').value=c.keyNumber||'';
+        document.getElementById('newClientKeyStatus').value=c.keyStatus||'Im Büro';
+        document.getElementById('newClientRate').value=String(c.hourlyRate??35.50);
+      }else{
+        document.getElementById('clientFormTitle').textContent='Neuer Kunde';
+        document.getElementById('editClientId').value='';
+        ['newClientName','newClientAddr','newClientPhone','newClientEmail','newClientGuardian','newClientGuardianEmail','newClientRelative','newClientRelativeEmail','newClientInsurance','newClientKeyNumber'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('newClientAddr').dataset.lat='52.965';
+        document.getElementById('newClientAddr').dataset.lng='10.566';
+        document.getElementById('newClientPG').value='2';
+        document.getElementById('newClientKeyStatus').value='Im Büro';
+        document.getElementById('newClientRate').value='35.50';
+      }
+      wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
     function closeClientForm(){document.getElementById('clientFormWrap').style.display='none';}
-    async function saveClientForm(){const name=document.getElementById('newClientName').value.trim();if(!name)return;const existingId=document.getElementById('editClientId').value,old=existingId?clients.find(x=>String(x.id)===String(existingId)):null;const client=Object.assign({},old||{},{id:existingId||('c_'+Date.now()),name,careGrade:parseNum(document.getElementById('newClientPG').value,2),address:document.getElementById('newClientAddr').value.trim(),phone:document.getElementById('newClientPhone').value.trim(),guardianName:document.getElementById('newClientGuardian').value.trim(),relativeContact:document.getElementById('newClientRelative').value.trim(),insuranceName:document.getElementById('newClientInsurance').value.trim(),keyNumber:document.getElementById('newClientKeyNumber').value.trim(),keyStatus:document.getElementById('newClientKeyStatus').value.trim()||'Im Büro',hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50)});if(existingId)clients=clients.map(x=>String(x.id)===String(existingId)?client:x);else clients.unshift(client);saveJson(activeKey('clients'),clients);renderClients();renderBudgetPlanner();renderGlobalHistory();renderTourClientPicker();renderOptimizedTour();closeClientForm();if(!demoMode){try{await postGas({action:'syncClient',client});}catch(_){enqueueAction({action:'syncClient',client});}}}
-    function renderClients(){['entryClient','docClient'].forEach(id=>{const sel=document.getElementById(id),prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev&&clients.some(x=>x.name===prev))sel.value=prev;});rebuildDocSignerOptions(document.getElementById('docClient').value);const q=(document.getElementById('clientSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||[c.name,c.address,c.insuranceName,c.keyNumber,c.guardianName,c.relativeContact].some(v=>String(v||'').toLowerCase().includes(q)));document.getElementById('clientsList').innerHTML=list.map(c=>`<div class="client-card"><div class="card-header" style="margin-bottom:4px;"><div><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(c))}</span> · PG ${c.careGrade||0}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button><button type="button" class="btn-mini danger" onclick="openDeleteAuthModal('${escapeHtml(c.id)}')">🔒 🗑️</button></div></div><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(c.address||'–')}${c.phone?' · Tel: '+escapeHtml(c.phone):''}${c.keyNumber?' · 🔑 '+escapeHtml(c.keyNumber):''}</div>${(c.guardianName||c.relativeContact)?`<div style="font-size:.78rem;color:var(--muted);margin-top:2px;">${c.guardianName?'Betreuer: '+escapeHtml(c.guardianName):''}${(c.guardianName&&c.relativeContact)?' · ':''}${c.relativeContact?'Angehörige: '+escapeHtml(c.relativeContact):''}</div>`:''}</div>`).join('');}
+    async function saveClientForm(){
+      const name=document.getElementById('newClientName').value.trim();if(!name)return;
+      const existingId=document.getElementById('editClientId').value,old=existingId?clients.find(x=>String(x.id)===String(existingId)):null;
+      const addrEl=document.getElementById('newClientAddr');
+      const client=Object.assign({},old||{},{
+        id:existingId||('c_'+Date.now()),name,
+        careGrade:parseNum(document.getElementById('newClientPG').value,2),
+        address:addrEl.value.trim(),
+        lat:parseNum(addrEl.dataset.lat,old?.lat??52.965),
+        lng:parseNum(addrEl.dataset.lng,old?.lng??10.566),
+        phone:document.getElementById('newClientPhone').value.trim(),
+        email:document.getElementById('newClientEmail').value.trim(),
+        guardianName:document.getElementById('newClientGuardian').value.trim(),
+        guardianEmail:document.getElementById('newClientGuardianEmail').value.trim(),
+        relativeContact:document.getElementById('newClientRelative').value.trim(),
+        relativeEmail:document.getElementById('newClientRelativeEmail').value.trim(),
+        insuranceName:document.getElementById('newClientInsurance').value.trim(),
+        keyNumber:document.getElementById('newClientKeyNumber').value.trim(),
+        keyStatus:document.getElementById('newClientKeyStatus').value.trim()||'Im Büro',
+        hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50)
+      });
+      if(existingId)clients=clients.map(x=>String(x.id)===String(existingId)?client:x);else clients.unshift(client);
+      saveJson(activeKey('clients'),clients);renderClients();renderBudgetPlanner();renderGlobalHistory();renderTourClientPicker();renderOptimizedTour();closeClientForm();
+      if(!demoMode){try{await postGas({action:'syncClient',client});}catch(_){enqueueAction({action:'syncClient',client});}}
+    }
+    function renderClients(){
+      ['entryClient','docClient'].forEach(id=>{const sel=document.getElementById(id),prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev&&clients.some(x=>x.name===prev))sel.value=prev;});
+      rebuildDocSignerOptions(document.getElementById('docClient').value);
+      const q=(document.getElementById('clientSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||[c.name,c.address,c.insuranceName,c.keyNumber,c.guardianName,c.relativeContact,c.email,c.guardianEmail,c.relativeEmail].some(v=>String(v||'').toLowerCase().includes(q)));
+      document.getElementById('clientsList').innerHTML=list.map(c=>`
+        <div class="client-card">
+          <div class="card-header" style="margin-bottom:4px;">
+            <div><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(c))}</span> · PG ${c.careGrade||0}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-mini" onclick="openEmailModal('${escapeHtml(c.id)}')">✉️ E-Mail</button>
+              <button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button>
+              <button type="button" class="btn-mini danger" onclick="openDeleteAuthModal('${escapeHtml(c.id)}')">🔒 🗑️</button>
+            </div>
+          </div>
+          <div style="font-size:.82rem;color:var(--muted);">${escapeHtml(c.address||'–')}${c.phone?' · Tel: '+escapeHtml(c.phone):''}${c.keyNumber?' · 🔑 '+escapeHtml(c.keyNumber):''}</div>
+          ${(c.guardianName||c.relativeContact||c.email)?`<div style="font-size:.78rem;color:var(--muted);margin-top:2px;">${c.email?'E-Mail: '+escapeHtml(c.email)+' · ':''}${c.guardianName?'Betreuer: '+escapeHtml(c.guardianName):''}${(c.guardianName&&c.relativeContact)?' · ':''}${c.relativeContact?'Angehörige: '+escapeHtml(c.relativeContact):''}</div>`:''}
+        </div>
+      `).join('');
+    }
 
     function calcClientBudget(c,m){const rate=Math.max(0.01,parseNum(c.hourlyRate,35.50)),total=parseNum(c.careGrade,0)>=1?parseNum(cfg.entlastungsbetrag,131):0,list=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase()&&String(e.date||'').startsWith(m)),spent=list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0),travelTotal=list.reduce((s,e)=>s+parseNum(e.travelFee,0),0),remaining=total-spent,rawPct=total>0?(spent/total)*100:0,spentPct=Math.min(100,Math.max(0,rawPct));return{total,spent,travelTotal,remaining,remainingHours:remaining/rate,rawPct,spentPct,remPct:Math.max(0,100-spentPct),list};}
     function toggleClientHistory(idx){const box=document.getElementById('hist_'+idx);if(box)box.classList.toggle('open');}
@@ -733,6 +748,7 @@
     document.getElementById('cfgGasUrl').value=cfg.gasUrl||'';document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen';document.getElementById('cfgHomeAddr').value=cfg.homeAddr||'';document.getElementById('cfgKmRate').value=cfg.kmPauschale||0.30;
     const endMap = cfg.schoolEndByDay || {};
     document.getElementById('schMon').value=endMap[1]||'11:55';document.getElementById('schTue').value=endMap[2]||'13:00';document.getElementById('schWed').value=endMap[3]||'11:55';document.getElementById('schThu').value=endMap[4]||'13:00';document.getElementById('schFri').value=endMap[5]||'13:00';
+    ['mailTo','mailSubject','mailBody'].forEach(id=>document.getElementById(id).addEventListener('input',refreshMailtoHref));
     renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();renderTourClientPicker();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();applyDocTemplate();restoreWorkShiftIfAny();reopenActiveShift();initLockScreen();
   </script>
 </body>
