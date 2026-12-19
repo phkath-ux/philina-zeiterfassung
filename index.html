@@ -28,8 +28,9 @@
     .filter-row, .chip-row, .row-2, .client-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .filter-chip, .staff-chip { padding:8px 13px; border-radius:12px; border:1.5px solid #d4bedc; background:#fff; color:var(--primary); font-size:.84rem; font-weight:700; cursor:pointer; }
     .filter-chip.active, .staff-chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-    .todo-item, .client-card, .key-check-row { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:10px; background:#fcfafd; }
+    .todo-item, .client-card, .key-check-row, .stop-chip { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:10px; background:#fcfafd; }
     .todo-item { cursor:pointer; }
+    .stop-chip { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 11px; margin-top:6px; background:#fff; }
     button { font-family:inherit; cursor:pointer; border:none; border-radius:12px; font-weight:700; touch-action:manipulation; }
     button:disabled { opacity:.55; cursor:not-allowed; }
     .btn-primary { background:var(--primary); color:#fff; padding:11px 16px; }
@@ -43,6 +44,12 @@
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; }
     label { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
     input, select, textarea { width:100%; padding:9px 11px; border:1px solid #d8c6de; border-radius:10px; font-size:.9rem; background:#fff; color:var(--text); }
+    .budget-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+    .budget-bar { flex:1; height:10px; border-radius:999px; background:#dcfce7; overflow:hidden; display:flex; }
+    .budget-bar.over { background:#fee2e2; }
+    .budget-spent { height:100%; background:#dc2626; }
+    .budget-rem { height:100%; background:#229954; }
+    .budget-pct { font-size:.78rem; font-weight:800; color:var(--primary-dark); min-width:52px; text-align:right; }
     .sig-box { margin-top:12px; border:1.5px dashed #cbb2d5; border-radius:14px; padding:12px; background:#fcfafd; }
     .sig-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
     .sig-canvas-wrap { border:1px solid #d8c6de; border-radius:10px; background:#fff; overflow:hidden; touch-action:none; }
@@ -53,14 +60,14 @@
     .detail-overlay { position:fixed; inset:0; background:var(--bg); z-index:60; overflow-y:auto; display:none; padding-bottom:36px; } .detail-overlay.open { display:block; }
     .detail-header { background:linear-gradient(135deg,#641b65 0%,#481049 100%); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:10; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; } .modal-backdrop.open { display:flex; }
-    .modal-card { width:100%; max-width:480px; max-height:86vh; overflow-y:auto; background:#fff; border-radius:18px; padding:18px; }
+    .modal-card { width:100%; max-width:500px; max-height:88vh; overflow-y:auto; background:#fff; border-radius:18px; padding:18px; }
     .lock-overlay { position:fixed; inset:0; background:linear-gradient(160deg,#481049 0%,#240825 100%); z-index:120; display:flex; align-items:center; justify-content:center; padding:18px; }
     .lock-card { width:100%; max-width:420px; background:#fff; border-radius:22px; padding:22px; }
     .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px; z-index:40; }
     .nav-btn { background:transparent; color:var(--muted); padding:6px 2px; font-size:.72rem; display:flex; flex-direction:column; align-items:center; gap:2px; } .nav-btn.active { color:var(--primary); background:var(--primary-soft); }
     .print-sheet { display:none; }
     @media print { body.print-single-client > :not(.print-sheet) { display:none !important; } body.print-single-client .print-sheet { display:block !important; padding:24px; } }
-    .print-table { width:100%; border-collapse:collapse; margin-top:12px; } .print-table th, .print-table td { border:1px solid #cbd5e1; padding:7px; text-align:left; }
+    .print-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:.86rem; } .print-table th, .print-table td { border:1px solid #cbd5e1; padding:7px; text-align:left; vertical-align:top; }
     .print-sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:32px; } .print-sig-line { border-top:1px solid #333; padding-top:6px; font-size:.82rem; }
   </style>
 </head>
@@ -97,6 +104,42 @@
     </div>
   </div>
 
+  <!-- Flexible Mehrstopp-Erfassung (Einkauf / Arzt / Apotheke – z. B. Lidl -> Rewe -> Kunde) -->
+  <div id="shoppingStopModal" class="modal-backdrop" style="z-index:220;">
+    <div class="modal-card">
+      <div class="card-header"><h3 class="card-title">🛒 Fahrtwege / Stopps hinzufügen</h3><button type="button" class="btn-mini" onclick="closeShoppingStopModal()">✖</button></div>
+      <div class="grid-2">
+        <div>
+          <label for="stopTag">Tag</label>
+          <select id="stopTag">
+            <option value="Einkauf">🛒 Einkauf</option>
+            <option value="Apotheke">💊 Apotheke</option>
+            <option value="Arzt">🩺 Arzt</option>
+            <option value="Behoerde">🏛️ Behörde</option>
+          </select>
+        </div>
+        <div>
+          <label for="stopPlaceInput">Ort / Markt (z. B. Lidl Uelzen)</label>
+          <input type="text" id="stopPlaceInput" placeholder="z. B. Lidl Uelzen" />
+        </div>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn-outline" onclick="addStopToChain()">➕ Stopp zur Kette</button>
+        <button type="button" class="btn-outline" onclick="openMapsForCurrentInput()">🗺️ In Maps prüfen</button>
+      </div>
+      <div id="stopChainList" style="margin-top:8px;"></div>
+      <div class="grid-2">
+        <div><label for="stopOrigin">Startadresse</label><input type="text" id="stopOrigin" /></div>
+        <div><label for="stopDestination">Zieladresse (Kunde)</label><input type="text" id="stopDestination" /></div>
+      </div>
+      <div id="stopRoutePreview" class="ok-banner" style="display:none;"></div>
+      <div class="row-2">
+        <button type="button" class="btn-outline" onclick="previewMultiStopRoute()">📏 KM berechnen</button>
+        <button type="button" class="btn-green" onclick="guardClick(this, saveMultiStopTrip)">💾 Übernehmen &amp; syncen</button>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand-icon">💜</div>
@@ -120,7 +163,6 @@
         </div>
         <div id="workShiftActive" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;"><div id="workShiftClock" class="work-clock">00:00:00</div><div id="workShiftMeta" class="pill-tag"></div></div>
-          <div id="workLawHint" class="warn-banner" style="display:none;"></div>
           <div class="row-2">
             <button type="button" id="btnSwitchWorkCategory" class="btn-blue" onclick="guardClick(this, switchWorkShiftCategory)">🚗 Tour</button>
             <button type="button" id="btnGlobalPause" class="btn-pause" onclick="guardClick(this, toggleGlobalPause)">⏸ Pause</button>
@@ -136,7 +178,7 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">📅 Einsätze</h2>
-          <div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="openKeyChecklist()">🔑 Schlüssel</button><button type="button" class="btn-mini" onclick="guardClick(this, () => mandatorySync('Manuell'))">↻ Sync</button></div>
+          <div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="openKeyChecklist()">🔑 Schlüssel</button><button type="button" class="btn-mini" onclick="guardClick(this, () => mandatorySync())">↻ Sync</button></div>
         </div>
         <div class="filter-row" id="calendarFilterRow">
           <button type="button" class="filter-chip active" data-filter="Alle" onclick="setCalendarFilter('Alle')">👥 Alle</button>
@@ -206,6 +248,7 @@
         <div class="grid-2">
           <div><label for="cfgToken">Token</label><input type="text" id="cfgToken" value="PHILINA-2027-Uelzen" /></div>
           <div><label for="cfgHomeAddr">Startadresse</label><input type="text" id="cfgHomeAddr" /></div>
+          <div><label for="cfgKmRate">Fahrkostenpauschale (€/km)</label><input type="number" id="cfgKmRate" step="0.05" value="0.30" /></div>
         </div>
         <div class="row-2">
           <button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, connectAndSync)">🔄 Sync</button>
@@ -229,8 +272,11 @@
     </div>
     <div class="container">
       <div class="card">
-        <div id="remoteLockBanner" class="warn-banner" style="display:none;"></div>
-        <button type="button" id="btnStartShift" class="btn-green-lg" onclick="guardClick(this, startShiftTimer)">▶️ Start</button>
+        <div class="row-2" style="margin-top:0;">
+          <button type="button" class="btn-outline" onclick="openRouteFromEntry()">🗺️ Route starten</button>
+          <button type="button" class="btn-outline" onclick="openShoppingStopModal()">🛒 Stopps / Einkauf</button>
+        </div>
+        <button type="button" id="btnStartShift" class="btn-green-lg" style="margin-top:10px;" onclick="guardClick(this, startShiftTimer)">▶️ Start</button>
         <div id="shiftTimerPanel" class="timer-box" style="display:none;">
           <div id="shiftClock" class="timer-clock">00:00:00</div>
           <div id="shiftSub" style="font-size:.82rem;"></div>
@@ -255,7 +301,12 @@
           <div><label for="entryPauseMinutes">Pause (Min.)</label><input type="number" id="entryPauseMinutes" min="0" value="0" /></div>
           <div><label for="entryService">Leistung</label><input type="text" id="entryService" /></div>
           <div><label for="entryRate">€/Std.</label><input type="number" id="entryRate" step="0.50" value="35.50" /></div>
+          <div><label for="entryStartAddr">Startadresse (vorbelegt)</label><input type="text" id="entryStartAddr" /></div>
+          <div><label for="entryEndAddr">Zieladresse</label><input type="text" id="entryEndAddr" /></div>
+          <div><label for="entryDistanceKm">Gesamtstrecke (km)</label><input type="number" id="entryDistanceKm" step="0.1" value="0" oninput="updateTravelFeePreview()" /></div>
+          <div><label for="entryTravelFee">Fahrtkosten (€)</label><input type="number" id="entryTravelFee" step="0.01" value="0" /></div>
         </div>
+        <div id="entryStopsBadge" class="ok-banner" style="display:none;"></div>
         <textarea id="entryNotes" style="margin-top:10px;" placeholder="Notizen …"></textarea>
 
         <div class="sig-box">
@@ -296,10 +347,11 @@
   </nav>
 
   <script>
-    const KEYS = { cfg:'philina_v2_cfg', clients:'philina_v2_clients', entries:'philina_v2_entries', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
-    let cfg = loadJson(KEYS.cfg, { gasUrl:'', token:'PHILINA-2027-Uelzen', homeAddr:'Wilhelm-Busch-Straße 23, 29525 Uelzen', defaultHourlyRate:35.50, entlastungsbetrag:131 });
-    let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), doneEventIds = loadJson(KEYS.doneIds, []), pendingQueue = loadJson(KEYS.queue, []);
-    let calendarEvents = [], currentFilter = 'Alle', currentEvent = null, currentEntryId = null, editingClientIndex = -1, activeStaff = 'Philipp Kath', gbrSignerMode = 'Philipp', pendingAckIds = [];
+    const KEYS = { cfg:'philina_v2_cfg', clients:'philina_v2_clients', entries:'philina_v2_entries', trips:'philina_v2_trips', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
+    let cfg = loadJson(KEYS.cfg, { gasUrl:'', token:'PHILINA-2027-Uelzen', homeAddr:'Wilhelm-Busch-Straße 23, 29525 Uelzen', kmPauschale:0.30, defaultHourlyRate:35.50, entlastungsbetrag:131 });
+    let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), trips = loadJson(KEYS.trips, []), doneEventIds = loadJson(KEYS.doneIds, []), pendingQueue = loadJson(KEYS.queue, []);
+    let calendarEvents = [], currentFilter = 'Alle', currentEvent = null, currentEntryId = null, activeStaff = 'Philipp Kath', gbrSignerMode = 'Philipp', pendingAckIds = [];
+    let currentStopsChain = [], lastCalculatedRoute = null;
     let timerRunning = false, timerPaused = false, timerStartMs = null, pauseStartMs = null, pausedTotalMs = 0, clockInterval = null;
     let workRunning = false, workPaused = false, workCategory = 'Büro / Verwaltung', workStartMs = null, workPauseStartMs = null, workPausedTotalMs = 0, workId = null, workInterval = null;
 
@@ -341,12 +393,127 @@
       requestAnimationFrame(() => { if (showP) gbrSigPhilipp.resize(); if (showZ) gbrSigZhaki.resize(); });
     }
 
+    function updateTravelFeePreview() {
+      const km = parseNum(document.getElementById('entryDistanceKm').value, 0);
+      const rate = parseNum(cfg.kmPauschale, 0.30);
+      document.getElementById('entryTravelFee').value = (km * rate).toFixed(2);
+    }
+
+    function getLastDestinationAddress() {
+      const lastEntry = (entries || []).find(e => String(e.endAddress || '').trim());
+      if (lastEntry) return String(lastEntry.endAddress).trim();
+      const lastTrip = (trips || []).find(t => String(t.endAddress || '').trim());
+      if (lastTrip) return String(lastTrip.endAddress).trim();
+      return cfg.homeAddr || 'Wilhelm-Busch-Straße 23, 29525 Uelzen';
+    }
+
+    function openRouteFromEntry() {
+      const origin = document.getElementById('entryStartAddr').value.trim() || getLastDestinationAddress();
+      const client = clients.find(c => c.name === document.getElementById('entryClient').value);
+      const dest = document.getElementById('entryEndAddr').value.trim() || currentEvent?.location || client?.address || '';
+      if (!dest) return;
+      const wpParam = currentStopsChain.length ? '&waypoints=' + encodeURIComponent(currentStopsChain.map(s => s.place).join('|')) : '';
+      window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}${wpParam}&destination=${encodeURIComponent(dest)}&travelmode=driving`, '_blank', 'noopener');
+    }
+
+    function openShoppingStopModal() {
+      const client = clients.find(c => c.name === document.getElementById('entryClient').value);
+      document.getElementById('stopOrigin').value = document.getElementById('entryStartAddr').value.trim() || getLastDestinationAddress();
+      document.getElementById('stopDestination').value = client?.address || document.getElementById('entryEndAddr').value.trim() || '';
+      document.getElementById('stopRoutePreview').style.display = 'none';
+      renderStopChain();
+      document.getElementById('shoppingStopModal').classList.add('open');
+    }
+    function closeShoppingStopModal() { document.getElementById('shoppingStopModal').classList.remove('open'); }
+
+    function addStopToChain() {
+      const place = document.getElementById('stopPlaceInput').value.trim();
+      if (!place) return;
+      const tag = document.getElementById('stopTag').value;
+      currentStopsChain.push({ tag, place });
+      document.getElementById('stopPlaceInput').value = '';
+      renderStopChain();
+    }
+    function removeStopFromChain(i) { currentStopsChain.splice(i, 1); renderStopChain(); }
+    function renderStopChain() {
+      document.getElementById('stopChainList').innerHTML = currentStopsChain.map((s, i) =>
+        `<div class="stop-chip"><span><strong>${i+1}. [#${escapeHtml(s.tag)}]</strong> ${escapeHtml(s.place)}</span><button type="button" class="btn-mini" onclick="removeStopFromChain(${i})">✖</button></div>`
+      ).join('') || '<div style="font-size:.82rem;color:var(--muted);">Noch kein Stopp hinzugefügt.</div>';
+    }
+    function openMapsForCurrentInput() {
+      const q = document.getElementById('stopPlaceInput').value.trim() || 'Supermarkt Uelzen';
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    }
+
+    async function previewMultiStopRoute() {
+      const pending = document.getElementById('stopPlaceInput').value.trim();
+      if (pending) addStopToChain();
+      const origin = document.getElementById('stopOrigin').value.trim();
+      const dest = document.getElementById('stopDestination').value.trim();
+      if (!origin || !dest) return;
+      const wps = currentStopsChain.map(s => s.place);
+      if (cfg.gasUrl && navigator.onLine) {
+        try {
+          const url = `${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=calculateRoute&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&waypoints=${encodeURIComponent(JSON.stringify(wps))}`;
+          const res = await fetch(url); const d = await res.json();
+          if (d.ok) {
+            const kmRate = parseNum(d.kmRate || cfg.kmPauschale, 0.30);
+            const fee = Number((parseNum(d.distanceKm, 0) * kmRate).toFixed(2));
+            lastCalculatedRoute = Object.assign({}, d, { kmRate, travelFee: fee, waypoints: wps });
+            const box = document.getElementById('stopRoutePreview');
+            box.textContent = `🗺️ Gesamt: ${d.distanceKm} km · Pauschale (${kmRate.toFixed(2)} €/km): ${fmtEur(fee)}`;
+            box.style.display = 'block';
+            return;
+          }
+        } catch (_) {}
+      }
+      lastCalculatedRoute = { distanceKm: 0, travelFee: 0, startAddress: origin, endAddress: dest, waypoints: wps, mapsRouteUrl: '' };
+      const box = document.getElementById('stopRoutePreview');
+      box.textContent = '⚠️ Offline – Stopps gespeichert (KM nach Sync berechnet).';
+      box.style.display = 'block';
+    }
+
+    async function saveMultiStopTrip() {
+      await previewMultiStopRoute();
+      const stopsSummary = currentStopsChain.map(s => `[#${s.tag}] ${s.place}`).join(' → ');
+      const trip = {
+        id: 't_' + Date.now(),
+        date: document.getElementById('entryDate').value || todayDate(),
+        startTime: nowTime(),
+        endTime: nowTime(),
+        staff: activeStaff,
+        clientName: document.getElementById('entryClient').value || 'Mehrstopp-Fahrt',
+        tripType: 'Einkaufs-/Mehrstoppfahrt',
+        stopTag: currentStopsChain.map(s => s.tag).join(', '),
+        billable: true,
+        billableLabel: 'Ja',
+        startAddress: lastCalculatedRoute?.startAddress || document.getElementById('stopOrigin').value.trim(),
+        stopAddress: stopsSummary,
+        waypoints: currentStopsChain.map(s => s.place),
+        endAddress: lastCalculatedRoute?.endAddress || document.getElementById('stopDestination').value.trim(),
+        distanceKm: parseNum(lastCalculatedRoute?.distanceKm, 0),
+        kmRate: parseNum(lastCalculatedRoute?.kmRate || cfg.kmPauschale, 0.30),
+        travelFee: parseNum(lastCalculatedRoute?.travelFee, 0),
+        mapsRouteUrl: lastCalculatedRoute?.mapsRouteUrl || '',
+        notes: stopsSummary
+      };
+      trips.unshift(trip); saveJson(KEYS.trips, trips);
+      document.getElementById('entryDistanceKm').value = trip.distanceKm.toFixed(2);
+      document.getElementById('entryTravelFee').value = trip.travelFee.toFixed(2);
+      const badge = document.getElementById('entryStopsBadge');
+      badge.textContent = `🛒 Stopps: ${stopsSummary || 'Direktfahrt'} (${trip.distanceKm} km · ${fmtEur(trip.travelFee)})`;
+      badge.style.display = 'block';
+      const payload = { action: 'syncTrip', trip };
+      try { await postGas(payload); } catch (_) { enqueueAction(payload); }
+      closeShoppingStopModal();
+    }
+
     async function sha256Hex(str) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str||''))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join(''); }
     function initLockScreen() { const h = localStorage.getItem(KEYS.authHash), bio = localStorage.getItem(KEYS.bioCredId); document.getElementById('setupPassFields').style.display = h ? 'none' : 'block'; document.getElementById('loginPassFields').style.display = h ? 'block' : 'none'; document.getElementById('btnBiometricLogin').style.display = (h && bio && window.PublicKeyCredential) ? 'inline-flex' : 'none'; document.getElementById('lockOverlay').style.display = 'flex'; }
-    async function setupPassword() { const p1 = document.getElementById('setupPass1').value, p2 = document.getElementById('setupPass2').value; if (p1.length < 6 || p1 !== p2) { showNotice('lockMsg','⚠️ Passwort prüfen.',true); return; } localStorage.setItem(KEYS.authHash, await sha256Hex(p1)); document.getElementById('lockOverlay').style.display = 'none'; mandatorySync('Login'); }
-    async function unlockWithPassword() { const p = document.getElementById('loginPass').value; if ((await sha256Hex(p)) !== localStorage.getItem(KEYS.authHash)) { showNotice('lockMsg','⚠️ Falsches Passwort.',true); return; } document.getElementById('loginPass').value=''; document.getElementById('lockOverlay').style.display='none'; mandatorySync('Login'); }
-    async function registerBiometrics() { if (!window.PublicKeyCredential) return; try { const cred = await navigator.credentials.create({ publicKey:{ challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:'PhiLina'}, user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'philina@gbr.local',displayName:'PhiLina GbR'}, pubKeyCredParams:[{alg:-7,type:'public-key'}], authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}, timeout:60000 } }); localStorage.setItem(KEYS.bioCredId, Array.from(new Uint8Array(cred.rawId)).map(b=>b.toString(16).padStart(2,'0')).join('')); showNotice('syncMsg','✅ Face ID aktiv.',false); } catch (e) { showNotice('syncMsg','⚠️ Biometrie abgebrochen/nicht erlaubt.',true); } }
-    async function unlockWithBiometrics() { const hex = localStorage.getItem(KEYS.bioCredId); if (!hex) return; try { const bytes = new Uint8Array(hex.match(/.{1,2}/g).map(h=>parseInt(h,16))); await navigator.credentials.get({ publicKey:{ challenge:crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{id:bytes,type:'public-key'}], userVerification:'required', timeout:60000 } }); document.getElementById('lockOverlay').style.display='none'; mandatorySync('Login'); } catch (_) { showNotice('lockMsg','⚠️ Abgebrochen.',true); } }
+    async function setupPassword() { const p1 = document.getElementById('setupPass1').value, p2 = document.getElementById('setupPass2').value; if (p1.length < 6 || p1 !== p2) { showNotice('lockMsg','⚠️ Passwort prüfen.',true); return; } localStorage.setItem(KEYS.authHash, await sha256Hex(p1)); document.getElementById('lockOverlay').style.display = 'none'; mandatorySync(); }
+    async function unlockWithPassword() { const p = document.getElementById('loginPass').value; if ((await sha256Hex(p)) !== localStorage.getItem(KEYS.authHash)) { showNotice('lockMsg','⚠️ Falsches Passwort.',true); return; } document.getElementById('loginPass').value=''; document.getElementById('lockOverlay').style.display='none'; mandatorySync(); }
+    async function registerBiometrics() { if (!window.PublicKeyCredential) return; try { const cred = await navigator.credentials.create({ publicKey:{ challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:'PhiLina'}, user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'philina@gbr.local',displayName:'PhiLina GbR'}, pubKeyCredParams:[{alg:-7,type:'public-key'}], authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}, timeout:60000 } }); localStorage.setItem(KEYS.bioCredId, Array.from(new Uint8Array(cred.rawId)).map(b=>b.toString(16).padStart(2,'0')).join('')); showNotice('syncMsg','✅ Face ID aktiv.',false); } catch (_) { showNotice('syncMsg','⚠️ Biometrie abgebrochen/nicht erlaubt.',true); } }
+    async function unlockWithBiometrics() { const hex = localStorage.getItem(KEYS.bioCredId); if (!hex) return; try { const bytes = new Uint8Array(hex.match(/.{1,2}/g).map(h=>parseInt(h,16))); await navigator.credentials.get({ publicKey:{ challenge:crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{id:bytes,type:'public-key'}], userVerification:'required', timeout:60000 } }); document.getElementById('lockOverlay').style.display='none'; mandatorySync(); } catch (_) { showNotice('lockMsg','⚠️ Abgebrochen.',true); } }
     function lockApp() { initLockScreen(); }
     async function changePasswordPrompt() { const cur = prompt('Aktuelles Passwort:'); if (cur === null || (await sha256Hex(cur)) !== localStorage.getItem(KEYS.authHash)) return; const next = prompt('Neues Passwort (min. 6):'); if (!next || next.length < 6) return; localStorage.setItem(KEYS.authHash, await sha256Hex(next)); showNotice('syncMsg','✅ Geändert.',false); }
 
@@ -368,13 +535,16 @@
       cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim();
       cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen';
       cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim();
+      cfg.kmPauschale = parseNum(document.getElementById('cfgKmRate').value, 0.30);
       saveJson(KEYS.cfg, cfg);
       if (!cfg.gasUrl || !navigator.onLine) { setCloudUi(false,'Offline'); return; }
       try {
         const res = await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);
         const d = await res.json(); if (!d.ok) throw new Error(d.error);
+        if (d.settings?.kmPauschale) { cfg.kmPauschale = parseNum(d.settings.kmPauschale, 0.30); document.getElementById('cfgKmRate').value = cfg.kmPauschale; }
         if (Array.isArray(d.clients) && d.clients.length) { clients = d.clients; saveJson(KEYS.clients, clients); }
         if (Array.isArray(d.entries)) { entries = d.entries; saveJson(KEYS.entries, entries); }
+        if (Array.isArray(d.trips)) { trips = d.trips; saveJson(KEYS.trips, trips); }
         if (Array.isArray(d.calendarEvents)) { calendarEvents = d.calendarEvents; renderCalendarEvents(); }
         renderClients(); renderBudgetPlanner();
         if (Array.isArray(d.tourChanges)) checkAndShowTourChanges(d.tourChanges);
@@ -382,7 +552,7 @@
       } catch (_) { setCloudUi(false,'Offline'); }
     }
 
-    async function mandatorySync(phase) {
+    async function mandatorySync() {
       if (!cfg.gasUrl || !navigator.onLine) { setCloudUi(false,'Offline'); return; }
       try { await Promise.race([ (async () => { await flushQueue(false); await connectAndSync(); })(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000)) ]); } catch (_) {}
     }
@@ -401,15 +571,24 @@
     function isEventDone(ev) { return !!(ev?.id && doneEventIds.includes(String(ev.id))); }
     function setCalendarFilter(f) { currentFilter=f; document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(b=>b.classList.toggle('active',b.dataset.filter===f)); renderCalendarEvents(); }
     function renderCalendarEvents() { const list = document.getElementById('upcomingCalendarList'); const open = calendarEvents.filter(ev => !isEventDone(ev) && (currentFilter==='Alle' || String(ev.calendarName||'Philipp').toLowerCase()===currentFilter.toLowerCase())); list.innerHTML = open.length ? open.map(ev => `<div class="todo-item" onclick="openShiftDetail(${calendarEvents.indexOf(ev)})"><strong>${escapeHtml(ev.title)}</strong><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(fmtDateDE(ev.date))} · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} · ${escapeHtml(ev.calendarName||'Philipp')}</div></div>`).join('') : '<p style="color:var(--muted);">Keine offenen Einsätze.</p>'; }
-    function openShiftDetail(idx) { const ev = calendarEvents[idx]; if (!ev) return; currentEvent=ev; currentEntryId='e_'+(ev.id||Date.now()); document.getElementById('detailTitle').textContent=ev.title; document.getElementById('detailSubtitle').textContent=`${fmtDateDE(ev.date)} · ${ev.startTime}–${ev.endTime}`; document.getElementById('entryDate').value=ev.date||todayDate(); document.getElementById('entryStart').value=ev.startTime||''; document.getElementById('entryEnd').value=ev.endTime||''; document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(()=>{ sigPad.resize(); setGbrSignerMode(gbrSignerMode); }); }
-    function openUnplannedShift() { currentEvent=null; currentEntryId='e_'+Date.now(); document.getElementById('detailTitle').textContent='Ungeplanter Einsatz'; document.getElementById('entryDate').value=todayDate(); document.getElementById('entryStart').value=nowTime(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(()=>{ sigPad.resize(); setGbrSignerMode(gbrSignerMode); }); }
+    function openShiftDetail(idx) {
+      const ev = calendarEvents[idx]; if (!ev) return; currentEvent=ev; currentEntryId='e_'+(ev.id||Date.now()); currentStopsChain=[]; lastCalculatedRoute=null;
+      document.getElementById('entryStopsBadge').style.display='none';
+      document.getElementById('detailTitle').textContent=ev.title; document.getElementById('detailSubtitle').textContent=`${fmtDateDE(ev.date)} · ${ev.startTime}–${ev.endTime}`;
+      document.getElementById('entryDate').value=ev.date||todayDate(); document.getElementById('entryStart').value=ev.startTime||''; document.getElementById('entryEnd').value=ev.endTime||'';
+      document.getElementById('entryStartAddr').value = getLastDestinationAddress();
+      document.getElementById('entryEndAddr').value = ev.location || '';
+      document.getElementById('entryDistanceKm').value = 0; document.getElementById('entryTravelFee').value = '0.00';
+      document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(()=>{ sigPad.resize(); setGbrSignerMode(gbrSignerMode); });
+    }
+    function openUnplannedShift() { currentEvent=null; currentEntryId='e_'+Date.now(); currentStopsChain=[]; lastCalculatedRoute=null; document.getElementById('entryStopsBadge').style.display='none'; document.getElementById('detailTitle').textContent='Ungeplanter Einsatz'; document.getElementById('entryDate').value=todayDate(); document.getElementById('entryStart').value=nowTime(); document.getElementById('entryStartAddr').value = getLastDestinationAddress(); document.getElementById('entryEndAddr').value = ''; document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(()=>{ sigPad.resize(); setGbrSignerMode(gbrSignerMode); }); }
     function closeShiftDetail() { document.getElementById('shiftDetailOverlay').classList.remove('open'); }
     function selectStaff(btn) { activeStaff=btn.dataset.staff; document.querySelectorAll('#staffChips .staff-chip').forEach(b=>b.classList.toggle('active',b.dataset.staff===activeStaff)); }
     function reopenActiveShift() { const s = loadJson(KEYS.activeShift,null); if (!s?.running) return; currentEvent=s.event; currentEntryId=s.entryId; timerRunning=true; timerStartMs=s.startMs; pausedTotalMs=s.pausedTotalMs||0; document.getElementById('shiftTimerPanel').style.display='block'; document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval=setInterval(renderClock,500); renderClock(); }
 
     async function startShiftTimer() {
       if (timerRunning) return;
-      await mandatorySync('Vor Einsatz');
+      await mandatorySync();
       timerRunning=true; timerPaused=false; timerStartMs=Date.now(); pauseStartMs=null; pausedTotalMs=0;
       document.getElementById('btnStartShift').disabled=true; document.getElementById('shiftTimerPanel').style.display='block';
       document.getElementById('entryDate').value=todayDate(); document.getElementById('entryStart').value=nowTime();
@@ -421,6 +600,8 @@
 
     async function saveEntry() {
       const netMin = parseNum(document.getElementById('entryNetMinutes').value,0), rate = parseNum(document.getElementById('entryRate').value,35.50);
+      const distKm = parseNum(document.getElementById('entryDistanceKm').value,0), travelFee = parseNum(document.getElementById('entryTravelFee').value, distKm * parseNum(cfg.kmPauschale,0.30));
+      const stopsSummary = currentStopsChain.map(s => `[#${s.tag}] ${s.place}`).join(' → ');
       const signedAt = new Date().toISOString(), signerName = document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value;
       const entry = {
         id: currentEntryId || ('e_'+Date.now()),
@@ -431,7 +612,13 @@
         durationMinutes: netMin,
         pauseMinutes: parseNum(document.getElementById('entryPauseMinutes').value,0),
         hoursDecimal: Number((netMin/60).toFixed(2)),
-        totalAmount: Number(((netMin/60)*rate).toFixed(2)),
+        startAddress: document.getElementById('entryStartAddr').value.trim(),
+        stopsSummary,
+        endAddress: document.getElementById('entryEndAddr').value.trim(),
+        distanceKm: distKm,
+        travelFee: Number(travelFee.toFixed(2)),
+        mapsRouteUrl: lastCalculatedRoute?.mapsRouteUrl || '',
+        totalAmount: Number(((netMin/60)*rate + travelFee).toFixed(2)),
         clientName: document.getElementById('entryClient').value,
         staff: activeStaff,
         tandem: activeStaff.includes('Tandem'),
@@ -447,21 +634,44 @@
       entry.signatureHash = await sha256Hex(JSON.stringify({ id:entry.id, date:entry.date, clientName:entry.clientName, durationMinutes:entry.durationMinutes, gbrSignerMode, signedAt }));
       entries.unshift(entry); saveJson(KEYS.entries,entries);
       if (currentEvent?.id) { doneEventIds = Array.from(new Set([...doneEventIds, String(currentEvent.id)])); saveJson(KEYS.doneIds,doneEventIds); }
-      sigPad.clear(); gbrSigPhilipp.clear(); gbrSigZhaki.clear();
+      sigPad.clear(); gbrSigPhilipp.clear(); gbrSigZhaki.clear(); currentStopsChain=[];
       const payload = { action:'syncEntry', entry, syncToCalendar:false };
       try { await postGas(payload); showNotice('entryMsg','✅ Gespeichert.',false); } catch (_) { enqueueAction(payload); showNotice('entryMsg','⚠️ Offline gespeichert.',true); }
-      await mandatorySync('Nach Einsatz');
+      await mandatorySync();
       renderCalendarEvents(); renderBudgetPlanner();
     }
 
-    function openNewClientForm() { editingClientIndex=-1; document.getElementById('newClientForm').style.display='block'; }
+    function openNewClientForm() { document.getElementById('newClientForm').style.display='block'; }
     function closeClientForm() { document.getElementById('newClientForm').style.display='none'; }
     async function saveClientForm() { const name = document.getElementById('newClientName').value.trim(); if (!name) return; const client = { id:'c_'+Date.now(), name, careGrade:parseNum(document.getElementById('newClientPG').value,2), address:document.getElementById('newClientAddr').value.trim(), phone:document.getElementById('newClientPhone').value.trim(), insuranceName:document.getElementById('newClientInsurance').value.trim(), keyNumber:document.getElementById('newClientKeyNumber').value.trim(), hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50) }; clients.unshift(client); saveJson(KEYS.clients,clients); renderClients(); closeClientForm(); const payload={action:'syncClient',client}; try{await postGas(payload);}catch(_){enqueueAction(payload);} }
     function renderClients() { ['entryClient','docClient'].forEach(id=>{const sel=document.getElementById(id),prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev)sel.value=prev;}); const q=(document.getElementById('clientSearch').value||'').toLowerCase(); const list=clients.filter(c=>!q||String(c.name).toLowerCase().includes(q)); document.getElementById('clientsList').innerHTML=list.map(c=>`<div class="client-card"><strong>${escapeHtml(c.name)}</strong> · PG ${escapeHtml(c.careGrade||0)} · ${fmtEur(c.hourlyRate||35.50)}/Std.${c.keyNumber?` · 🔑 ${escapeHtml(c.keyNumber)}`:''}</div>`).join(''); }
 
-    function calcClientBudget(c, monthKey) { const rate=Math.max(0.01,parseNum(c.hourlyRate,35.50)), total=parseNum(c.careGrade,0)>=1?parseNum(cfg.entlastungsbetrag,131):0; const list=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase()&&String(e.date||'').startsWith(monthKey)); const spent=list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0); return { total, spent, remaining:total-spent, list }; }
-    function renderBudgetPlanner() { const m=document.getElementById('budgetMonth').value||currentMonth(), q=(document.getElementById('budgetSearch').value||'').toLowerCase(); const list=clients.filter(c=>!q||String(c.name).toLowerCase().includes(q)); document.getElementById('kasseClientList').innerHTML=list.map((c,i)=>{const b=calcClientBudget(c,m);return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong><button type="button" class="btn-mini" onclick="printClientStatement(${i})">📄 Nachweis</button></div><div style="font-size:.84rem;">Verbraucht: ${fmtEur(b.spent)} · Rest: ${fmtEur(b.remaining)}</div></div>`; }).join(''); }
-    function printClientStatement(i) { const c=clients[i]; if(!c) return; const m=document.getElementById('budgetMonth').value||currentMonth(), b=calcClientBudget(c,m); document.getElementById('printSheet').innerHTML=`<h2>PhiLina – Leistungsnachweis</h2><div>${escapeHtml(c.name)} · ${escapeHtml(m)}</div><table class="print-table"><thead><tr><th>Datum</th><th>Leistung</th><th>Min.</th><th>Betrag</th></tr></thead><tbody>${b.list.map(e=>`<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.serviceType||'Einsatz')}</td><td>${escapeHtml(e.durationMinutes||0)}</td><td>${fmtEur(e.totalAmount||0)}</td></tr>`).join('')||'<tr><td colspan="4">Keine Einsätze.</td></tr>'}</tbody></table><div class="print-sig-grid"><div class="print-sig-line">PhiLina GbR (App-Signatur, kein QES)</div><div class="print-sig-line">Kunde / Betreuer</div></div>`; document.body.classList.add('print-single-client'); window.print(); setTimeout(()=>document.body.classList.remove('print-single-client'),800); }
+    function calcClientBudget(c, monthKey) {
+      const rate = Math.max(0.01, parseNum(c.hourlyRate, 35.50));
+      const total = parseNum(c.careGrade, 0) >= 1 ? parseNum(cfg.entlastungsbetrag, 131) : 0;
+      const list = entries.filter(e => String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase() && String(e.date||'').startsWith(monthKey));
+      const spent = list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0);
+      const travelTotal = list.reduce((s,e)=>s+parseNum(e.travelFee,0),0);
+      const remaining = total - spent;
+      const rawPct = total > 0 ? (spent / total) * 100 : 0;
+      const spentPct = Math.min(100, Math.max(0, rawPct));
+      return { total, spent, travelTotal, remaining, remainingHours: remaining / rate, rawPct, spentPct, remPct: Math.max(0, 100 - spentPct), list };
+    }
+    function renderBudgetPlanner() {
+      const m = document.getElementById('budgetMonth').value || currentMonth();
+      const q = (document.getElementById('budgetSearch').value||'').toLowerCase();
+      const list = clients.filter(c=>!q||String(c.name).toLowerCase().includes(q));
+      document.getElementById('kasseClientList').innerHTML = list.map((c,i)=>{
+        const b = calcClientBudget(c,m), isOver = b.remaining < 0, pctText = `${b.rawPct.toFixed(1).replace('.',',')} %`;
+        return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong><button type="button" class="btn-mini" onclick="printClientStatement(${i})">📄 Nachweis</button></div><div style="font-size:.84rem;">Verbraucht: <strong style="color:#b91c1c;">${fmtEur(b.spent)}</strong> (inkl. Fahrtkosten ${fmtEur(b.travelTotal)}) · Rest: <strong>${fmtEur(b.remaining)}</strong> · ~${b.remainingHours.toFixed(1).replace('.',',')} Std.</div><div class="budget-row"><div class="budget-bar ${isOver?'over':''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver?0:b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div></div>`;
+      }).join('');
+    }
+    function printClientStatement(i) {
+      const c=clients[i]; if(!c) return; const m=document.getElementById('budgetMonth').value||currentMonth(), b=calcClientBudget(c,m);
+      const rows = b.list.map(e => `<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.serviceType||'Einsatz')}${e.stopsSummary?`<br><small>🛒 ${escapeHtml(e.stopsSummary)}</small>`:''}</td><td>${escapeHtml(e.durationMinutes||0)} Min.</td><td>${parseNum(e.distanceKm,0)>0?`${parseNum(e.distanceKm,0)} km (${fmtEur(e.travelFee||0)})`:'–'}</td><td>${fmtEur(e.totalAmount||0)}</td></tr>`).join('') || '<tr><td colspan="5">Keine Einsätze.</td></tr>';
+      document.getElementById('printSheet').innerHTML = `<h2>PhiLina – Leistungsnachweis</h2><div>${escapeHtml(c.name)} · PG ${escapeHtml(c.careGrade||0)} · ${escapeHtml(m)}</div><table class="print-table"><thead><tr><th>Datum</th><th>Leistung / Stopps</th><th>Dauer</th><th>Fahrtweg / Pauschale</th><th>Gesamt</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:10px;font-size:.9rem;"><strong>Summe Fahrtkosten:</strong> ${fmtEur(b.travelTotal)} · <strong>Gesamt verbraucht:</strong> ${fmtEur(b.spent)} · <strong>Restbudget:</strong> ${fmtEur(b.remaining)}</div><div class="print-sig-grid"><div class="print-sig-line">PhiLina GbR (App-Signatur, kein QES)</div><div class="print-sig-line">Kunde / Betreuer</div></div>`;
+      document.body.classList.add('print-single-client'); window.print(); setTimeout(()=>document.body.classList.remove('print-single-client'),800);
+    }
 
     function applyDocTemplate() { const c=clients.find(x=>x.name===document.getElementById('docClient').value); document.getElementById('docBody').value=`${document.getElementById('docType').value} – ${c?c.name:'[Kunde]'} (${document.getElementById('docDate').value||todayDate()})`; }
     async function saveClientDocument() { const clientName=document.getElementById('docClient').value; if(!clientName) return; const doc={clientName,docType:document.getElementById('docType').value,signerName:document.getElementById('docSignerName').value||clientName,date:document.getElementById('docDate').value||todayDate(),bodyText:document.getElementById('docBody').value,signatureDataUrl:docSigPad.getUrl()}; try{await postGas({action:'saveClientDocument',doc}); docSigPad.clear(); showNotice('docMsg','✅ Gespeichert.',false);}catch(e){showNotice('docMsg','⚠️ '+e.message,true);} }
@@ -476,7 +686,7 @@
     window.addEventListener('online', () => flushQueue(false));
 
     document.getElementById('budgetMonth').value=currentMonth(); document.getElementById('docDate').value=todayDate();
-    document.getElementById('cfgGasUrl').value=cfg.gasUrl||''; document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen'; document.getElementById('cfgHomeAddr').value=cfg.homeAddr||'';
+    document.getElementById('cfgGasUrl').value=cfg.gasUrl||''; document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen'; document.getElementById('cfgHomeAddr').value=cfg.homeAddr||''; document.getElementById('cfgKmRate').value=cfg.kmPauschale||0.30;
     updateQueueBadge(); renderClients(); renderCalendarEvents(); renderBudgetPlanner(); applyDocTemplate(); restoreWorkShiftIfAny(); reopenActiveShift(); initLockScreen();
   </script>
 </body>
