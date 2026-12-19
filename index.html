@@ -304,6 +304,21 @@
   </nav>
 
   <script>
+    const MONTH_NAMES_DE = [
+      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+      'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+    ];
+    function fmtMonthYearDE(monthKey) {
+      const [y, m] = String(monthKey || '').split('-').map(Number);
+      if (!y || !m || m < 1 || m > 12) return monthKey || '';
+      return `${MONTH_NAMES_DE[m - 1]} ${y}`;
+    }
+    function fmtDayMonthDE(isoDate) {
+      const [y, m, d] = String(isoDate || '').split('-').map(Number);
+      if (!y || !m || !d) return isoDate || '';
+      return `${String(d).padStart(2, '0')}. ${MONTH_NAMES_DE[m - 1]}`;
+    }
+
     const NDS_HOLIDAYS = new Set(['2026-01-01','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26','2027-01-01','2027-03-26','2027-03-29','2027-05-01','2027-05-06','2027-05-17','2027-10-03','2027-10-31','2027-12-25','2027-12-26']);
     const NDS_SCHOOL_VACATIONS = [['2026-10-12','2026-10-24'],['2026-12-23','2027-01-09'],['2027-02-01','2027-02-02'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-18'],['2027-07-08','2027-08-18'],['2027-10-16','2027-10-30']];
     function isNdsVacationOrHoliday(isoDate) { if (NDS_HOLIDAYS.has(isoDate)) return 'Feiertag (NDS)'; const d = new Date(isoDate + 'T12:00:00'); if (d.getDay()===0||d.getDay()===6) return 'Wochenende'; for (const [s,e] of NDS_SCHOOL_VACATIONS) if (isoDate>=s&&isoDate<=e) return 'Schulferien (NDS)'; return ''; }
@@ -391,7 +406,7 @@
         const dt = new Date(y, m - 1, d, 12, 0, 0);
         const dow = dt.getDay();
         if (dow >= 1 && dow <= 5) {
-          cur.push({ iso: `${monthKey}-${String(d).padStart(2,'0')}`, label: `${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}.${String(m).padStart(2,'0')}.` });
+          cur.push({ iso: `${monthKey}-${String(d).padStart(2,'0')}`, label: `${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m - 1]}` });
         }
         if (dow === 5 || d === last) {
           if (cur.length) { weeks.push({ idx: weeks.length + 1, key: `${monthKey}_w${weeks.length+1}`, days: cur }); cur = []; }
@@ -407,7 +422,7 @@
         const dt = new Date(y, m - 1, d, 12, 0, 0);
         if (dt.getDay() === 6) {
           const sun = new Date(y, m - 1, d + 1, 12, 0, 0);
-          sats.push({ n: sats.length + 1, text: `${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}.${String(sun.getMonth()+1).padStart(2,'0')}.` });
+          sats.push({ n: sats.length + 1, text: `${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}.` });
         }
       }
       return sats;
@@ -419,7 +434,7 @@
       box.innerHTML = weeks.map(w => {
         const val = weeklyPicks[w.key] || '';
         const opts = `<option value="">– bitte Tag wählen –</option>` + w.days.map(d => `<option value="${d.iso}" ${val===d.iso?'selected':''}>${d.label} (15:00–18:30)</option>`).join('');
-        return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong><div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:210px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`;
+        return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong><div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:220px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`;
       }).join('');
     }
     function setWeeklyPick(key, val) {
@@ -432,7 +447,9 @@
       const m = document.getElementById('veronikaMonth').value || nextMonthKey();
       const [y, mo] = m.split('-').map(Number);
       const dueDate = new Date(y, (mo - 2), 15);
-      document.getElementById('veronikaDueHint').textContent = `Fällig zum 15. des Vormonats (${dueDate.toLocaleDateString('de-DE')}) für ${m}.`;
+      const monthLabel = fmtMonthYearDE(m);
+      const dueLabel = `${dueDate.getDate()}. ${MONTH_NAMES_DE[dueDate.getMonth()]} ${dueDate.getFullYear()}`;
+      document.getElementById('veronikaDueHint').textContent = `Fällig zum 15. des Vormonats (${dueLabel}) für ${monthLabel}.`;
       const weeks = getWeeksInMonth(m);
       const missing = weeks.filter(w => !weeklyPicks[w.key]);
       const missBanner = document.getElementById('veronikaMissingBanner');
@@ -442,19 +459,20 @@
       } else missBanner.style.display = 'none';
 
       const wes = getWeekendsInMonth(m);
-      const withMe = wes.filter(w => w.n !== 3).map(w => w.text);
+      const monthName = MONTH_NAMES_DE[mo - 1] || '';
+      const withMe = wes.filter(w => w.n !== 3).map(w => `${w.text} ${monthName}`);
       const thirdWe = wes.find(w => w.n === 3);
       const pickedLines = weeks.map(w => {
         const iso = weeklyPicks[w.key];
         if (!iso) return `• Woche ${w.idx}: [BITTE TAG WÄHLEN] (15:00–18:30 Uhr)`;
         const d = new Date(iso + 'T12:00:00');
         const wd = ['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()];
-        return `• Woche ${w.idx}: ${wd}, ${fmtDateDE(iso)}, 15:00–18:30 Uhr`;
+        return `• Woche ${w.idx}: ${wd}, ${fmtDayMonthDE(iso)}, 15:00–18:30 Uhr`;
       });
 
       document.getElementById('veronikaMsgText').value =
-        `Hallo Veronika,\nhier die geplante Übersicht für Evelin im Monat ${m} gemäß Beschluss vom 14.12.2026:\n\n` +
-        `• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe ? ` (3. Wochenende ${thirdWe.text} ausgenommen)` : ''}.\n` +
+        `Hallo Veronika,\nhier die geplante Übersicht für Evelin im ${monthLabel} gemäß Beschluss vom 14.12.2026:\n\n` +
+        `• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe ? ` (3. Wochenende ${thirdWe.text} ${monthName} ausgenommen)` : ''}.\n` +
         `• Wöchentliche Termine (15:00–18:30 Uhr):\n${pickedLines.join('\n')}\n` +
         `• Reguläre Schulzeiten (Mo/Mi bis 11:55 Uhr, Di/Do/Fr bis 13:00 Uhr) bleiben wie gehabt.\n\nViele Grüße\nPhilipp`;
     }
