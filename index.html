@@ -95,8 +95,26 @@
     <div class="lock-card">
       <h2 style="margin:0 0 8px;color:var(--primary);">🔐 PhiLina Login</h2>
       <div id="setupPassFields" style="display:none;"><label for="setupPass1">🔑 Neues Passwort</label><input type="password" id="setupPass1" /><label for="setupPass2" style="margin-top:8px;">🔁 Wiederholen</label><input type="password" id="setupPass2" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="setupPassword()">✅ Speichern</button></div>
-      <div id="loginPassFields"><label for="loginPass">🔑 Passwort</label><input type="password" id="loginPass" onkeydown="if(event.key==='Enter') unlockWithPassword();" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockWithPassword()">🔓 Entsperren</button><button type="button" id="btnBiometricLogin" class="btn-outline" style="width:100%;margin-top:8px;display:none;" onclick="unlockWithBiometrics()">🪪 Face ID</button></div>
+      <div id="loginPassFields"><label for="loginPass">🔑 Passwort</label><input type="password" id="loginPass" onkeydown="if(event.key==='Enter') unlockWithPassword();" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockWithPassword()">🔓 Entsperren</button><button type="button" id="btnBiometricLogin" class="btn-outline" style="width:100%;margin-top:8px;display:none;" onclick="unlockWithBiometrics()">🪪 Face ID / Fingerabdruck</button></div>
       <div id="lockMsg" class="warn-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Lösch-Sperre: Fingerabdruck/Face ID + Passwort -->
+  <div id="deleteAuthModal" class="modal-backdrop" style="z-index:260;">
+    <div class="modal-card" style="border:2px solid var(--rose-border);">
+      <div class="card-header"><h3 class="card-title" style="color:var(--rose-text);">🗑️ Kundendaten löschen – Freigabe</h3><button type="button" class="btn-mini" onclick="closeDeleteAuthModal()">✖</button></div>
+      <div id="deleteAuthTargetText" style="font-size:.88rem;margin-bottom:10px;"></div>
+      <button type="button" id="btnDeleteBio" class="btn-primary" style="width:100%;display:none;" onclick="confirmDeleteWithBiometrics()">🪪 Mit Fingerabdruck / Face ID löschen</button>
+      <div style="margin-top:10px;">
+        <label for="deleteAuthPass">🔑 Passwort-Bestätigung</label>
+        <input type="password" id="deleteAuthPass" onkeydown="if(event.key==='Enter') confirmDeleteWithPassword();" placeholder="Passwort eingeben …" />
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn-danger" style="flex:1;" onclick="confirmDeleteWithPassword()">🗑️ Endgültig löschen</button>
+        <button type="button" class="btn-outline" onclick="closeDeleteAuthModal()">Abbrechen</button>
+      </div>
+      <div id="deleteAuthMsg" class="warn-banner" style="display:none;"></div>
     </div>
   </div>
 
@@ -126,7 +144,7 @@
       <div id="stmtGbrPhilippBox" class="sig-box"><div class="sig-header"><label style="margin:0;">Philipp Kath (GbR)</label><div class="sig-actions"><button type="button" class="btn-mini js-sig-lock" data-pad="stmtSigPhilipp">🔓 Freigeben</button><button type="button" class="btn-mini" onclick="stmtSigPhilipp.clear()">🗑️</button></div></div><div class="sig-canvas-wrap" id="stmtSigPhilippWrap"><div class="sig-lock-overlay" onclick="stmtSigPhilipp.unlock()"><strong>🔒 Gesperrt</strong><span>Zum Unterschreiben tippen</span></div><canvas id="stmtSigPhilippCanvas"></canvas></div></div>
       <div id="stmtGbrZhakiBox" class="sig-box" style="display:none;"><div class="sig-header"><label style="margin:0;">Zhaklina Pavlovska-Mitreva (GbR)</label><div class="sig-actions"><button type="button" class="btn-mini js-sig-lock" data-pad="stmtSigZhaki">🔓 Freigeben</button><button type="button" class="btn-mini" onclick="stmtSigZhaki.clear()">🗑️</button></div></div><div class="sig-canvas-wrap" id="stmtSigZhakiWrap"><div class="sig-lock-overlay" onclick="stmtSigZhaki.unlock()"><strong>🔒 Gesperrt</strong><span>Zum Unterschreiben tippen</span></div><canvas id="stmtSigZhakiCanvas"></canvas></div></div>
       <div class="sig-box"><div class="sig-header"><input id="stmtClientSignerName" placeholder="Kunde / Betreuer" style="max-width:300px;" /><div class="sig-actions"><button type="button" class="btn-mini js-sig-lock" data-pad="stmtSigClient">🔓 Freigeben</button><button type="button" class="btn-mini" onclick="stmtSigClient.clear()">🗑️</button></div></div><div class="sig-canvas-wrap" id="stmtSigClientWrap"><div class="sig-lock-overlay" onclick="stmtSigClient.unlock()"><strong>🔒 Gesperrt</strong><span>Zum Unterschreiben tippen</span></div><canvas id="stmtSigClientCanvas"></canvas></div></div>
-      <div class="row-2"><button type="button" class="btn-outline" onclick="printStatementWithModalSigs()">🖨️ Drucken</button><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, saveStatementPdfToDrive)">☁️ PDF im Drive speichern</button></div>
+      <div class="row-2"><button type="button" class="btn-outline" onclick="printStatementWithModalSigs()">🖨️ Drucken</button><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, saveStatementPdfToDrive)">☁️ Im Drive archivieren</button></div>
       <div id="stmtMsg" class="ok-banner" style="display:none;"></div>
     </div>
   </div>
@@ -255,7 +273,7 @@
 
     <section id="tab-vertraege" class="tab-panel">
       <div class="card">
-        <div class="card-header"><h2 class="card-title">📄 Verträge (PDF im Drive)</h2><span class="pill-tag">App-Signatur (kein QES)</span></div>
+        <div class="card-header"><h2 class="card-title">📄 Verträge (Archiv im Drive)</h2><span class="pill-tag">App-Signatur (kein QES)</span></div>
         <div class="grid-2">
           <div><label for="docClient">Kunde</label><select id="docClient" onchange="onDocClientChange()"><option value="">– wählen –</option></select></div>
           <div><label for="docType">Vorlage</label><select id="docType" onchange="applyDocTemplate()"><option value="Betreuungsvertrag">Betreuungsvertrag</option><option value="Datenschutz_DSGVO">DSGVO-Einwilligung</option><option value="Schluesseluebergabe">Schlüsselübergabe</option></select></div>
@@ -270,7 +288,7 @@
           <div id="docGbrZhakiBox" style="display:none;margin-top:8px;"><div class="sig-header"><label style="margin:0;">Zhaklina Pavlovska-Mitreva</label><div class="sig-actions"><button type="button" class="btn-mini js-sig-lock" data-pad="docGbrZhaki">🔓 Freigeben</button><button type="button" class="btn-mini" onclick="docGbrZhaki.clear()">🗑️</button></div></div><div class="sig-canvas-wrap" id="docGbrZhakiWrap"><div class="sig-lock-overlay" onclick="docGbrZhaki.unlock()"><strong>🔒 Gesperrt</strong><span>Zum Unterschreiben tippen</span></div><canvas id="docGbrZhakiCanvas"></canvas></div></div>
         </div>
         <div class="sig-box"><div class="sig-header"><label style="margin:0;">✍️ Kunde / Betreuer / Angehöriger</label><div class="sig-actions"><button type="button" class="btn-mini js-sig-lock" data-pad="docSigPad">🔓 Freigeben</button><button type="button" class="btn-mini" onclick="docSigPad.clear()">🗑️</button></div></div><div class="sig-canvas-wrap" id="docSigWrap"><div class="sig-lock-overlay" onclick="docSigPad.unlock()"><strong>🔒 Gesperrt</strong><span>Zum Unterschreiben tippen</span></div><canvas id="docSignatureCanvas"></canvas></div></div>
-        <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, saveClientDocument)">☁️ Als PDF im Drive speichern</button><button type="button" class="btn-outline" onclick="exportDocForExternalQes()">🏛️ QES-Export</button></div>
+        <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, saveClientDocument)">☁️ Im Drive archivieren</button><button type="button" class="btn-outline" onclick="exportDocForExternalQes()">🏛️ QES-Export</button></div>
         <div id="docMsg" class="ok-banner" style="display:none;"></div>
       </div>
     </section>
@@ -293,7 +311,7 @@
           <div><label for="schFri">Fr (Unterrichtsende)</label><input type="time" id="schFri" value="13:00" /></div>
         </div>
         <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, connectAndSync)">🔄 Sync &amp; Plan speichern</button><button type="button" class="btn-outline" onclick="guardClick(this, () => flushQueue(true))">📤 Senden</button></div>
-        <div class="row-2"><button type="button" class="btn-outline" onclick="registerBiometrics()">🪪 Face ID</button><button type="button" class="btn-outline" onclick="changePasswordPrompt()">🔑 Passwort</button></div>
+        <div class="row-2"><button type="button" class="btn-outline" onclick="registerBiometrics()">🪪 Face ID / Fingerabdruck</button><button type="button" class="btn-outline" onclick="changePasswordPrompt()">🔑 Passwort</button></div>
         <div id="syncMsg" class="ok-banner" style="display:none;"></div>
       </div>
     </section>
@@ -332,20 +350,9 @@
   </nav>
 
   <script>
-    const MONTH_NAMES_DE = [
-      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
-      'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
-    ];
-    function fmtMonthYearDE(monthKey) {
-      const [y, m] = String(monthKey || '').split('-').map(Number);
-      if (!y || !m || m < 1 || m > 12) return monthKey || '';
-      return `${MONTH_NAMES_DE[m - 1]} ${y}`;
-    }
-    function fmtDayMonthDE(isoDate) {
-      const [y, m, d] = String(isoDate || '').split('-').map(Number);
-      if (!y || !m || !d) return isoDate || '';
-      return `${String(d).padStart(2, '0')}. ${MONTH_NAMES_DE[m - 1]}`;
-    }
+    const MONTH_NAMES_DE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    function fmtMonthYearDE(monthKey) { const [y,m]=String(monthKey||'').split('-').map(Number); return (!y||!m||m<1||m>12)?(monthKey||''):`${MONTH_NAMES_DE[m-1]} ${y}`; }
+    function fmtDayMonthDE(isoDate) { const [y,m,d]=String(isoDate||'').split('-').map(Number); return (!y||!m||!d)?(isoDate||''):`${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m-1]}`; }
 
     const NDS_HOLIDAYS = new Set(['2026-01-01','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26','2027-01-01','2027-03-26','2027-03-29','2027-05-01','2027-05-06','2027-05-17','2027-10-03','2027-10-31','2027-12-25','2027-12-26']);
     const NDS_SCHOOL_VACATIONS = [['2026-10-12','2026-10-24'],['2026-12-23','2027-01-09'],['2027-02-01','2027-02-02'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-18'],['2027-07-08','2027-08-18'],['2027-10-16','2027-10-30']];
@@ -355,6 +362,7 @@
     const WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1';
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {});
+    let pendingDeleteClientId = null;
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
@@ -424,130 +432,21 @@
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
-    function getWeeksInMonth(monthKey) {
-      const [y, m] = monthKey.split('-').map(Number);
-      const last = new Date(y, m, 0).getDate();
-      const weeks = [];
-      let cur = [];
-      for (let d = 1; d <= last; d++) {
-        const dt = new Date(y, m - 1, d, 12, 0, 0);
-        const dow = dt.getDay();
-        if (dow >= 1 && dow <= 5) {
-          cur.push({ iso: `${monthKey}-${String(d).padStart(2,'0')}`, label: `${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m - 1]}` });
-        }
-        if (dow === 5 || d === last) {
-          if (cur.length) { weeks.push({ idx: weeks.length + 1, key: `${monthKey}_w${weeks.length+1}`, days: cur }); cur = []; }
-        }
-      }
-      return weeks;
-    }
-    function getWeekendsInMonth(monthKey) {
-      const [y, m] = monthKey.split('-').map(Number);
-      const last = new Date(y, m, 0).getDate();
-      const sats = [];
-      for (let d = 1; d <= last; d++) {
-        const dt = new Date(y, m - 1, d, 12, 0, 0);
-        if (dt.getDay() === 6) {
-          const sun = new Date(y, m - 1, d + 1, 12, 0, 0);
-          const m1 = MONTH_NAMES_DE[m - 1];
-          const m2 = MONTH_NAMES_DE[sun.getMonth()];
-          const rangeText = m1 === m2
-            ? `${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`
-            : `${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`;
-          sats.push({ n: sats.length + 1, text: rangeText });
-        }
-      }
-      return sats;
-    }
-    function renderEvelinWeekSelectors() {
-      const m = document.getElementById('veronikaMonth').value || nextMonthKey();
-      const weeks = getWeeksInMonth(m);
-      const box = document.getElementById('veronikaWeeksContainer');
-      box.innerHTML = weeks.map(w => {
-        const val = weeklyPicks[w.key] || '';
-        const opts = `<option value="">– bitte Tag wählen –</option>` + w.days.map(d => `<option value="${d.iso}" ${val===d.iso?'selected':''}>${d.label} (15:00–18:30)</option>`).join('');
-        return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong><div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:220px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`;
-      }).join('');
-    }
-    function setWeeklyPick(key, val) {
-      if (val) weeklyPicks[key] = val; else delete weeklyPicks[key];
-      saveJson(WEEKLY_PICKS_KEY, weeklyPicks);
-      renderEvelinWeekSelectors();
-      buildVeronikaMessage();
-    }
-    function buildVeronikaMessage() {
-      const m = document.getElementById('veronikaMonth').value || nextMonthKey();
-      const [y, mo] = m.split('-').map(Number);
-      const dueDate = new Date(y, mo - 2, 15, 12, 0, 0);
-      const monthLabel = fmtMonthYearDE(m);
-      const dueLabel = `${dueDate.getDate()}. ${MONTH_NAMES_DE[dueDate.getMonth()]} ${dueDate.getFullYear()}`;
-      document.getElementById('veronikaDueHint').textContent = `Fällig zum 15. des Vormonats (${dueLabel}) für ${monthLabel}.`;
-      const weeks = getWeeksInMonth(m);
-      const missing = weeks.filter(w => !weeklyPicks[w.key]);
-      const missBanner = document.getElementById('veronikaMissingBanner');
-      if (missing.length) {
-        missBanner.textContent = `⚠️ Achtung: In ${missing.map(w => 'Woche ' + w.idx).join(', ')} fehlt noch der 15:00–18:30-Uhr-Tag! Bitte vor dem Kopieren auswählen.`;
-        missBanner.style.display = 'block';
-      } else missBanner.style.display = 'none';
+    function getWeeksInMonth(monthKey) { const [y,m]=monthKey.split('-').map(Number); const last=new Date(y,m,0).getDate(); const weeks=[]; let cur=[]; for(let d=1;d<=last;d++){ const dt=new Date(y,m-1,d,12,0,0); const dow=dt.getDay(); if(dow>=1&&dow<=5) cur.push({iso:`${monthKey}-${String(d).padStart(2,'0')}`,label:`${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m-1]}`}); if(dow===5||d===last){ if(cur.length){ weeks.push({idx:weeks.length+1,key:`${monthKey}_w${weeks.length+1}`,days:cur}); cur=[]; } } } return weeks; }
+    function getWeekendsInMonth(monthKey) { const [y,m]=monthKey.split('-').map(Number); const last=new Date(y,m,0).getDate(); const sats=[]; for(let d=1;d<=last;d++){ const dt=new Date(y,m-1,d,12,0,0); if(dt.getDay()===6){ const sun=new Date(y,m-1,d+1,12,0,0); const m1=MONTH_NAMES_DE[m-1],m2=MONTH_NAMES_DE[sun.getMonth()]; sats.push({n:sats.length+1,text:m1===m2?`${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`:`${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`}); } } return sats; }
+    function renderEvelinWeekSelectors() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const weeks=getWeeksInMonth(m); document.getElementById('veronikaWeeksContainer').innerHTML=weeks.map(w=>{ const val=weeklyPicks[w.key]||''; const opts=`<option value="">– bitte Tag wählen –</option>`+w.days.map(d=>`<option value="${d.iso}" ${val===d.iso?'selected':''}>${d.label} (15:00–18:30)</option>`).join(''); return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong><div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:220px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`; }).join(''); }
+    function setWeeklyPick(key, val) { if(val) weeklyPicks[key]=val; else delete weeklyPicks[key]; saveJson(WEEKLY_PICKS_KEY, weeklyPicks); renderEvelinWeekSelectors(); buildVeronikaMessage(); }
+    function buildVeronikaMessage() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const [y,mo]=m.split('-').map(Number); const dueDate=new Date(y,mo-2,15,12,0,0); const monthLabel=fmtMonthYearDE(m); const dueLabel=`${dueDate.getDate()}. ${MONTH_NAMES_DE[dueDate.getMonth()]} ${dueDate.getFullYear()}`; document.getElementById('veronikaDueHint').textContent=`Fällig zum 15. des Vormonats (${dueLabel}) für ${monthLabel}.`; const weeks=getWeeksInMonth(m); const missing=weeks.filter(w=>!weeklyPicks[w.key]); const missBanner=document.getElementById('veronikaMissingBanner'); if(missing.length){ missBanner.textContent=`⚠️ Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch der 15:00–18:30-Uhr-Tag! Bitte vor dem Kopieren auswählen.`; missBanner.style.display='block'; } else missBanner.style.display='none'; const wes=getWeekendsInMonth(m); const withMe=wes.filter(w=>w.n!==3).map(w=>w.text); const thirdWe=wes.find(w=>w.n===3); const pickedLines=weeks.map(w=>{ const iso=weeklyPicks[w.key]; if(!iso) return `• Woche ${w.idx}: [BITTE TAG WÄHLEN] (15:00–18:30 Uhr)`; const d=new Date(iso+'T12:00:00'); return `• Woche ${w.idx}: ${['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]}, ${fmtDayMonthDE(iso)}, 15:00–18:30 Uhr`; }); document.getElementById('veronikaMsgText').value=`Hallo Veronika,\nhier die geplante Übersicht für Evelin im ${monthLabel} gemäß Beschluss vom 14.12.2026:\n\n• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe?` (3. Wochenende ${thirdWe.text} ausgenommen)`:''}.\n• Wöchentliche Termine (15:00–18:30 Uhr):\n${pickedLines.join('\n')}\n• Reguläre Schulzeiten (Mo/Mi bis 11:55 Uhr, Di/Do/Fr bis 13:00 Uhr) bleiben wie gehabt.\n\nViele Grüße\nPhilipp`; }
+    async function copyVeronikaMessage() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const missing=getWeeksInMonth(m).filter(w=>!weeklyPicks[w.key]); if(missing.length&&!confirm(`Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag (15:00–18:30). Trotzdem kopieren?`))return; try{await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value);showNotice('veronikaCopyMsg','✅ Text kopiert – einfach in WhatsApp einfügen.',false);}catch(_){showNotice('veronikaCopyMsg','⚠️ Bitte Text manuell markieren & kopieren.',true);} }
+    async function syncEvelinWeeklyToCalendar() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(); const weeks=getWeeksInMonth(m); const missing=weeks.filter(w=>!weeklyPicks[w.key]); const dates=weeks.map(w=>weeklyPicks[w.key]).filter(Boolean); if(!dates.length){showNotice('veronikaCopyMsg','⚠️ Bitte zuerst mindestens einen Tag auswählen.',true);return;} if(missing.length&&!confirm(`In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag. Nur die ${dates.length} gewählten Tage übernehmen?`))return; if(demoMode){showNotice('veronikaCopyMsg',`🧪 Demo-Modus: ${dates.length} Tag(e) geprüft, aber NICHT an Google Kalender übertragen. Deaktiviere den Demo-Modus für die echte Übertragung.`,false);return;} if(!cfg.gasUrl||!navigator.onLine){showNotice('veronikaCopyMsg','⚠️ Keine Internet-/Cloud-Verbindung. Bitte zuerst online verbinden.',true);return;} try{const res=await postGas({action:'syncEvelinWeeklyPicks',monthKey:m,dates});showNotice('veronikaCopyMsg',`✅ Evelin-Kalender aktualisiert: ${res.created} neu angelegt, ${res.skipped} bereits vorhanden.`,false);await mandatorySync();}catch(e){showNotice('veronikaCopyMsg','⚠️ Fehler beim Übertragen: '+e.message,true);} }
 
-      const wes = getWeekendsInMonth(m);
-      const withMe = wes.filter(w => w.n !== 3).map(w => w.text);
-      const thirdWe = wes.find(w => w.n === 3);
-      const pickedLines = weeks.map(w => {
-        const iso = weeklyPicks[w.key];
-        if (!iso) return `• Woche ${w.idx}: [BITTE TAG WÄHLEN] (15:00–18:30 Uhr)`;
-        const d = new Date(iso + 'T12:00:00');
-        const wd = ['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()];
-        return `• Woche ${w.idx}: ${wd}, ${fmtDayMonthDE(iso)}, 15:00–18:30 Uhr`;
-      });
-
-      document.getElementById('veronikaMsgText').value =
-        `Hallo Veronika,\nhier die geplante Übersicht für Evelin im ${monthLabel} gemäß Beschluss vom 14.12.2026:\n\n` +
-        `• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe ? ` (3. Wochenende ${thirdWe.text} ausgenommen)` : ''}.\n` +
-        `• Wöchentliche Termine (15:00–18:30 Uhr):\n${pickedLines.join('\n')}\n` +
-        `• Reguläre Schulzeiten (Mo/Mi bis 11:55 Uhr, Di/Do/Fr bis 13:00 Uhr) bleiben wie gehabt.\n\nViele Grüße\nPhilipp`;
-    }
-    async function copyVeronikaMessage() {
-      const m = document.getElementById('veronikaMonth').value || nextMonthKey();
-      const missing = getWeeksInMonth(m).filter(w => !weeklyPicks[w.key]);
-      if (missing.length && !confirm(`Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag (15:00–18:30). Trotzdem kopieren?`)) return;
-      try { await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value); showNotice('veronikaCopyMsg','✅ Text kopiert – einfach in WhatsApp einfügen.',false); }
-      catch (_) { showNotice('veronikaCopyMsg','⚠️ Bitte Text manuell markieren & kopieren.',true); }
-    }
-    async function syncEvelinWeeklyToCalendar() {
-      const m = document.getElementById('veronikaMonth').value || nextMonthKey();
-      const weeks = getWeeksInMonth(m);
-      const missing = weeks.filter(w => !weeklyPicks[w.key]);
-      const dates = weeks.map(w => weeklyPicks[w.key]).filter(Boolean);
-      if (!dates.length) { showNotice('veronikaCopyMsg', '⚠️ Bitte zuerst mindestens einen Tag auswählen.', true); return; }
-      if (missing.length && !confirm(`In ${missing.map(w => 'Woche ' + w.idx).join(', ')} fehlt noch ein Tag. Nur die ${dates.length} gewählten Tage übernehmen?`)) return;
-      if (demoMode) { showNotice('veronikaCopyMsg', `🧪 Demo-Modus: ${dates.length} Tag(e) geprüft, aber NICHT an Google Kalender übertragen. Deaktiviere den Demo-Modus für die echte Übertragung.`, false); return; }
-      if (!cfg.gasUrl || !navigator.onLine) { showNotice('veronikaCopyMsg', '⚠️ Keine Internet-/Cloud-Verbindung. Bitte zuerst online verbinden.', true); return; }
-      try {
-        const res = await postGas({ action: 'syncEvelinWeeklyPicks', monthKey: m, dates });
-        showNotice('veronikaCopyMsg', `✅ Evelin-Kalender aktualisiert: ${res.created} neu angelegt, ${res.skipped} bereits vorhanden.`, false);
-        await mandatorySync();
-      } catch (e) { showNotice('veronikaCopyMsg', '⚠️ Fehler beim Übertragen: ' + e.message, true); }
-    }
-
-    function rebuildDocSignerOptions(clientName) {
-      const sel = document.getElementById('docSignerRole'), c = clients.find(x => x.name === clientName), opts = [];
-      if (c) {
-        opts.push({ label: `Kunde: ${c.name}`, val: c.name });
-        if (String(c.guardianName || '').trim()) opts.push({ label: `Betreuer: ${c.guardianName.trim()}`, val: c.guardianName.trim() });
-        if (String(c.relativeContact || '').trim()) opts.push({ label: `Angehörige/r: ${c.relativeContact.trim()}`, val: c.relativeContact.trim() });
-      }
-      opts.push({ label: 'Anderer Bevollmächtigter (frei)', val: '__CUSTOM__' });
-      sel.innerHTML = opts.map(o => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');
-      const inp = document.getElementById('docSignerName');
-      inp.value = (opts[0] && opts[0].val !== '__CUSTOM__') ? opts[0].val : '';
-    }
+    function rebuildDocSignerOptions(clientName) { const sel=document.getElementById('docSignerRole'),c=clients.find(x=>x.name===clientName),opts=[]; if(c){opts.push({label:`Kunde: ${c.name}`,val:c.name});if(String(c.guardianName||'').trim())opts.push({label:`Betreuer: ${c.guardianName.trim()}`,val:c.guardianName.trim()});if(String(c.relativeContact||'').trim())opts.push({label:`Angehörige/r: ${c.relativeContact.trim()}`,val:c.relativeContact.trim()});} opts.push({label:'Anderer Bevollmächtigter (frei)',val:'__CUSTOM__'}); sel.innerHTML=opts.map(o=>`<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join(''); const inp=document.getElementById('docSignerName'); inp.value=(opts[0]&&opts[0].val!=='__CUSTOM__')?opts[0].val:''; }
     function onDocClientChange() { rebuildDocSignerOptions(document.getElementById('docClient').value); applyDocTemplate(); }
     function onDocSignerRoleChange() { const v=document.getElementById('docSignerRole').value,inp=document.getElementById('docSignerName'); if(v==='__CUSTOM__'){inp.value='';inp.focus();}else inp.value=v; applyDocTemplate(); }
     function setDocGbrMode(mode) { document.getElementById('docGbrPhilippBox').style.display=mode!=='Zhaki'?'block':'none'; document.getElementById('docGbrZhakiBox').style.display=mode!=='Philipp'?'block':'none'; requestAnimationFrame(()=>{if(mode!=='Zhaki')docGbrPhilipp.resize();if(mode!=='Philipp')docGbrZhaki.resize();}); }
     function applyDocTemplate() { const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=fmtDateDE(document.getElementById('docDate').value||todayDate()),signer=document.getElementById('docSignerName').value.trim()||'[Unterzeichner]',cname=c?c.name:'[Kunde]',addr=c?.address||'[Anschrift]',pg=c?.careGrade??'-',kasse=c?.insuranceName||'[Pflegekasse]'; if(t==='Datenschutz_DSGVO')document.getElementById('docBody').value=`DATENSCHUTZ-EINWILLIGUNG (DSGVO)\nPhiLina GbR (Philipp Kath & Zhaklina Pavlovska-Mitreva), Uelzen\nKunde: ${cname} (${addr})\nDatum: ${dt} · Unterzeichner: ${signer}\n\nIch willige ein, dass die PhiLina GbR meine für die Alltagsbegleitung und Abrechnung erforderlichen Daten verarbeitet.`; else if(t==='Schluesseluebergabe')document.getElementById('docBody').value=`SCHLÜSSELÜBERGABEPROTOKOLL\nKunde: ${cname} (${addr}) · Schlüssel-Nr.: ${c?.keyNumber||'-'}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nDie Übergabe/Rücknahme des Hausschlüssels wird hiermit quittiert.`; else document.getElementById('docBody').value=`BETREUUNGSVERTRAG (§ 45b SGB XI / Alltagsbegleitung)\nAuftragnehmer: PhiLina GbR, Uelzen\nKunde: ${cname} (${addr}) · PG ${pg} · Kasse: ${kasse}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nVereinbart wird die Alltags- und Haushaltsunterstützung zum vereinbarten Stundensatz zzgl. dokumentierter Fahrtkosten.`; }
-    async function saveClientDocument() { const clientName=document.getElementById('docClient').value; if(!clientName)return; const gbrMode=document.getElementById('docGbrMode').value,docType=document.getElementById('docType').value,date=document.getElementById('docDate').value||todayDate(),signerName=document.getElementById('docSignerName').value.trim()||clientName,bodyText=document.getElementById('docBody').value; const doc={clientName,docType,signerRole:document.getElementById('docSignerRole').value,signerName,date,bodyText,gbrSignerMode:gbrMode,signatureDataUrl:docSigPad.getUrl(),gbrSignaturePhilippDataUrl:gbrMode!=='Zhaki'?docGbrPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrMode!=='Philipp'?docGbrZhaki.getUrl():''}; doc.documentHash=await sha256Hex(JSON.stringify({clientName,docType,date,signerName,gbrMode})); try{const res=await postGas({action:'saveClientDocument',doc});docSigPad.clear();docGbrPhilipp.clear();docGbrZhaki.clear();lockAllSignatures();showNotice('docMsg','✅ PDF im Drive gespeichert: '+(res.fileName||'OK'),false);}catch(e){enqueueAction({action:'saveClientDocument',doc});showNotice('docMsg','⚠️ Offline in Warteschlange gelegt ('+e.message+')',true);} }
-    async function saveStatementPdfToDrive() { const c=clients[stmtClientIndex]; if(!c)return; const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m); const statement={clientName:c.name,monthKey:m,gbrSignerMode:stmtGbrMode,clientSignerName:document.getElementById('stmtClientSignerName').value.trim()||c.name,travelTotal:fmtEur(b.travelTotal),spent:fmtEur(b.spent),remaining:fmtEur(b.remaining),gbrSignaturePhilippDataUrl:stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',clientSignatureDataUrl:stmtSigClient.getUrl(),rows:b.list.map(e=>({date:fmtDateDE(e.date),service:e.serviceType||'Einsatz',duration:(e.durationMinutes||0)+' Min.',travel:parseNum(e.distanceKm,0)>0?`${e.distanceKm} km (${fmtEur(e.travelFee)})`:'–',amount:fmtEur(e.totalAmount)}))}; try{const res=await postGas({action:'saveStatementPdf',statement});showNotice('stmtMsg','✅ Leistungsnachweis-PDF im Drive: '+(res.fileName||'OK'),false);}catch(e){showNotice('stmtMsg','⚠️ '+e.message,true);} }
+    async function saveClientDocument() { const clientName=document.getElementById('docClient').value; if(!clientName)return; const gbrMode=document.getElementById('docGbrMode').value,docType=document.getElementById('docType').value,date=document.getElementById('docDate').value||todayDate(),signerName=document.getElementById('docSignerName').value.trim()||clientName,bodyText=document.getElementById('docBody').value; const doc={clientName,docType,signerRole:document.getElementById('docSignerRole').value,signerName,date,bodyText,gbrSignerMode:gbrMode,signatureDataUrl:docSigPad.getUrl(),gbrSignaturePhilippDataUrl:gbrMode!=='Zhaki'?docGbrPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrMode!=='Philipp'?docGbrZhaki.getUrl():''}; doc.documentHash=await sha256Hex(JSON.stringify({clientName,docType,date,signerName,gbrMode})); try{const res=await postGas({action:'saveClientDocument',doc});docSigPad.clear();docGbrPhilipp.clear();docGbrZhaki.clear();lockAllSignatures();showNotice('docMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){enqueueAction({action:'saveClientDocument',doc});showNotice('docMsg','⚠️ Offline in Warteschlange gelegt ('+e.message+')',true);} }
+    async function saveStatementPdfToDrive() { const c=clients[stmtClientIndex]; if(!c)return; const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m); const statement={clientName:c.name,monthKey:m,gbrSignerMode:stmtGbrMode,clientSignerName:document.getElementById('stmtClientSignerName').value.trim()||c.name,travelTotal:fmtEur(b.travelTotal),spent:fmtEur(b.spent),remaining:fmtEur(b.remaining),gbrSignaturePhilippDataUrl:stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',clientSignatureDataUrl:stmtSigClient.getUrl(),rows:b.list.map(e=>({date:fmtDateDE(e.date),service:e.serviceType||'Einsatz',duration:(e.durationMinutes||0)+' Min.',travel:parseNum(e.distanceKm,0)>0?`${e.distanceKm} km (${fmtEur(e.travelFee)})`:'–',amount:fmtEur(e.totalAmount)}))}; try{const res=await postGas({action:'saveStatementPdf',statement});showNotice('stmtMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){showNotice('stmtMsg','⚠️ '+e.message,true);} }
 
     function getEvelinEventsForDate(isoDate) { return (calendarEvents||[]).filter(ev=>(ev.isBlocking||String(ev.calendarName||'').toLowerCase()==='evelin'||/\bevelin\b/i.test(String(ev.title||'')))&&(ev.isAllDay||String(ev.date||'')===String(isoDate||''))); }
     function isSchoolCovered(isoDate,s,e) { if(document.getElementById('evelinSickToggle')?.checked||isNdsVacationOrHoliday(isoDate))return false; if(getEvelinEventsForDate(isoDate).some(ev=>/krank|zuhause|zu hause/i.test(String(ev.title||'')+' '+String(ev.description||''))))return false; return toMin(s)>=toMin(cfg.schoolStart||'07:30')&&toMin(e)<=toMin(getScheduleEndForDate(isoDate)); }
@@ -589,10 +488,52 @@
     function initLockScreen(){const h=localStorage.getItem(KEYS.authHash),bio=localStorage.getItem(KEYS.bioCredId);document.getElementById('setupPassFields').style.display=h?'none':'block';document.getElementById('loginPassFields').style.display=h?'block':'none';document.getElementById('btnBiometricLogin').style.display=(h&&bio&&window.PublicKeyCredential)?'inline-flex':'none';document.getElementById('lockOverlay').style.display='flex';}
     async function setupPassword(){const p1=document.getElementById('setupPass1').value,p2=document.getElementById('setupPass2').value;if(p1.length<6||p1!==p2){showNotice('lockMsg','⚠️ Passwort prüfen.',true);return;}localStorage.setItem(KEYS.authHash,await sha256Hex(p1));document.getElementById('lockOverlay').style.display='none';mandatorySync();}
     async function unlockWithPassword(){const p=document.getElementById('loginPass').value;if((await sha256Hex(p))!==localStorage.getItem(KEYS.authHash)){showNotice('lockMsg','⚠️ Falsches Passwort.',true);return;}document.getElementById('loginPass').value='';document.getElementById('lockOverlay').style.display='none';mandatorySync();}
-    async function registerBiometrics(){if(!window.PublicKeyCredential)return;try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'PhiLina'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'philina@gbr.local',displayName:'PhiLina GbR'},pubKeyCredParams:[{alg:-7,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});localStorage.setItem(KEYS.bioCredId,Array.from(new Uint8Array(cred.rawId)).map(b=>b.toString(16).padStart(2,'0')).join(''));showNotice('syncMsg','✅ Face ID aktiv.',false);}catch(_){showNotice('syncMsg','⚠️ Biometrie nicht erlaubt.',true);}}
-    async function unlockWithBiometrics(){const hex=localStorage.getItem(KEYS.bioCredId);if(!hex)return;try{const bytes=new Uint8Array(hex.match(/.{1,2}/g).map(h=>parseInt(h,16)));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:bytes,type:'public-key'}],userVerification:'required',timeout:60000}});document.getElementById('lockOverlay').style.display='none';mandatorySync();}catch(_){showNotice('lockMsg','⚠️ Abgebrochen.',true);}}
+    async function registerBiometrics(){if(!window.PublicKeyCredential)return;try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'PhiLina'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'philina@gbr.local',displayName:'PhiLina GbR'},pubKeyCredParams:[{alg:-7,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});localStorage.setItem(KEYS.bioCredId,Array.from(new Uint8Array(cred.rawId)).map(b=>b.toString(16).padStart(2,'0')).join(''));showNotice('syncMsg','✅ Fingerabdruck / Face ID aktiv.',false);}catch(_){showNotice('syncMsg','⚠️ Biometrie nicht erlaubt.',true);}}
+    async function verifyBiometricPrompt(){const hex=localStorage.getItem(KEYS.bioCredId);if(!hex||!window.PublicKeyCredential)return false;try{const bytes=new Uint8Array(hex.match(/.{1,2}/g).map(h=>parseInt(h,16)));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:bytes,type:'public-key'}],userVerification:'required',timeout:60000}});return true;}catch(_){return false;}}
+    async function unlockWithBiometrics(){const ok=await verifyBiometricPrompt();if(!ok){showNotice('lockMsg','⚠️ Biometrie abgebrochen.',true);return;}document.getElementById('lockOverlay').style.display='none';mandatorySync();}
     function lockApp(){lockAllSignatures();initLockScreen();}
     async function changePasswordPrompt(){const cur=prompt('Aktuelles Passwort:');if(cur===null||(await sha256Hex(cur))!==localStorage.getItem(KEYS.authHash))return;const next=prompt('Neues Passwort (min. 6):');if(!next||next.length<6)return;localStorage.setItem(KEYS.authHash,await sha256Hex(next));showNotice('syncMsg','✅ Geändert.',false);}
+
+    /* ============== LÖSCH-SPERRE FÜR KUNDENDATEN ============== */
+    function openDeleteAuthModal(id){
+      const c = clients.find(x => String(x.id) === String(id));
+      if (!c) return;
+      pendingDeleteClientId = String(id);
+      document.getElementById('deleteAuthTargetText').innerHTML = `Kunde <strong>${escapeHtml(c.name)}</strong> wird dauerhaft entfernt. Bitte mit Fingerabdruck/Face ID oder Passwort bestätigen.`;
+      document.getElementById('deleteAuthPass').value = '';
+      document.getElementById('deleteAuthMsg').style.display = 'none';
+      const hasBio = !!(localStorage.getItem(KEYS.bioCredId) && window.PublicKeyCredential);
+      document.getElementById('btnDeleteBio').style.display = hasBio ? 'block' : 'none';
+      document.getElementById('deleteAuthModal').classList.add('open');
+    }
+    function closeDeleteAuthModal(){ pendingDeleteClientId = null; document.getElementById('deleteAuthModal').classList.remove('open'); }
+    async function executeClientDelete(){
+      const id = pendingDeleteClientId;
+      if (!id) return;
+      const c = clients.find(x => String(x.id) === String(id));
+      if (!c) { closeDeleteAuthModal(); return; }
+      clients = clients.filter(x => String(x.id) !== String(id));
+      saveJson(activeKey('clients'), clients);
+      closeDeleteAuthModal();
+      renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour();
+      if (!demoMode) {
+        try { await postGas({ action:'deleteClient', client:c }); }
+        catch (_) { enqueueAction({ action:'deleteClient', client:c }); }
+      }
+    }
+    async function confirmDeleteWithBiometrics(){
+      const ok = await verifyBiometricPrompt();
+      if (!ok) { showNotice('deleteAuthMsg','⚠️ Fingerabdruck / Face ID fehlgeschlagen.',true); return; }
+      await executeClientDelete();
+    }
+    async function confirmDeleteWithPassword(){
+      const storedHash = localStorage.getItem(KEYS.authHash);
+      const entered = document.getElementById('deleteAuthPass').value || '';
+      if (!storedHash) { showNotice('deleteAuthMsg','⚠️ Zuerst ein App-Passwort im Login einrichten.',true); return; }
+      if ((await sha256Hex(entered)) !== storedHash) { showNotice('deleteAuthMsg','⚠️ Falsches Passwort – Löschen abgebrochen.',true); return; }
+      await executeClientDelete();
+    }
+
     async function postGas(payload){const res=await fetch(cfg.gasUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:cfg.token},payload))});const d=await res.json();if(!d.ok)throw new Error(d.error);return d;}
     async function flushQueue(manual=false){updateQueueBadge();if(!pendingQueue.length||!navigator.onLine||!cfg.gasUrl)return;const rest=[];for(const item of pendingQueue){try{await postGas(item);}catch(_){rest.push(item);}}pendingQueue=rest;saveJson(KEYS.queue,pendingQueue);updateQueueBadge();if(manual)showNotice('syncMsg',rest.length?`⚠️ ${rest.length} offen.`:'✅ Leer.',!!rest.length);}
     function checkAndShowTourChanges(list){if(!Array.isArray(list)||!list.length)return;const acked=new Set(loadJson(KEYS.ackTour,[])),unseen=list.filter(c=>c.id&&!acked.has(String(c.id)));if(!unseen.length)return;pendingAckIds=unseen.map(c=>String(c.id));document.getElementById('tourChangeBody').innerHTML=unseen.map(c=>`<div style="border-bottom:1px solid var(--border);padding:8px 0;"><strong>${escapeHtml(c.changeType)}: ${escapeHtml(c.title)}</strong><div>${escapeHtml(c.details)}</div></div>`).join('');document.getElementById('tourChangeModal').classList.add('open');}
@@ -647,109 +588,15 @@
     function stopShiftTimer(){if(!timerRunning)return;const ref=(timerPaused&&pauseStartMs)?pauseStartMs:Date.now();timerRunning=false;timerPaused=false;clearInterval(clockInterval);localStorage.removeItem(KEYS.activeShift);document.getElementById('btnStartShift').disabled=false;document.getElementById('entryEnd').value=nowTime();document.getElementById('entryNetMinutes').value=Math.max(1,Math.ceil((ref-timerStartMs-pausedTotalMs)/60000));renderWorkShiftUI();}
     async function saveEntry(){const netMin=parseNum(document.getElementById('entryNetMinutes').value,0),rate=parseNum(document.getElementById('entryRate').value,35.50),distKm=parseNum(document.getElementById('entryDistanceKm').value,0),travelFee=parseNum(document.getElementById('entryTravelFee').value,distKm*parseNum(cfg.kmPauschale,0.30)),clientName=document.getElementById('entryClient').value;const entry={id:currentEntryId||('e_'+Date.now()),date:document.getElementById('entryDate').value||todayDate(),startTime:document.getElementById('entryStart').value,endTime:document.getElementById('entryEnd').value,durationMinutes:netMin,hoursDecimal:Number((netMin/60).toFixed(2)),startAddress:document.getElementById('entryStartAddr').value.trim(),endAddress:document.getElementById('entryEndAddr').value.trim(),distanceKm:distKm,travelFee:Number(travelFee.toFixed(2)),totalAmount:Number(((netMin/60)*rate+travelFee).toFixed(2)),clientName,staff:activeStaff,serviceType:document.getElementById('entryService').value.trim(),signatureDataUrl:sigPad.getUrl(),gbrSignerMode,gbrSignaturePhilippDataUrl:gbrSignerMode!=='Zhaki'?gbrSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrSignerMode!=='Philipp'?gbrSigZhaki.getUrl():''};entries.unshift(entry);saveJson(activeKey('entries'),entries);if(currentEvent?.id){doneEventIds=Array.from(new Set([...doneEventIds,String(currentEvent.id)]));saveJson(KEYS.doneIds,doneEventIds);}sigPad.clear();gbrSigPhilipp.clear();gbrSigZhaki.clear();lockAllSignatures();if(!demoMode){try{await postGas({action:'syncEntry',entry,syncToCalendar:false});showNotice('entryMsg','✅ Gespeichert.',false);}catch(_){enqueueAction({action:'syncEntry',entry,syncToCalendar:false});showNotice('entryMsg','⚠️ Offline gespeichert.',true);}}else showNotice('entryMsg','🧪 Im Demo-Modus lokal gespeichert.',false);renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();if(clientName)suggestNextFollowUp(clientName,entry.date,entry.startTime,entry.durationMinutes);}
 
-    function openClientForm(editId){
-      const wrap = document.getElementById('clientFormWrap');
-      wrap.style.display = 'block';
-      if (editId) {
-        const c = clients.find(x => String(x.id) === String(editId));
-        if (!c) return;
-        document.getElementById('clientFormTitle').textContent = 'Kunde bearbeiten';
-        document.getElementById('editClientId').value = c.id;
-        document.getElementById('newClientName').value = c.name || '';
-        document.getElementById('newClientPG').value = String(c.careGrade ?? 2);
-        document.getElementById('newClientAddr').value = c.address || '';
-        document.getElementById('newClientPhone').value = c.phone || '';
-        document.getElementById('newClientGuardian').value = c.guardianName || '';
-        document.getElementById('newClientRelative').value = c.relativeContact || '';
-        document.getElementById('newClientInsurance').value = c.insuranceName || '';
-        document.getElementById('newClientKeyNumber').value = c.keyNumber || '';
-        document.getElementById('newClientKeyStatus').value = c.keyStatus || 'Im Büro';
-        document.getElementById('newClientRate').value = String(c.hourlyRate ?? 35.50);
-      } else {
-        document.getElementById('clientFormTitle').textContent = 'Neuer Kunde';
-        document.getElementById('editClientId').value = '';
-        ['newClientName','newClientAddr','newClientPhone','newClientGuardian','newClientRelative','newClientInsurance','newClientKeyNumber'].forEach(id => document.getElementById(id).value = '');
-        document.getElementById('newClientPG').value = '2';
-        document.getElementById('newClientKeyStatus').value = 'Im Büro';
-        document.getElementById('newClientRate').value = '35.50';
-      }
-      wrap.scrollIntoView({ behavior:'smooth', block:'nearest' });
-    }
-    function closeClientForm(){ document.getElementById('clientFormWrap').style.display='none'; }
-    async function saveClientForm(){
-      const name = document.getElementById('newClientName').value.trim();
-      if (!name) return;
-      const existingId = document.getElementById('editClientId').value;
-      const old = existingId ? clients.find(x => String(x.id) === String(existingId)) : null;
-      const client = Object.assign({}, old || {}, {
-        id: existingId || ('c_' + Date.now()),
-        name,
-        careGrade: parseNum(document.getElementById('newClientPG').value, 2),
-        address: document.getElementById('newClientAddr').value.trim(),
-        phone: document.getElementById('newClientPhone').value.trim(),
-        guardianName: document.getElementById('newClientGuardian').value.trim(),
-        relativeContact: document.getElementById('newClientRelative').value.trim(),
-        insuranceName: document.getElementById('newClientInsurance').value.trim(),
-        keyNumber: document.getElementById('newClientKeyNumber').value.trim(),
-        keyStatus: document.getElementById('newClientKeyStatus').value.trim() || 'Im Büro',
-        hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50)
-      });
-      if (existingId) clients = clients.map(x => String(x.id) === String(existingId) ? client : x);
-      else clients.unshift(client);
-      saveJson(activeKey('clients'), clients);
-      renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour(); closeClientForm();
-      if (!demoMode) {
-        try { await postGas({ action:'syncClient', client }); }
-        catch (_) { enqueueAction({ action:'syncClient', client }); }
-      }
-    }
-    async function deleteClientById(id){
-      const c = clients.find(x => String(x.id) === String(id));
-      if (!c || !confirm(`Kunde "${c.name}" wirklich löschen?`)) return;
-      clients = clients.filter(x => String(x.id) !== String(id));
-      saveJson(activeKey('clients'), clients);
-      renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour();
-      if (!demoMode) {
-        try { await postGas({ action:'deleteClient', client:c }); }
-        catch (_) { enqueueAction({ action:'deleteClient', client:c }); }
-      }
-    }
-    function renderClients(){
-      ['entryClient','docClient'].forEach(id=>{const sel=document.getElementById(id),prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev&&clients.some(x=>x.name===prev))sel.value=prev;});
-      rebuildDocSignerOptions(document.getElementById('docClient').value);
-      const q=(document.getElementById('clientSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||[c.name,c.address,c.insuranceName,c.keyNumber,c.guardianName,c.relativeContact].some(v=>String(v||'').toLowerCase().includes(q)));
-      document.getElementById('clientsList').innerHTML=list.map(c=>`
-        <div class="client-card">
-          <div class="card-header" style="margin-bottom:4px;">
-            <div><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(c))}</span> · PG ${c.careGrade||0}</div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button>
-              <button type="button" class="btn-mini danger" onclick="deleteClientById('${escapeHtml(c.id)}')">🗑️</button>
-            </div>
-          </div>
-          <div style="font-size:.82rem;color:var(--muted);">${escapeHtml(c.address||'–')}${c.phone?' · Tel: '+escapeHtml(c.phone):''}${c.keyNumber?' · 🔑 '+escapeHtml(c.keyNumber):''}</div>
-          ${(c.guardianName||c.relativeContact)?`<div style="font-size:.78rem;color:var(--muted);margin-top:2px;">${c.guardianName?'Betreuer: '+escapeHtml(c.guardianName):''}${(c.guardianName&&c.relativeContact)?' · ':''}${c.relativeContact?'Angehörige: '+escapeHtml(c.relativeContact):''}</div>`:''}
-        </div>
-      `).join('');
-    }
+    function openClientForm(editId){const wrap=document.getElementById('clientFormWrap');wrap.style.display='block';if(editId){const c=clients.find(x=>String(x.id)===String(editId));if(!c)return;document.getElementById('clientFormTitle').textContent='Kunde bearbeiten';document.getElementById('editClientId').value=c.id;document.getElementById('newClientName').value=c.name||'';document.getElementById('newClientPG').value=String(c.careGrade??2);document.getElementById('newClientAddr').value=c.address||'';document.getElementById('newClientPhone').value=c.phone||'';document.getElementById('newClientGuardian').value=c.guardianName||'';document.getElementById('newClientRelative').value=c.relativeContact||'';document.getElementById('newClientInsurance').value=c.insuranceName||'';document.getElementById('newClientKeyNumber').value=c.keyNumber||'';document.getElementById('newClientKeyStatus').value=c.keyStatus||'Im Büro';document.getElementById('newClientRate').value=String(c.hourlyRate??35.50);}else{document.getElementById('clientFormTitle').textContent='Neuer Kunde';document.getElementById('editClientId').value='';['newClientName','newClientAddr','newClientPhone','newClientGuardian','newClientRelative','newClientInsurance','newClientKeyNumber'].forEach(id=>document.getElementById(id).value='');document.getElementById('newClientPG').value='2';document.getElementById('newClientKeyStatus').value='Im Büro';document.getElementById('newClientRate').value='35.50';}wrap.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    function closeClientForm(){document.getElementById('clientFormWrap').style.display='none';}
+    async function saveClientForm(){const name=document.getElementById('newClientName').value.trim();if(!name)return;const existingId=document.getElementById('editClientId').value,old=existingId?clients.find(x=>String(x.id)===String(existingId)):null;const client=Object.assign({},old||{},{id:existingId||('c_'+Date.now()),name,careGrade:parseNum(document.getElementById('newClientPG').value,2),address:document.getElementById('newClientAddr').value.trim(),phone:document.getElementById('newClientPhone').value.trim(),guardianName:document.getElementById('newClientGuardian').value.trim(),relativeContact:document.getElementById('newClientRelative').value.trim(),insuranceName:document.getElementById('newClientInsurance').value.trim(),keyNumber:document.getElementById('newClientKeyNumber').value.trim(),keyStatus:document.getElementById('newClientKeyStatus').value.trim()||'Im Büro',hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50)});if(existingId)clients=clients.map(x=>String(x.id)===String(existingId)?client:x);else clients.unshift(client);saveJson(activeKey('clients'),clients);renderClients();renderBudgetPlanner();renderGlobalHistory();renderOptimizedTour();closeClientForm();if(!demoMode){try{await postGas({action:'syncClient',client});}catch(_){enqueueAction({action:'syncClient',client});}}}
+    function renderClients(){['entryClient','docClient'].forEach(id=>{const sel=document.getElementById(id),prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev&&clients.some(x=>x.name===prev))sel.value=prev;});rebuildDocSignerOptions(document.getElementById('docClient').value);const q=(document.getElementById('clientSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||[c.name,c.address,c.insuranceName,c.keyNumber,c.guardianName,c.relativeContact].some(v=>String(v||'').toLowerCase().includes(q)));document.getElementById('clientsList').innerHTML=list.map(c=>`<div class="client-card"><div class="card-header" style="margin-bottom:4px;"><div><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(c))}</span> · PG ${c.careGrade||0}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button><button type="button" class="btn-mini danger" onclick="openDeleteAuthModal('${escapeHtml(c.id)}')">🔒 🗑️</button></div></div><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(c.address||'–')}${c.phone?' · Tel: '+escapeHtml(c.phone):''}${c.keyNumber?' · 🔑 '+escapeHtml(c.keyNumber):''}</div>${(c.guardianName||c.relativeContact)?`<div style="font-size:.78rem;color:var(--muted);margin-top:2px;">${c.guardianName?'Betreuer: '+escapeHtml(c.guardianName):''}${(c.guardianName&&c.relativeContact)?' · ':''}${c.relativeContact?'Angehörige: '+escapeHtml(c.relativeContact):''}</div>`:''}</div>`).join('');}
 
     function calcClientBudget(c,m){const rate=Math.max(0.01,parseNum(c.hourlyRate,35.50)),total=parseNum(c.careGrade,0)>=1?parseNum(cfg.entlastungsbetrag,131):0,list=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase()&&String(e.date||'').startsWith(m)),spent=list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0),travelTotal=list.reduce((s,e)=>s+parseNum(e.travelFee,0),0),remaining=total-spent,rawPct=total>0?(spent/total)*100:0,spentPct=Math.min(100,Math.max(0,rawPct));return{total,spent,travelTotal,remaining,remainingHours:remaining/rate,rawPct,spentPct,remPct:Math.max(0,100-spentPct),list};}
     function toggleClientHistory(idx){const box=document.getElementById('hist_'+idx);if(box)box.classList.toggle('open');}
-    function renderBudgetPlanner(){
-      const m=document.getElementById('budgetMonth').value||currentMonth(),q=(document.getElementById('budgetSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||String(c.name).toLowerCase().includes(q));
-      document.getElementById('kasseClientList').innerHTML=list.map((c,i)=>{
-        const b=calcClientBudget(c,m),isOver=b.remaining<0;
-        const histHtml=b.list.length?b.list.map(e=>`<div class="history-item"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime||'')}–${escapeHtml(e.endTime||'')} · ${escapeHtml(e.staff||'–')} · ${e.durationMinutes||0} Min. · ${parseNum(e.distanceKm,0)>0?escapeHtml(e.distanceKm)+' km · ':''}<strong>${fmtEur(e.totalAmount)}</strong>${e.serviceType?' · '+escapeHtml(e.serviceType):''}</div>`).join(''):'<div style="font-size:.8rem;color:var(--muted);margin-top:6px;">Keine Einsätze in diesem Monat.</div>';
-        return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="toggleClientHistory(${i})">🕒 Verlauf (${b.list.length})</button><button type="button" class="btn-mini" onclick="openStatementSigModal(${i})">📄 Nachweis</button></div></div><div style="font-size:.84rem;">Verbraucht: <strong style="color:#b91c1c;">${fmtEur(b.spent)}</strong> · Rest: <strong>${fmtEur(b.remaining)}</strong></div><div class="budget-row"><div class="budget-bar ${isOver?'over':''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver?0:b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${b.rawPct.toFixed(1).replace('.',',')} %</span></div><div id="hist_${i}" class="history-box">${histHtml}</div></div>`;
-      }).join('');
-    }
-    function renderGlobalHistory(){
-      const m=document.getElementById('budgetMonth').value||currentMonth();
-      const list=entries.filter(e=>String(e.date||'').startsWith(m));
-      const el=document.getElementById('globalHistoryList');
-      if(!list.length){el.innerHTML='<p style="color:var(--muted);font-size:.84rem;">Keine Einsätze im gewählten Monat.</p>';return;}
-      el.innerHTML=list.map(e=>`<div class="history-item"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> (${escapeHtml(e.startTime||'')}–${escapeHtml(e.endTime||'')}) · <strong>${escapeHtml(e.clientName||'–')}</strong> · ${escapeHtml(e.staff||'–')} · ${e.durationMinutes||0} Min. · <strong>${fmtEur(e.totalAmount)}</strong></div>`).join('');
-    }
+    function renderBudgetPlanner(){const m=document.getElementById('budgetMonth').value||currentMonth(),q=(document.getElementById('budgetSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||String(c.name).toLowerCase().includes(q));document.getElementById('kasseClientList').innerHTML=list.map((c,i)=>{const b=calcClientBudget(c,m),isOver=b.remaining<0;const histHtml=b.list.length?b.list.map(e=>`<div class="history-item"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime||'')}–${escapeHtml(e.endTime||'')} · ${escapeHtml(e.staff||'–')} · ${e.durationMinutes||0} Min. · ${parseNum(e.distanceKm,0)>0?escapeHtml(e.distanceKm)+' km · ':''}<strong>${fmtEur(e.totalAmount)}</strong>${e.serviceType?' · '+escapeHtml(e.serviceType):''}</div>`).join(''):'<div style="font-size:.8rem;color:var(--muted);margin-top:6px;">Keine Einsätze in diesem Monat.</div>';return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="toggleClientHistory(${i})">🕒 Verlauf (${b.list.length})</button><button type="button" class="btn-mini" onclick="openStatementSigModal(${i})">📄 Nachweis</button></div></div><div style="font-size:.84rem;">Verbraucht: <strong style="color:#b91c1c;">${fmtEur(b.spent)}</strong> · Rest: <strong>${fmtEur(b.remaining)}</strong></div><div class="budget-row"><div class="budget-bar ${isOver?'over':''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver?0:b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${b.rawPct.toFixed(1).replace('.',',')} %</span></div><div id="hist_${i}" class="history-box">${histHtml}</div></div>`;}).join('');}
+    function renderGlobalHistory(){const m=document.getElementById('budgetMonth').value||currentMonth(),list=entries.filter(e=>String(e.date||'').startsWith(m)),el=document.getElementById('globalHistoryList');if(!list.length){el.innerHTML='<p style="color:var(--muted);font-size:.84rem;">Keine Einsätze im gewählten Monat.</p>';return;}el.innerHTML=list.map(e=>`<div class="history-item"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> (${escapeHtml(e.startTime||'')}–${escapeHtml(e.endTime||'')}) · <strong>${escapeHtml(e.clientName||'–')}</strong> · ${escapeHtml(e.staff||'–')} · ${e.durationMinutes||0} Min. · <strong>${fmtEur(e.totalAmount)}</strong></div>`).join('');}
 
     function exportDocForExternalQes(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=document.getElementById('docDate').value||todayDate(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;max-width:720px;margin:24px auto;"><h2>PhiLina GbR – ${escapeHtml(t)}</h2><p><strong>Kunde:</strong> ${escapeHtml(c?c.name:'-')} · <strong>Datum:</strong> ${escapeHtml(fmtDateDE(dt))}</p><p><strong>Unterzeichner:</strong> ${escapeHtml(document.getElementById('docSignerName').value||'-')}</p><hr><pre style="white-space:pre-wrap;">${escapeHtml(document.getElementById('docBody').value)}</pre></body>`],{type:'text/html'}));a.download=`PhiLina_${t}_${dt}.html`;a.click();}
     function openKeyChecklist(){document.getElementById('keyChecklistBody').innerHTML=clients.filter(c=>c.keyNumber).map(c=>`<div class="key-check-row"><strong>🔑 Nr. ${escapeHtml(c.keyNumber)}</strong> · ${escapeHtml(c.name)}</div>`).join('');document.getElementById('keyModal').classList.add('open');}
