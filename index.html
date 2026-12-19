@@ -105,7 +105,7 @@
         <div><label for="fuStaff">Kalender / Team</label><select id="fuStaff" onchange="refreshFollowUpConflictHint()"><option value="Philipp">Philipp</option><option value="Zhaki">Zhaki</option><option value="Tandem">Tandem</option></select></div>
         <div><label for="fuDate">Datum</label><input type="date" id="fuDate" onchange="refreshFollowUpConflictHint()" /></div>
         <div><label for="fuStart">Start</label><input type="time" id="fuStart" value="09:00" onchange="refreshFollowUpConflictHint()" /></div>
-        <div><label for="fuEnd">Ende</label><input type="time" id="fuEnd" value="10:00" onchange="refreshFollowUpConflictHint()" /></div>
+        <div><label for="fuEnd">Ende</label><input type="time" id="fuEnd" value="10:00" /></div>
         <div><label for="fuService">Leistung</label><input type="text" id="fuService" value="Alltagsbegleitung" /></div>
       </div>
       <div class="row-2"><button type="button" class="btn-green" style="flex:1;" onclick="guardClick(this, bookFollowUpToCalendar)">📅 In Google Kalender anlegen</button><button type="button" class="btn-outline" onclick="closeFollowUpModal()">Später</button></div>
@@ -152,10 +152,7 @@
       <div id="activeShiftBanner" class="card" style="display:none;border-color:var(--green);"><div class="card-header"><div><strong>▶ Einsatz läuft</strong><div id="activeShiftBannerText" style="font-size:.84rem;color:var(--muted);"></div></div><button type="button" class="btn-green" style="flex:0 0 auto;" onclick="reopenActiveShift()">📂 Öffnen</button></div></div>
 
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title"><span class="js-cal-badge"></span> Einsätze</h2>
-          <div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="openKeyChecklist()">🔑 Schlüssel</button><button type="button" class="btn-mini" onclick="guardClick(this, () => mandatorySync())">↻ Sync</button></div>
-        </div>
+        <div class="card-header"><h2 class="card-title"><span class="js-cal-badge"></span> Einsätze</h2><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="openKeyChecklist()">🔑 Schlüssel</button><button type="button" class="btn-mini" onclick="guardClick(this, () => mandatorySync())">↻ Sync</button></div></div>
         <div class="filter-row" id="calendarFilterRow">
           <button type="button" class="filter-chip active" data-filter="Alle" onclick="setCalendarFilter('Alle')">👥 Alle</button>
           <button type="button" class="filter-chip" data-filter="Philipp" onclick="setCalendarFilter('Philipp')">👨 Philipp</button>
@@ -182,8 +179,9 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h2 class="card-title">💬 Evelin-Plan für Veronika (zum 15.)</h2><input type="month" id="veronikaMonth" style="width:auto;" onchange="buildVeronikaMessage()" /></div>
-        <textarea id="veronikaMsgText" style="min-height:110px;"></textarea>
+        <div class="card-header"><h2 class="card-title">💬 Evelin-Plan für Veronika (zum 15. für Folgemonat)</h2><input type="month" id="veronikaMonth" style="width:auto;" onchange="buildVeronikaMessage()" /></div>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px;">Stichtag-Hinweis: <span id="veronikaDueHint"></span></div>
+        <textarea id="veronikaMsgText" style="min-height:140px;"></textarea>
         <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="copyVeronikaMessage()">📋 Für WhatsApp kopieren</button></div>
         <div id="veronikaCopyMsg" class="ok-banner" style="display:none;"></div>
       </div>
@@ -228,8 +226,16 @@
       <div class="card">
         <div class="card-header"><h2 class="card-title">☁️ Sync &amp; App</h2><span id="queueBadge" class="pill-tag">📤 0</span></div>
         <label for="cfgGasUrl">Web-App-URL</label><input type="url" id="cfgGasUrl" />
-        <div class="grid-2"><div><label for="cfgToken">Token</label><input type="text" id="cfgToken" value="PHILINA-2027-Uelzen" /></div><div><label for="cfgHomeAddr">Startadresse</label><input type="text" id="cfgHomeAddr" /></div><div><label for="cfgKmRate">Fahrkostenpauschale (€/km)</label><input type="number" id="cfgKmRate" step="0.05" value="0.30" /></div><div><label for="cfgSchoolStart">Schulzeit Start</label><input type="time" id="cfgSchoolStart" value="08:00" /></div><div><label for="cfgSchoolEnd">Schulzeit Ende</label><input type="time" id="cfgSchoolEnd" value="13:00" /></div></div>
-        <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, connectAndSync)">🔄 Sync</button><button type="button" class="btn-outline" onclick="guardClick(this, () => flushQueue(true))">📤 Senden</button></div>
+        <div class="grid-2"><div><label for="cfgToken">Token</label><input type="text" id="cfgToken" value="PHILINA-2027-Uelzen" /></div><div><label for="cfgHomeAddr">Startadresse</label><input type="text" id="cfgHomeAddr" /></div><div><label for="cfgKmRate">Fahrkostenpauschale (€/km)</label><input type="number" id="cfgKmRate" step="0.05" value="0.30" /></div></div>
+        <div style="margin-top:12px;"><label>Stundenplan Klasse 1b (Ende-Zeiten Mo–Fr – ohne Betreuung/Mittagspause)</label></div>
+        <div class="grid-2">
+          <div><label for="schMon">Mo (Unterrichtsende)</label><input type="time" id="schMon" value="11:55" /></div>
+          <div><label for="schTue">Di (Unterrichtsende)</label><input type="time" id="schTue" value="13:00" /></div>
+          <div><label for="schWed">Mi (Unterrichtsende)</label><input type="time" id="schWed" value="11:55" /></div>
+          <div><label for="schThu">Do (Unterrichtsende)</label><input type="time" id="schThu" value="13:00" /></div>
+          <div><label for="schFri">Fr (Unterrichtsende)</label><input type="time" id="schFri" value="13:00" /></div>
+        </div>
+        <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, connectAndSync)">🔄 Sync &amp; Plan speichern</button><button type="button" class="btn-outline" onclick="guardClick(this, () => flushQueue(true))">📤 Senden</button></div>
         <div class="row-2"><button type="button" class="btn-outline" onclick="registerBiometrics()">🪪 Face ID</button><button type="button" class="btn-outline" onclick="changePasswordPrompt()">🔑 Passwort</button></div>
         <div id="syncMsg" class="ok-banner" style="display:none;"></div>
       </div>
@@ -274,7 +280,11 @@
     function isNdsVacationOrHoliday(isoDate) { if (NDS_HOLIDAYS.has(isoDate)) return 'Feiertag (NDS)'; const d = new Date(isoDate + 'T12:00:00'); if (d.getDay()===0||d.getDay()===6) return 'Wochenende'; for (const [s,e] of NDS_SCHOOL_VACATIONS) if (isoDate>=s&&isoDate<=e) return 'Schulferien (NDS)'; return ''; }
 
     const KEYS = { cfg:'philina_v2_cfg', clients:'philina_v2_clients', entries:'philina_v2_entries', trips:'philina_v2_trips', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
-    let cfg = loadJson(KEYS.cfg, { gasUrl:'https://script.google.com/macros/s/AKfycbxhRMcpkFIi8PfZYwL2avODBnnEfqTMYYzb0pcleCCMT0V9WpaYCM6bnDTTyz-4CLxQ6w/exec', token:'PHILINA-2027-Uelzen', homeAddr:'Wilhelm-Busch-Straße 23, 29525 Uelzen', kmPauschale:0.30, defaultHourlyRate:35.50, entlastungsbetrag:131, schoolStart:'08:00', schoolEnd:'13:00' });
+    let cfg = loadJson(KEYS.cfg, {
+      gasUrl:'https://script.google.com/macros/s/AKfycbxhRMcpkFIi8PfZYwL2avODBnnEfqTMYYzb0pcleCCMT0V9WpaYCM6bnDTTyz-4CLxQ6w/exec',
+      token:'PHILINA-2027-Uelzen', homeAddr:'Wilhelm-Busch-Straße 23, 29525 Uelzen', kmPauschale:0.30, defaultHourlyRate:35.50, entlastungsbetrag:131,
+      schoolStart:'07:30', schoolEndByDay:{ 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }
+    });
     let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), trips = loadJson(KEYS.trips, []), doneEventIds = loadJson(KEYS.doneIds, []), pendingQueue = loadJson(KEYS.queue, []);
     let calendarEvents = [], currentFilter = 'Alle', currentEvent = null, currentEntryId = null, activeStaff = 'Philipp Kath', gbrSignerMode = 'Philipp', stmtGbrMode = 'Philipp', stmtClientIndex = -1, pendingAckIds = [], currentStopsChain = [], lastCalculatedRoute = null, currentOptimizedStops = [];
     let timerRunning = false, timerPaused = false, timerStartMs = null, pauseStartMs = null, pausedTotalMs = 0, clockInterval = null, workRunning = false, workPaused = false, workCategory = 'Büro / Verwaltung', workStartMs = null, workPauseStartMs = null, workPausedTotalMs = 0, workId = null, workInterval = null;
@@ -309,6 +319,12 @@
     function updateQueueBadge() { document.getElementById('queueBadge').textContent = `📤 ${pendingQueue.length}`; }
     function enqueueAction(p) { pendingQueue.push(p); saveJson(KEYS.queue, pendingQueue); updateQueueBadge(); }
     function toMin(t) { const [h,m] = String(t||'00:00').split(':').map(Number); return (h||0)*60 + (m||0); }
+
+    function getScheduleEndForDate(isoDate) {
+      const d = new Date(isoDate + 'T12:00:00');
+      const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' };
+      return map[d.getDay()] || '13:00';
+    }
 
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
@@ -349,9 +365,32 @@
     }
 
     function getEvelinEventsForDate(isoDate) { return (calendarEvents||[]).filter(ev => (ev.isBlocking||String(ev.calendarName||'').toLowerCase()==='evelin'||/\bevelin\b/i.test(String(ev.title||''))) && (ev.isAllDay||String(ev.date||'')===String(isoDate||''))); }
-    function isSchoolCovered(isoDate, s, e) { if (document.getElementById('evelinSickToggle')?.checked || isNdsVacationOrHoliday(isoDate)) return false; if (getEvelinEventsForDate(isoDate).some(ev=>/krank|zuhause|zu hause/i.test(String(ev.title||'')+' '+String(ev.description||'')))) return false; return toMin(s)>=toMin(cfg.schoolStart||'08:00') && toMin(e)<=toMin(cfg.schoolEnd||'13:00'); }
-    function checkHouseholdCoverage(isoDate, s, e, staffLabel) { const evs=getEvelinEventsForDate(isoDate); if(!evs.length)return{warn:false,text:''}; if(isSchoolCovered(isoDate,s,e))return{warn:false,text:'🏫 Schulzeit – beide verfügbar'}; if(String(staffLabel||'').toLowerCase().includes('tandem'))return{warn:true,text:'⚠️ Tandem während Evelin-Betreuung'}; return{warn:false,text:'ℹ️ Evelin aktiv – mind. 1 Person zu Hause'}; }
-    function buildVeronikaMessage() { const m=document.getElementById('veronikaMonth').value||nextMonthKey(), evs=(calendarEvents||[]).filter(ev=>(ev.isBlocking||String(ev.calendarName||'').toLowerCase()==='evelin'||/\bevelin\b/i.test(String(ev.title||'')))&&String(ev.date||'').startsWith(m)); document.getElementById('veronikaMsgText').value=`Hallo Veronika,\nhier ist die Übersicht der geplanten Betreuungszeiten für Evelin im Monat ${m}:\n\n${evs.length?evs.map(e=>`• ${fmtDateDE(e.date)}${e.isAllDay?' (ganztägig)':`, ${e.startTime}–${e.endTime} Uhr`}: ${e.title}`).join('\n'):'• (Noch keine Termine im Kalender Evelin für diesen Monat eingetragen.)'}\n\nViele Grüße\nPhilipp`; }
+    function isSchoolCovered(isoDate, s, e) {
+      if (document.getElementById('evelinSickToggle')?.checked || isNdsVacationOrHoliday(isoDate)) return false;
+      if (getEvelinEventsForDate(isoDate).some(ev=>/krank|zuhause|zu hause/i.test(String(ev.title||'')+' '+String(ev.description||'')))) return false;
+      return toMin(s)>=toMin(cfg.schoolStart||'07:30') && toMin(e)<=toMin(getScheduleEndForDate(isoDate));
+    }
+    function checkHouseholdCoverage(isoDate, s, e, staffLabel) { const evs=getEvelinEventsForDate(isoDate); if(!evs.length)return{warn:false,text:''}; if(isSchoolCovered(isoDate,s,e))return{warn:false,text:`🏫 Schulzeit (bis ${getScheduleEndForDate(isoDate)}) – beide verfügbar`}; if(String(staffLabel||'').toLowerCase().includes('tandem'))return{warn:true,text:'⚠️ Tandem während Evelin-Betreuung'}; return{warn:false,text:'ℹ️ Evelin aktiv – mind. 1 Person zu Hause'}; }
+
+    function buildVeronikaMessage() {
+      const m = document.getElementById('veronikaMonth').value || nextMonthKey();
+      const [y, mo] = m.split('-').map(Number);
+      const dueDate = new Date(y, (mo - 2), 15);
+      document.getElementById('veronikaDueHint').textContent = `Fällig zum 15. des Vormonats (${dueDate.toLocaleDateString('de-DE')}) für ${m}.`;
+      const daysInMonth = new Date(y, mo, 0).getDate();
+      const evs = (calendarEvents||[]).filter(ev => (ev.isBlocking||String(ev.calendarName||'').toLowerCase()==='evelin'||/\bevelin\b/i.test(String(ev.title||''))) && String(ev.date||'').startsWith(m));
+      const lines = [];
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${m}-${String(day).padStart(2,'0')}`;
+        const d = new Date(iso + 'T12:00:00');
+        const wd = ['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()];
+        const vac = isNdsVacationOrHoliday(iso);
+        const dayEvs = evs.filter(e => e.date === iso);
+        if (dayEvs.length) dayEvs.forEach(e => lines.push(`• ${fmtDateDE(iso)} (${wd})${e.isAllDay?' (ganztägig)':`, ${e.startTime}–${e.endTime} Uhr`}: ${e.title}`));
+        else if (d.getDay()>=1 && d.getDay()<=5 && !vac) lines.push(`• ${fmtDateDE(iso)} (${wd}): Schule bis ${getScheduleEndForDate(iso)} Uhr (Stundenplan Kl. 1b)`);
+      }
+      document.getElementById('veronikaMsgText').value = `Hallo Veronika,\nhier ist die geplante Übersicht für Evelin im Monat ${m} (Stand zum 15. des Vormonats):\n\n${lines.length?lines.join('\n'):'• Keine besonderen Einträge.'}\n\nViele Grüße\nPhilipp`;
+    }
     async function copyVeronikaMessage() { try{await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value);showNotice('veronikaCopyMsg','✅ Kopiert.',false);}catch(_){showNotice('veronikaCopyMsg','⚠️ Manuell kopieren.',true);} }
 
     const sigPads={};
@@ -362,7 +401,7 @@
 
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-    function renderOptimizedTour(){const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',reason=isNdsVacationOrHoliday(isoDate),evList=getEvelinEventsForDate(isoDate),status=document.getElementById('evelinStatusBanner');status.className=(document.getElementById('evelinSickToggle').checked||evList.length)?'warn-banner':'ok-banner';status.textContent=document.getElementById('evelinSickToggle').checked?'🤒 Evelin krank/zu Hause: Mind. 1 Person zu Hause einplanen.':(reason?`📅 ${reason} – keine reguläre Schulzeit.`:`🏫 Schultag (${cfg.schoolStart||'08:00'}–${cfg.schoolEnd||'13:00'}) – beide verfügbar.`);status.style.display='block';const pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);if(!pool.length){document.getElementById('optimizedTourList').innerHTML='<p style="color:var(--muted);">Keine Kunden im Cluster.</p>';return;}let curLat=52.965,curLon=10.566,cursorMin=9*60;const remaining=pool.slice(),ordered=[];while(remaining.length){remaining.sort((a,b)=>haversineKm(curLat,curLon,a.lat||52.965,a.lng||10.566)-haversineKm(curLat,curLon,b.lat||52.965,b.lng||10.566));const next=remaining.shift(),legKm=haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566),s=`${String(Math.floor(cursorMin/60)%24).padStart(2,'0')}:${String(cursorMin%60).padStart(2,'0')}`,e=`${String(Math.floor((cursorMin+60)/60)%24).padStart(2,'0')}:${String((cursorMin+60)%60).padStart(2,'0')}`;ordered.push({client:next,legKm:Number(legKm.toFixed(1)),s,e,cov:checkHouseholdCoverage(isoDate,s,e,activeStaff)});curLat=next.lat||52.965;curLon=next.lng||10.566;cursorMin+=80;}currentOptimizedStops=ordered.map(x=>x.client.address).filter(Boolean);const totalKm=ordered.reduce((s,x)=>s+x.legKm,0),sum=document.getElementById('optimizedTourSummary');sum.textContent=`⚡ ${ordered.length} Stopps · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;sum.style.display='block';document.getElementById('optimizedTourList').innerHTML=ordered.map((x,i)=>`<div class="route-step ${x.cov.warn?'warn':''}"><strong>${i+1}. ${escapeHtml(x.client.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(x.client))}</span> ${x.cov.warn?'<span class="pill-tag pill-warn">⚠️ Abdeckung</span>':''}<div style="font-size:.82rem;color:var(--muted);">Ca. ${x.s}–${x.e} · ${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div></div>`).join('');}
+    function renderOptimizedTour(){const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',reason=isNdsVacationOrHoliday(isoDate),evList=getEvelinEventsForDate(isoDate),status=document.getElementById('evelinStatusBanner');status.className=(document.getElementById('evelinSickToggle').checked||evList.length)?'warn-banner':'ok-banner';status.textContent=document.getElementById('evelinSickToggle').checked?'🤒 Evelin krank/zu Hause: Mind. 1 Person zu Hause einplanen.':(reason?`📅 ${reason} – keine reguläre Schulzeit.`:`🏫 Schultag (bis ${getScheduleEndForDate(isoDate)}) – in diesem Zeitfenster beide verfügbar.`);status.style.display='block';const pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);if(!pool.length){document.getElementById('optimizedTourList').innerHTML='<p style="color:var(--muted);">Keine Kunden im Cluster.</p>';return;}let curLat=52.965,curLon=10.566,cursorMin=9*60;const remaining=pool.slice(),ordered=[];while(remaining.length){remaining.sort((a,b)=>haversineKm(curLat,curLon,a.lat||52.965,a.lng||10.566)-haversineKm(curLat,curLon,b.lat||52.965,b.lng||10.566));const next=remaining.shift(),legKm=haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566),s=`${String(Math.floor(cursorMin/60)%24).padStart(2,'0')}:${String(cursorMin%60).padStart(2,'0')}`,e=`${String(Math.floor((cursorMin+60)/60)%24).padStart(2,'0')}:${String((cursorMin+60)%60).padStart(2,'0')}`;ordered.push({client:next,legKm:Number(legKm.toFixed(1)),s,e,cov:checkHouseholdCoverage(isoDate,s,e,activeStaff)});curLat=next.lat||52.965;curLon=next.lng||10.566;cursorMin+=80;}currentOptimizedStops=ordered.map(x=>x.client.address).filter(Boolean);const totalKm=ordered.reduce((s,x)=>s+x.legKm,0),sum=document.getElementById('optimizedTourSummary');sum.textContent=`⚡ ${ordered.length} Stopps · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;sum.style.display='block';document.getElementById('optimizedTourList').innerHTML=ordered.map((x,i)=>`<div class="route-step ${x.cov.warn?'warn':''}"><strong>${i+1}. ${escapeHtml(x.client.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(x.client))}</span> ${x.cov.warn?'<span class="pill-tag pill-warn">⚠️ Abdeckung</span>':''}<div style="font-size:.82rem;color:var(--muted);">Ca. ${x.s}–${x.e} · ${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div></div>`).join('');}
     function openOptimizedGoogleMapsRoute(){if(!currentOptimizedStops.length)return;const o=cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen',d=currentOptimizedStops[currentOptimizedStops.length-1],wps=currentOptimizedStops.slice(0,-1);window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}${wps.length?'&waypoints='+encodeURIComponent(wps.join('|')):''}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
 
     function refreshFollowUpConflictHint(){const c=checkHouseholdCoverage(document.getElementById('fuDate').value,document.getElementById('fuStart').value,document.getElementById('fuEnd').value,document.getElementById('fuStaff').value);document.getElementById('followUpHint').textContent=c.text||'✅ Slot frei.';}
@@ -398,7 +437,17 @@
     async function flushQueue(manual=false){updateQueueBadge();if(!pendingQueue.length||!navigator.onLine||!cfg.gasUrl)return;const rest=[];for(const item of pendingQueue){try{await postGas(item);}catch(_){rest.push(item);}}pendingQueue=rest;saveJson(KEYS.queue,pendingQueue);updateQueueBadge();if(manual)showNotice('syncMsg',rest.length?`⚠️ ${rest.length} offen.`:'✅ Leer.',!!rest.length);}
     function checkAndShowTourChanges(list){if(!Array.isArray(list)||!list.length)return;const acked=new Set(loadJson(KEYS.ackTour,[])),unseen=list.filter(c=>c.id&&!acked.has(String(c.id)));if(!unseen.length)return;pendingAckIds=unseen.map(c=>String(c.id));document.getElementById('tourChangeBody').innerHTML=unseen.map(c=>`<div style="border-bottom:1px solid var(--border);padding:8px 0;"><strong>${escapeHtml(c.changeType)}: ${escapeHtml(c.title)}</strong><div>${escapeHtml(c.details)}</div></div>`).join('');document.getElementById('tourChangeModal').classList.add('open');}
     function acknowledgeTourChanges(){const acked=new Set(loadJson(KEYS.ackTour,[]));pendingAckIds.forEach(id=>acked.add(id));saveJson(KEYS.ackTour,Array.from(acked).slice(-120));pendingAckIds=[];document.getElementById('tourChangeModal').classList.remove('open');}
-    async function connectAndSync(){cfg.gasUrl=document.getElementById('cfgGasUrl').value.trim();cfg.token=document.getElementById('cfgToken').value.trim()||'PHILINA-2027-Uelzen';cfg.homeAddr=document.getElementById('cfgHomeAddr').value.trim();cfg.kmPauschale=parseNum(document.getElementById('cfgKmRate').value,0.30);cfg.schoolStart=document.getElementById('cfgSchoolStart').value||'08:00';cfg.schoolEnd=document.getElementById('cfgSchoolEnd').value||'13:00';saveJson(KEYS.cfg,cfg);if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');return;}try{const res=await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);const d=await res.json();if(!d.ok)throw new Error(d.error);if(Array.isArray(d.clients)&&d.clients.length){clients=d.clients;saveJson(KEYS.clients,clients);}if(Array.isArray(d.entries)){entries=d.entries;saveJson(KEYS.entries,entries);}if(Array.isArray(d.trips)){trips=d.trips;saveJson(KEYS.trips,trips);}if(Array.isArray(d.calendarEvents)){calendarEvents=d.calendarEvents;renderCalendarEvents();buildVeronikaMessage();}renderClients();renderBudgetPlanner();renderOptimizedTour();if(Array.isArray(d.tourChanges))checkAndShowTourChanges(d.tourChanges);setCloudUi(true,'Cloud OK');}catch(_){setCloudUi(false,'Offline');}}
+
+    async function connectAndSync(){
+      cfg.gasUrl=document.getElementById('cfgGasUrl').value.trim();
+      cfg.token=document.getElementById('cfgToken').value.trim()||'PHILINA-2027-Uelzen';
+      cfg.homeAddr=document.getElementById('cfgHomeAddr').value.trim();
+      cfg.kmPauschale=parseNum(document.getElementById('cfgKmRate').value,0.30);
+      cfg.schoolEndByDay={ 1:document.getElementById('schMon').value||'11:55', 2:document.getElementById('schTue').value||'13:00', 3:document.getElementById('schWed').value||'11:55', 4:document.getElementById('schThu').value||'13:00', 5:document.getElementById('schFri').value||'13:00' };
+      saveJson(KEYS.cfg,cfg);
+      if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');renderOptimizedTour();buildVeronikaMessage();return;}
+      try{const res=await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);const d=await res.json();if(!d.ok)throw new Error(d.error);if(Array.isArray(d.clients)&&d.clients.length){clients=d.clients;saveJson(KEYS.clients,clients);}if(Array.isArray(d.entries)){entries=d.entries;saveJson(KEYS.entries,entries);}if(Array.isArray(d.trips)){trips=d.trips;saveJson(KEYS.trips,trips);}if(Array.isArray(d.calendarEvents)){calendarEvents=d.calendarEvents;renderCalendarEvents();buildVeronikaMessage();}renderClients();renderBudgetPlanner();renderOptimizedTour();if(Array.isArray(d.tourChanges))checkAndShowTourChanges(d.tourChanges);setCloudUi(true,'Cloud OK');}catch(_){setCloudUi(false,'Offline');}
+    }
     async function mandatorySync(){if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');return;}try{await Promise.race([(async()=>{await flushQueue(false);await connectAndSync();})(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))]);}catch(_){}}
 
     function persistWorkShift(){if(!workRunning){localStorage.removeItem(KEYS.activeWorkShift);renderWorkShiftUI();return;}saveJson(KEYS.activeWorkShift,{running:true,paused:workPaused,category:workCategory,startMs:workStartMs,pauseStartMs:workPauseStartMs,pausedTotalMs:workPausedTotalMs,id:workId});renderWorkShiftUI();}
@@ -437,7 +486,9 @@
 
     seedDemoClientsAndEntries(false);
     document.getElementById('budgetMonth').value=currentMonth();document.getElementById('tourDate').value=todayDate();document.getElementById('docDate').value=todayDate();document.getElementById('veronikaMonth').value=nextMonthKey();
-    document.getElementById('cfgGasUrl').value=cfg.gasUrl||'';document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen';document.getElementById('cfgHomeAddr').value=cfg.homeAddr||'';document.getElementById('cfgKmRate').value=cfg.kmPauschale||0.30;document.getElementById('cfgSchoolStart').value=cfg.schoolStart||'08:00';document.getElementById('cfgSchoolEnd').value=cfg.schoolEnd||'13:00';
+    document.getElementById('cfgGasUrl').value=cfg.gasUrl||'';document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen';document.getElementById('cfgHomeAddr').value=cfg.homeAddr||'';document.getElementById('cfgKmRate').value=cfg.kmPauschale||0.30;
+    const endMap = cfg.schoolEndByDay || {};
+    document.getElementById('schMon').value=endMap[1]||'11:55';document.getElementById('schTue').value=endMap[2]||'13:00';document.getElementById('schWed').value=endMap[3]||'11:55';document.getElementById('schThu').value=endMap[4]||'13:00';document.getElementById('schFri').value=endMap[5]||'13:00';
     renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderOptimizedTour();buildVeronikaMessage();applyDocTemplate();restoreWorkShiftIfAny();reopenActiveShift();initLockScreen();
   </script>
 </body>
