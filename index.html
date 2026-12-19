@@ -192,7 +192,10 @@
         <div id="veronikaMissingBanner" class="warn-banner" style="display:none;"></div>
         <div style="font-size:.8rem;color:var(--muted);margin:10px 0 4px;">Stichtag-Hinweis: <span id="veronikaDueHint"></span></div>
         <textarea id="veronikaMsgText" style="min-height:145px;"></textarea>
-        <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="copyVeronikaMessage()">📋 Für WhatsApp kopieren</button></div>
+        <div class="row-2">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="copyVeronikaMessage()">📋 Für WhatsApp kopieren</button>
+          <button type="button" class="btn-green" style="flex:1;" onclick="guardClick(this, syncEvelinWeeklyToCalendar)">📅 In Evelin-Kalender</button>
+        </div>
         <div id="veronikaCopyMsg" class="ok-banner" style="display:none;"></div>
       </div>
     </section>
@@ -249,7 +252,7 @@
         <div class="card-header"><h2 class="card-title">☁️ Sync &amp; App</h2><span id="queueBadge" class="pill-tag">📤 0</span></div>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;">
           <input type="checkbox" id="demoModeToggleSync" style="width:auto;" onchange="toggleDemoMode(this.checked)" />
-          <span><strong>🧪 Demo-Modus</strong> (getrennter Speicher, nur 10 Musterkunden)</span>
+          <span><strong>🧪 Demo-Modus</strong> (getrennter Speicher, nur 10 Musterkunden, kein Kalender-Schreiben)</span>
         </label>
         <label for="cfgGasUrl">Web-App-URL</label><input type="url" id="cfgGasUrl" />
         <div class="grid-2"><div><label for="cfgToken">Token</label><input type="text" id="cfgToken" value="PHILINA-2027-Uelzen" /></div><div><label for="cfgHomeAddr">Startadresse</label><input type="text" id="cfgHomeAddr" /></div><div><label for="cfgKmRate">Fahrkostenpauschale (€/km)</label><input type="number" id="cfgKmRate" step="0.05" value="0.30" /></div></div>
@@ -307,7 +310,7 @@
 
     const DEMO_FLAG_KEY = 'philina_demo_mode_v1';
     const WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1';
-    let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0'; // Standard: Demo-Modus AN (sauberer Start nur mit Musterkunden)
+    let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {});
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
@@ -378,7 +381,7 @@
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
-    /* ============== EVELIN: FLEXIBLE WOCHENPLANUNG (15:00–18:30) + 3. WE AUSGENOMMEN ============== */
+    /* ============== EVELIN: FLEXIBLE WOCHENPLANUNG (15:00–18:30) + 3. WE AUSGENOMMEN + KALENDER-SYNC ============== */
     function getWeeksInMonth(monthKey) {
       const [y, m] = monthKey.split('-').map(Number);
       const last = new Date(y, m, 0).getDate();
@@ -462,6 +465,38 @@
       try { await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value); showNotice('veronikaCopyMsg','✅ Text kopiert – einfach in WhatsApp einfügen.',false); }
       catch (_) { showNotice('veronikaCopyMsg','⚠️ Bitte Text manuell markieren & kopieren.',true); }
     }
+    async function syncEvelinWeeklyToCalendar() {
+      const m = document.getElementById('veronikaMonth').value || nextMonthKey();
+      const weeks = getWeeksInMonth(m);
+      const missing = weeks.filter(w => !weeklyPicks[w.key]);
+      const dates = weeks.map(w => weeklyPicks[w.key]).filter(Boolean);
+
+      if (!dates.length) {
+        showNotice('veronikaCopyMsg', '⚠️ Bitte zuerst mindestens einen Tag auswählen.', true);
+        return;
+      }
+      if (missing.length && !confirm(`In ${missing.map(w => 'Woche ' + w.idx).join(', ')} fehlt noch ein Tag. Nur die ${dates.length} gewählten Tage übernehmen?`)) {
+        return;
+      }
+
+      if (demoMode) {
+        showNotice('veronikaCopyMsg', `🧪 Demo-Modus: ${dates.length} Tag(e) geprüft, aber NICHT an Google Kalender übertragen. Deaktiviere den Demo-Modus für die echte Übertragung.`, false);
+        return;
+      }
+
+      if (!cfg.gasUrl || !navigator.onLine) {
+        showNotice('veronikaCopyMsg', '⚠️ Keine Internet-/Cloud-Verbindung. Bitte zuerst online verbinden.', true);
+        return;
+      }
+
+      try {
+        const res = await postGas({ action: 'syncEvelinWeeklyPicks', monthKey: m, dates });
+        showNotice('veronikaCopyMsg', `✅ Evelin-Kalender aktualisiert: ${res.created} neu angelegt, ${res.skipped} bereits vorhanden.`, false);
+        await mandatorySync();
+      } catch (e) {
+        showNotice('veronikaCopyMsg', '⚠️ Fehler beim Übertragen: ' + e.message, true);
+      }
+    }
 
     function rebuildDocSignerOptions(clientName) { const sel=document.getElementById('docSignerRole'),c=clients.find(x=>x.name===clientName),opts=[]; if(c){opts.push({label:`Kunde: ${c.name}`,val:c.name});if(String(c.guardianName||'').trim())opts.push({label:`Betreuer: ${c.guardianName.trim()}`,val:c.guardianName.trim()});if(String(c.relativeContact||'').trim())opts.push({label:`Angehörige/r: ${c.relativeContact.trim()}`,val:c.relativeContact.trim()});} opts.push({label:'GbR: Philipp Kath',val:'Philipp Kath (PhiLina GbR)'},{label:'GbR: Zhaklina Pavlovska-Mitreva',val:'Zhaklina Pavlovska-Mitreva (PhiLina GbR)'},{label:'Anderer Bevollmächtigter (frei)',val:'__CUSTOM__'}); sel.innerHTML=opts.map(o=>`<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join(''); const inp=document.getElementById('docSignerName'); inp.value=(opts[0]&&opts[0].val!=='__CUSTOM__')?opts[0].val:''; }
     function onDocClientChange() { rebuildDocSignerOptions(document.getElementById('docClient').value); applyDocTemplate(); }
@@ -532,7 +567,6 @@
         const res=await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);
         const d=await res.json();
         if(!d.ok)throw new Error(d.error);
-        // IM DEMO-MODUS keine Live-Kunden/Einträge aus dem Sheet überschreiben!
         if(!demoMode){
           if(Array.isArray(d.clients)&&d.clients.length){clients=d.clients;saveJson(activeKey('clients'),clients);}
           if(Array.isArray(d.entries)){entries=d.entries;saveJson(activeKey('entries'),entries);}
