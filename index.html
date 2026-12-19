@@ -46,19 +46,15 @@
     .pill-tag { background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; }
     .key-badge { display: inline-flex; align-items: center; gap: 5px; background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 800; }
     .key-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
-    .badge-philipp { background: #f3e8ff; color: #6b21a8; } .badge-zhaki { background: #ffe4e6; color: #9f1239; } .badge-tandem { background: #dbeafe; color: #1e40af; } .badge-done { background: #dcfce7; color: #166534; } .badge-active { background: #fef3c7; color: #92400e; }
+    .badge-philipp { background: #f3e8ff; color: #6b21a8; } .badge-zhaki { background: #ffe4e6; color: #9f1239; } .badge-tandem { background: #dbeafe; color: #1e40af; } .badge-active { background: #fef3c7; color: #92400e; }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-chip { background: #f5eff7; color: var(--primary); border: 1px solid #dfd0e5; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
     .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .todo-item { border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; margin-top: 10px; background: #fcfafd; cursor: pointer; }
-    .todo-item.done { opacity: 0.92; background: #f4fbf6; border-color: #bbf7d0; }
     .todo-item.active-shift { border-color: #f59e0b; background: #fffbeb; }
     .todo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .todo-title { font-weight: 800; font-size: 1rem; }
     .todo-meta { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
-    details.done-folder { margin-top: 14px; border: 1.5px solid #bbf7d0; border-radius: 14px; background: #f4fbf6; padding: 10px 12px; }
-    details.done-folder summary { cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #166534; list-style: none; display: flex; align-items: center; justify-content: space-between; }
-    details.done-folder summary::-webkit-details-marker { display: none; }
     details.history-folder { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 8px 10px; }
     details.history-folder summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--primary); list-style: none; display: flex; justify-content: space-between; align-items: center; }
     details.history-folder summary::-webkit-details-marker { display: none; }
@@ -76,7 +72,6 @@
     .btn-primary { background: var(--primary); color: #fff; padding: 11px 16px; font-size: 0.9rem; }
     .btn-blue { background: var(--blue); color: #fff; padding: 11px 14px; font-size: 0.88rem; flex: 1; }
     .btn-green-lg { width: 100%; background: linear-gradient(180deg, #27ae60 0%, #1e8449 100%); color: #fff; padding: 14px 18px; font-size: 1rem; border-radius: 14px; }
-    .btn-green-lg.reopen { background: linear-gradient(180deg, #5b185c 0%, #3f0e40 100%); }
     .btn-green { background: var(--green); color: #fff; padding: 11px 15px; font-size: 0.9rem; flex: 1; }
     .btn-danger { background: var(--rose-soft); color: var(--rose-text); border: 1px solid var(--rose-border); padding: 11px 14px; font-size: 0.88rem; }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid #d7c3de; padding: 10px 14px; font-size: 0.88rem; flex: 1; text-align: center; text-decoration: none; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -143,33 +138,30 @@
     <div class="lock-card">
       <div style="font-size:1.8rem;">🔐</div>
       <h2 style="margin:6px 0 4px; color:var(--primary);">PhiLina Login</h2>
-      <div id="lockSubtitle" style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">Bitte anmelden, um Kundendaten zu öffnen.</div>
       <div id="setupPassFields" style="display:none;">
-        <label for="setupPass1">🔑 Neues App-Passwort festlegen (mind. 6 Zeichen)</label>
+        <label for="setupPass1">🔑 Neues Passwort (min. 6 Zeichen)</label>
         <input type="password" id="setupPass1" autocomplete="new-password" style="margin-bottom:10px;" />
-        <label for="setupPass2">🔁 Passwort wiederholen</label>
+        <label for="setupPass2">🔁 Wiederholen</label>
         <input type="password" id="setupPass2" autocomplete="new-password" />
-        <button type="button" class="btn-primary" style="width:100%; margin-top:12px;" onclick="setupPassword()">✅ Passwort speichern &amp; starten</button>
+        <button type="button" class="btn-primary" style="width:100%; margin-top:12px;" onclick="setupPassword()">✅ Speichern</button>
       </div>
       <div id="loginPassFields">
         <label for="loginPass">🔑 Passwort</label>
         <input type="password" id="loginPass" autocomplete="current-password" onkeydown="if(event.key==='Enter') unlockWithPassword();" />
-        <button type="button" class="btn-primary" style="width:100%; margin-top:12px;" onclick="unlockWithPassword()">🔓 Mit Passwort entsperren</button>
-        <button type="button" id="btnBiometricLogin" class="btn-outline" style="width:100%; margin-top:8px; display:none;" onclick="unlockWithBiometrics()">🪪 Mit Face ID / Biometrie entsperren</button>
+        <button type="button" class="btn-primary" style="width:100%; margin-top:12px;" onclick="unlockWithPassword()">🔓 Entsperren</button>
+        <button type="button" id="btnBiometricLogin" class="btn-outline" style="width:100%; margin-top:8px; display:none;" onclick="unlockWithBiometrics()">🪪 Face ID / Biometrie</button>
       </div>
       <div id="lockMsg" class="warn-banner" style="display:none;"></div>
     </div>
   </div>
 
-  <!-- Schlüssel-Checkliste Modal -->
   <div id="keyModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="card-header" style="margin-bottom:6px;">
-        <h3 class="card-title">🔑 Schlüssel für heute</h3>
+        <h3 class="card-title">🔑 Schlüssel heute</h3>
         <button type="button" class="btn-mini" onclick="closeKeyChecklist()">✖ Schließen</button>
       </div>
-      <div style="font-size:0.82rem; color:var(--muted);">Zeigt alle Kundenschlüssel der heutigen geplanten Einsätze (Status wird sofort im Sheet protokolliert).</div>
-      <div id="keyChecklistBody" style="margin-top:10px;"></div>
+      <div id="keyChecklistBody"></div>
     </div>
   </div>
 
@@ -191,17 +183,15 @@
 
   <div class="container">
     <section id="tab-einsatz" class="tab-panel active">
-      <!-- Einheitliche Arbeitszeit / Schicht-Stempeluhr -->
       <div id="workShiftCard" class="card work-card">
         <div class="card-header" style="margin-bottom:8px;">
-          <h2 class="card-title" id="workShiftTitle">⏱ Arbeitszeit (Schicht)</h2>
-          <span id="workShiftBadge" class="pill-tag">Nicht gestartet</span>
+          <h2 class="card-title" id="workShiftTitle">⏱ Arbeitszeit</h2>
+          <span id="workShiftBadge" class="pill-tag">Aus</span>
         </div>
         <div id="workShiftIdle">
-          <div style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">Starte hier deine Arbeitszeit (läuft auch 100 % offline weiter):</div>
           <div class="row-2" style="margin-top:0;">
-            <button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, () => startWorkShift('Büro / Verwaltung'))">🏢 Büro / Verwaltung starten</button>
-            <button type="button" class="btn-blue" onclick="guardClick(this, () => startWorkShift('Tour / Außendienst'))">🚗 Tour / Außendienst starten</button>
+            <button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, () => startWorkShift('Büro / Verwaltung'))">🏢 Büro starten</button>
+            <button type="button" class="btn-blue" onclick="guardClick(this, () => startWorkShift('Tour / Außendienst'))">🚗 Tour starten</button>
           </div>
         </div>
         <div id="workShiftActive" style="display:none;">
@@ -220,17 +210,17 @@
 
       <div id="activeShiftBanner" class="card" style="display:none; border-color:var(--green); background:#f1fbf5;">
         <div class="client-top">
-          <div><strong style="color:var(--green-dark);">▶ Kunden-Einsatz läuft</strong><div id="activeShiftBannerText" class="client-meta"></div></div>
+          <div><strong style="color:var(--green-dark);">▶ Einsatz läuft</strong><div id="activeShiftBannerText" class="client-meta"></div></div>
           <button type="button" class="btn-green" style="flex:0 0 auto;" onclick="reopenActiveShift()">📂 Öffnen</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title"><span class="cal-badge"><span class="cal-m js-cal-m">DEZ</span><span class="cal-d js-cal-d">19</span></span> Geplante Einsätze</h2>
+          <h2 class="card-title"><span class="cal-badge"><span class="cal-m js-cal-m">DEZ</span><span class="cal-d js-cal-d">19</span></span> Einsätze</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn-mini" onclick="openKeyChecklist()">🔑 Schlüssel heute</button>
-            <button type="button" class="pill-tag" style="border:none;cursor:pointer;" onclick="guardClick(this, connectAndSync)">↻ Aktualisieren</button>
+            <button type="button" class="pill-tag" style="border:none;cursor:pointer;" onclick="guardClick(this, connectAndSync)">↻ Sync</button>
           </div>
         </div>
         <div class="filter-row" id="calendarFilterRow">
@@ -240,86 +230,81 @@
           <button type="button" class="filter-chip" data-filter="Tandem" onclick="setCalendarFilter('Tandem')">🤝 Tandem</button>
         </div>
         <div id="upcomingCalendarList"></div>
-        <details id="doneEventsFolder" class="done-folder" style="display:none;" open>
-          <summary><span id="doneEventsSummary">📦 Archiv / Beendete Einsätze (0)</span><span>▾</span></summary>
-          <div id="doneCalendarList" style="margin-top:8px;"></div>
-        </details>
-        <button type="button" class="btn-outline" style="width:100%; margin-top:14px;" onclick="openUnplannedShift()">➕ Ungeplanter Einsatz (ohne Kalendertermin)</button>
+        <button type="button" class="btn-outline" style="width:100%; margin-top:14px;" onclick="openUnplannedShift()">➕ Ungeplanter Einsatz</button>
       </div>
     </section>
 
     <section id="tab-kasse" class="tab-panel">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">🏥 Pflegekassen-Planer (Restbudget &amp; Stunden)</h2>
+          <h2 class="card-title">🏥 Pflegekasse</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input type="month" id="budgetMonth" style="width:auto;" onchange="renderBudgetPlanner()" />
-            <button type="button" class="btn-mini" onclick="guardClick(this, syncMonthlySummariesToSheet)">☁️ Monatsliste syncen</button>
+            <button type="button" class="btn-mini" onclick="guardClick(this, syncMonthlySummariesToSheet)">☁️ Sync</button>
           </div>
         </div>
-        <p style="margin:0; font-size:0.86rem; color:var(--muted);">Rot = verbrauchtes Budget, Grün = verbleibender Rest. Für Kasse/Angehörige bitte den jeweiligen Kunden-Leistungsnachweis drucken oder per E-Mail senden.</p>
-        <div style="margin-top:10px;"><input type="search" id="budgetSearch" placeholder="🔍 Suche nach Kunde, Kasse oder Schlüssel-Nr. …" oninput="renderBudgetPlanner()" /></div>
+        <div><input type="search" id="budgetSearch" placeholder="🔍 Kunde, Kasse, Schlüssel-Nr. …" oninput="renderBudgetPlanner()" /></div>
         <div id="kasseClientList" style="margin-top:10px;"></div>
       </div>
     </section>
 
     <section id="tab-kunden" class="tab-panel">
       <div class="card" id="clientsCard">
-        <div class="card-header"><h2 class="card-title">👥 Kunden-Stammdaten</h2><button type="button" class="btn-primary" id="btnOpenNewClient">➕ Neuer Kunde</button></div>
-        <div style="margin-bottom:10px;"><input type="search" id="clientSearch" placeholder="🔍 Kunde, Pflegekasse oder Schlüssel-Nr. suchen …" oninput="renderClients()" /></div>
+        <div class="card-header"><h2 class="card-title">👥 Kunden</h2><button type="button" class="btn-primary" id="btnOpenNewClient">➕ Neu</button></div>
+        <div style="margin-bottom:10px;"><input type="search" id="clientSearch" placeholder="🔍 Kunde, Kasse, Schlüssel-Nr. …" oninput="renderClients()" /></div>
         <div id="clientMsg" class="ok-banner" style="display:none; margin-bottom:12px;"></div>
         <div id="newClientForm">
-          <div style="font-weight:800; color:var(--primary); margin-bottom:8px;" id="clientFormHeading">Neuen Kunden anlegen</div>
+          <div style="font-weight:800; color:var(--primary); margin-bottom:8px;" id="clientFormHeading">Kunde</div>
           <div class="grid-2">
-            <div><label for="newClientName">Vor- und Nachname</label><input type="text" id="newClientName" /></div>
-            <div><label for="newClientPG">Pflegegrad</label><select id="newClientPG"><option value="0">Kein PG / Privat</option><option value="1">PG 1</option><option value="2" selected>PG 2</option><option value="3">PG 3</option><option value="4">PG 4</option><option value="5">PG 5</option></select></div>
+            <div><label for="newClientName">Name</label><input type="text" id="newClientName" /></div>
+            <div><label for="newClientPG">Pflegegrad</label><select id="newClientPG"><option value="0">Privat</option><option value="1">PG 1</option><option value="2" selected>PG 2</option><option value="3">PG 3</option><option value="4">PG 4</option><option value="5">PG 5</option></select></div>
             <div>
               <label for="newClientAddr">Anschrift</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="newClientAddr" />
-                <button type="button" class="btn-mini" style="flex-shrink:0;" onclick="verifyClientAddress()">📍 Prüfen</button>
+                <button type="button" class="btn-mini" style="flex-shrink:0;" onclick="verifyClientAddress()">📍</button>
               </div>
             </div>
             <div><label for="newClientPhone">Telefon</label><input type="text" id="newClientPhone" /></div>
-            <div><label for="newClientRelative">Angehörige / Kontaktperson</label><input type="text" id="newClientRelative" /></div>
-            <div><label for="newClientRelativeRelation">Beziehung / Zusatz (Angehörige)</label><input type="text" id="newClientRelativeRelation" placeholder="z. B. Sohn, Tochter, Ehemann" /></div>
-            <div><label for="newClientRelativePhone">Telefon Angehörige</label><input type="text" id="newClientRelativePhone" /></div>
-            <div><label for="newClientRelativeEmail">E-Mail Angehörige</label><input type="email" id="newClientRelativeEmail" placeholder="angehoerige@beispiel.de" /></div>
-            <div><label for="newClientGuardianName">Gesetzlicher Vertreter / Betreuer</label><input type="text" id="newClientGuardianName" placeholder="Name des Betreuers" /></div>
-            <div><label for="newClientGuardianPhone">Telefon Betreuer</label><input type="text" id="newClientGuardianPhone" /></div>
-            <div><label for="newClientGuardianEmail">E-Mail Betreuer</label><input type="email" id="newClientGuardianEmail" placeholder="betreuer@beispiel.de" /></div>
-            <div><label for="newClientGuardianScope">Vollmacht / Aufgabenkreise</label><input type="text" id="newClientGuardianScope" placeholder="z. B. Gesundheit, Vermögen, Aufenthalt" /></div>
+            <div><label for="newClientRelative">Angehörige</label><input type="text" id="newClientRelative" /></div>
+            <div><label for="newClientRelativeRelation">Beziehung</label><input type="text" id="newClientRelativeRelation" /></div>
+            <div><label for="newClientRelativePhone">Tel. Angehörige</label><input type="text" id="newClientRelativePhone" /></div>
+            <div><label for="newClientRelativeEmail">E-Mail Angehörige</label><input type="email" id="newClientRelativeEmail" /></div>
+            <div><label for="newClientGuardianName">Betreuer</label><input type="text" id="newClientGuardianName" /></div>
+            <div><label for="newClientGuardianPhone">Tel. Betreuer</label><input type="text" id="newClientGuardianPhone" /></div>
+            <div><label for="newClientGuardianEmail">E-Mail Betreuer</label><input type="email" id="newClientGuardianEmail" /></div>
+            <div><label for="newClientGuardianScope">Aufgabenkreise</label><input type="text" id="newClientGuardianScope" /></div>
             <div>
-              <label for="newClientEmergencyPriority">Notfall-Priorität</label>
+              <label for="newClientEmergencyPriority">Notfall</label>
               <select id="newClientEmergencyPriority">
-                <option value="Betreuer zuerst">Gesetzlicher Betreuer zuerst</option>
+                <option value="Betreuer zuerst">Betreuer zuerst</option>
                 <option value="Angehoerige zuerst">Angehörige zuerst</option>
-                <option value="Beide parallel">Beide parallel informieren</option>
+                <option value="Beide parallel">Beide parallel</option>
               </select>
             </div>
-            <div><label for="newClientAccessNote">Zugangshinweis (Klingel/Stockwerk)</label><input type="text" id="newClientAccessNote" /></div>
+            <div><label for="newClientAccessNote">Zugang</label><input type="text" id="newClientAccessNote" /></div>
             <div><label for="newClientInsurance">Pflegekasse</label><input type="text" id="newClientInsurance" /></div>
-            <div><label for="newClientInsNr">Versichertennummer</label><input type="text" id="newClientInsNr" /></div>
-            <div><label for="newClientKeyNumber">Schlüssel-Nr. (Anhänger)</label><input type="text" id="newClientKeyNumber" placeholder="z. B. K-01" /></div>
+            <div><label for="newClientInsNr">Vers.-Nr.</label><input type="text" id="newClientInsNr" /></div>
+            <div><label for="newClientKeyNumber">Schlüssel-Nr.</label><input type="text" id="newClientKeyNumber" /></div>
             <div>
               <label for="newClientKeyStatus">Schlüssel-Status</label>
               <select id="newClientKeyStatus">
-                <option value="Im Büro">🏢 Im Büro (Safe)</option>
-                <option value="Im Haus">🏠 Im Haus (beim Kunden)</option>
+                <option value="Im Büro">🏢 Im Büro</option>
+                <option value="Im Haus">🏠 Im Haus</option>
                 <option value="Bei Philipp">👨 Bei Philipp</option>
                 <option value="Bei Zhaki">👩 Bei Zhaki</option>
-                <option value="Uebergeben">🤝 Übergeben / Protokolliert</option>
+                <option value="Uebergeben">🤝 Übergeben</option>
               </select>
             </div>
-            <div><label for="newClientRate">Stundensatz (€/Std.)</label><input type="number" id="newClientRate" step="0.50" value="35.50" /></div>
-            <div><label for="newClientCarryover">Übertrag / Startguthaben (€)</label><input type="number" id="newClientCarryover" step="1" value="0" /></div>
-            <div><label for="newClientConversion">Umwandlung (§ 45a, €/Monat)</label><input type="number" id="newClientConversion" step="1" value="0" /></div>
+            <div><label for="newClientRate">€/Std.</label><input type="number" id="newClientRate" step="0.50" value="35.50" /></div>
+            <div><label for="newClientCarryover">Übertrag (€)</label><input type="number" id="newClientCarryover" step="1" value="0" /></div>
+            <div><label for="newClientConversion">Umwandlung (€)</label><input type="number" id="newClientConversion" step="1" value="0" /></div>
           </div>
-          <div style="margin-top:10px;"><label for="newClientNotes">Wichtige Hinweise</label><textarea id="newClientNotes"></textarea></div>
+          <div style="margin-top:10px;"><label for="newClientNotes">Hinweise</label><textarea id="newClientNotes"></textarea></div>
           <div class="row-2">
-            <button type="button" class="btn-green" id="btnSaveClient" onclick="guardClick(this, saveClientForm)">💾 Kunde speichern &amp; syncen</button>
+            <button type="button" class="btn-green" id="btnSaveClient" onclick="guardClick(this, saveClientForm)">💾 Speichern</button>
             <button type="button" class="btn-danger" id="btnDeleteClient" style="display:none;" onclick="guardClick(this, deleteEditingClient)">🗑️ Löschen</button>
-            <button type="button" class="btn-outline" style="flex:0 0 auto;" id="btnCancelClient">✖ Abbrechen</button>
+            <button type="button" class="btn-outline" style="flex:0 0 auto;" id="btnCancelClient">✖</button>
           </div>
         </div>
         <div id="clientsList"></div>
@@ -328,59 +313,58 @@
 
     <section id="tab-vertraege" class="tab-panel">
       <div class="card">
-        <div class="card-header"><h2 class="card-title">📄 Verträge, Datenschutz &amp; Unterschriften</h2><span class="pill-tag">📁 05_Kundenakten</span></div>
+        <div class="card-header"><h2 class="card-title">📄 Verträge</h2><span class="pill-tag">📁 05_Kundenakten</span></div>
         <div class="grid-2">
-          <div><label for="docClient">Kunde / Kundin</label><select id="docClient" onchange="onDocClientChange()"><option value="">– Kunde wählen –</option></select></div>
+          <div><label for="docClient">Kunde</label><select id="docClient" onchange="onDocClientChange()"><option value="">– wählen –</option></select></div>
           <div>
-            <label for="docType">Dokumentvorlage</label>
+            <label for="docType">Vorlage</label>
             <select id="docType" onchange="applyDocTemplate()">
-              <option value="Betreuungsvertrag">Betreuungsvertrag (§ 45b / Alltag)</option>
-              <option value="Datenschutz_DSGVO">Datenschutz-Einwilligung (DSGVO)</option>
-              <option value="Schluesseluebergabe">Schlüsselübergabe &amp; Vollmacht</option>
+              <option value="Betreuungsvertrag">Betreuungsvertrag</option>
+              <option value="Datenschutz_DSGVO">DSGVO</option>
+              <option value="Schluesseluebergabe">Schlüsselübergabe</option>
             </select>
           </div>
-          <div><label for="docSignerName">Unterzeichnet von (Name)</label><input type="text" id="docSignerName" placeholder="Name des Kunden / Betreuers" /></div>
+          <div><label for="docSignerName">Unterzeichnet von</label><input type="text" id="docSignerName" /></div>
           <div><label for="docDate">Datum</label><input type="date" id="docDate" /></div>
         </div>
-        <div style="margin-top:10px;"><label for="docBody">Dokumenttext (vor Ort anpassbar)</label><textarea id="docBody" style="min-height:130px;"></textarea></div>
+        <div style="margin-top:10px;"><textarea id="docBody" style="min-height:130px;"></textarea></div>
         <div class="sig-box">
           <div class="sig-header">
-            <label style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift vor Ort</label>
-            <button type="button" class="sig-clear-btn" onclick="clearDocSignature()">🗑️ Löschen</button>
+            <label style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift</label>
+            <button type="button" class="sig-clear-btn" onclick="clearDocSignature()">🗑️</button>
           </div>
           <div class="sig-canvas-wrap"><canvas id="docSignatureCanvas"></canvas></div>
         </div>
-        <div class="row-2"><button type="button" class="btn-primary" style="width:100%;" onclick="guardClick(this, saveClientDocument)">💾 Dokument im Kunden-Ordner speichern</button></div>
+        <div class="row-2"><button type="button" class="btn-primary" style="width:100%;" onclick="guardClick(this, saveClientDocument)">💾 Speichern</button></div>
         <div id="docMsg" class="ok-banner" style="display:none;"></div>
       </div>
     </section>
 
     <section id="tab-sync" class="tab-panel">
       <div class="card">
-        <div class="card-header"><h2 class="card-title">☁️ Sync &amp; App</h2><span id="queueBadge" class="pill-tag">📤 Warteschlange: 0</span></div>
-        <div><label for="cfgGasUrl">Google Apps Script Web-App-URL</label><input type="url" id="cfgGasUrl" /></div>
+        <div class="card-header"><h2 class="card-title">☁️ Sync &amp; App</h2><span id="queueBadge" class="pill-tag">📤 0</span></div>
+        <div><label for="cfgGasUrl">Web-App-URL</label><input type="url" id="cfgGasUrl" /></div>
         <div class="grid-2">
-          <div><label for="cfgToken">API-Token</label><input type="text" id="cfgToken" value="PHILINA-2027-Uelzen" /></div>
-          <div><label for="cfgHomeAddr">Standard-Startadresse</label><input type="text" id="cfgHomeAddr" /></div>
+          <div><label for="cfgToken">Token</label><input type="text" id="cfgToken" value="PHILINA-2027-Uelzen" /></div>
+          <div><label for="cfgHomeAddr">Startadresse</label><input type="text" id="cfgHomeAddr" /></div>
         </div>
         <div class="row-2">
-          <button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, connectAndSync)">🔄 Verbinden &amp; synchronisieren</button>
-          <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="guardClick(this, () => flushQueue(true))">📤 Warteschlange senden</button>
+          <button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, connectAndSync)">🔄 Sync</button>
+          <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="guardClick(this, () => flushQueue(true))">📤 Senden</button>
         </div>
         <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
-        <div style="font-weight:800; color:var(--primary); margin-bottom:6px;">🔐 Sicherheit &amp; Bereinigung</div>
         <div class="row-2">
-          <button type="button" class="btn-outline" onclick="registerBiometrics()">🪪 Face ID / Biometrie aktivieren</button>
-          <button type="button" class="btn-outline" onclick="changePasswordPrompt()">🔑 Passwort ändern</button>
+          <button type="button" class="btn-outline" onclick="registerBiometrics()">🪪 Face ID</button>
+          <button type="button" class="btn-outline" onclick="changePasswordPrompt()">🔑 Passwort</button>
         </div>
         <div style="margin-top:10px;">
           <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
             <input type="checkbox" id="resetSheetToo" style="width:auto;" />
-            <span>Google Sheet (Kunden, Einsätze, Arbeitszeit, Fahrtenbuch, Protokolle) ebenfalls leeren</span>
+            <span>Sheet leeren</span>
           </label>
         </div>
         <div class="row-2">
-          <button type="button" class="btn-danger" style="width:100%;" onclick="guardClick(this, resetTestDataWithPassword)">🧹 Testdaten bereinigen (Passwort erforderlich)</button>
+          <button type="button" class="btn-danger" style="width:100%;" onclick="guardClick(this, resetTestDataWithPassword)">🧹 Testdaten löschen</button>
         </div>
         <div id="syncMsg" class="ok-banner" style="display:none;"></div>
       </div>
@@ -392,74 +376,67 @@
   <div id="shiftDetailOverlay" class="detail-overlay">
     <div class="detail-header">
       <button type="button" class="back-btn" onclick="closeShiftDetail()">← Zurück</button>
-      <div style="min-width:0; flex:1;"><div id="detailTitle" style="font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Einsatz</div><div id="detailSubtitle" style="font-size:0.78rem; opacity:0.88;">Datum &amp; Uhrzeit</div></div>
+      <div style="min-width:0; flex:1;"><div id="detailTitle" style="font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Einsatz</div><div id="detailSubtitle" style="font-size:0.78rem; opacity:0.88;"></div></div>
     </div>
     <div class="container">
       <div class="card">
         <div class="card-header" style="margin-bottom:8px;">
-          <h2 class="card-title">📋 Einsatz-Infos</h2>
+          <h2 class="card-title">📋 Einsatz</h2>
           <div class="client-badges">
             <span id="detailKeyBadge" class="key-badge" style="display:none;"></span>
             <span id="detailCalendarBadge" class="pill-tag">Geplant</span>
           </div>
         </div>
-        <div id="detailPlannedInfo" class="client-meta" style="margin-top:0;"></div>
-        <div id="detailTaskBox" class="todo-task" style="display:none;"></div>
         <div id="clientAlertBox" class="alert-banner"></div>
         <div id="detailBudgetBox" class="ok-banner" style="display:none;"></div>
         <div id="remoteLockBanner" class="warn-banner" style="display:none;"></div>
-        <div id="alreadyDoneWarn" class="warn-banner" style="display:none;">⚠️ Dieser Einsatz ist im Archiv / bereits beendet. Ein erneutes Starten erfordert eine Bestätigung.</div>
         <div class="row-2" style="margin-top:12px;">
           <a id="detailCallBtn" href="#" class="btn-outline" style="display:none;">📞 Kunde</a>
           <a id="detailGuardianCallBtn" href="#" class="btn-outline" style="display:none;">⚖️ Betreuer</a>
           <a id="detailRelativeCallBtn" href="#" class="btn-outline" style="display:none;">👨‍👩‍👧 Angehörige</a>
-          <button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Navigation</button>
+          <button type="button" class="btn-outline" onclick="openInGoogleMaps()">🗺️ Route</button>
         </div>
         <div style="margin-top:12px;">
-          <button type="button" id="btnStartShift" class="btn-green-lg" onclick="guardClick(this, startShiftTimer)">▶️ Einsatz starten</button>
+          <button type="button" id="btnStartShift" class="btn-green-lg" onclick="guardClick(this, startShiftTimer)">▶️ Start</button>
           <div id="shiftTimerPanel" class="timer-box" style="display:none;">
             <div id="shiftClock" class="timer-clock">00:00:00</div>
-            <div id="shiftSub" class="timer-sub">Läuft geschützt weiter</div>
+            <div id="shiftSub" class="timer-sub"></div>
             <div class="row-2">
               <button type="button" id="btnTogglePause" class="btn-pause" onclick="guardClick(this, toggleGlobalPause)">⏸ Pause</button>
-              <button type="button" id="btnStopShift" class="btn-green" onclick="guardClick(this, stopShiftTimer)">⏹ Stoppen &amp; übernehmen</button>
+              <button type="button" id="btnStopShift" class="btn-green" onclick="guardClick(this, stopShiftTimer)">⏹ Stopp</button>
             </div>
           </div>
         </div>
-        <div class="row-2" id="doneToggleRow" style="display:none;">
-          <button type="button" id="btnToggleDone" class="btn-outline" onclick="guardClick(this, toggleCurrentEventDone)">📦 Ins Archiv verschieben</button>
-        </div>
       </div>
       <div class="card">
-        <div class="card-header"><h2 class="card-title">📝 Zeiten korrigieren &amp; unterschreiben</h2><span class="pill-tag">☁️ Drive-Update</span></div>
-        <label>Durchführende Person(en) <span id="plannedStaffHint" style="font-weight:600; color:var(--primary);"></span></label>
+        <div class="card-header"><h2 class="card-title">📝 Erfassung</h2><span class="pill-tag">☁️</span></div>
         <div class="chip-row" id="staffChips">
-          <button type="button" class="staff-chip active" data-staff="Philipp Kath" onclick="selectStaff(this)">👨 Philipp Kath</button>
-          <button type="button" class="staff-chip" data-staff="Zhaklina Pavlovska-Mitreva" onclick="selectStaff(this)">👩 Zhaklina Pavlovska-Mitreva</button>
+          <button type="button" class="staff-chip active" data-staff="Philipp Kath" onclick="selectStaff(this)">👨 Philipp</button>
+          <button type="button" class="staff-chip" data-staff="Zhaklina Pavlovska-Mitreva" onclick="selectStaff(this)">👩 Zhaki</button>
           <button type="button" class="staff-chip" data-staff="Tandem (Philipp & Zhaklina)" onclick="selectStaff(this)">🤝 Tandem</button>
         </div>
         <div class="grid-2">
-          <div><label for="entryClient">Kunde / Kundin</label><select id="entryClient" onchange="onSelectClient()"><option value="">– Kunde wählen –</option></select></div>
+          <div><label for="entryClient">Kunde</label><select id="entryClient" onchange="onSelectClient()"><option value="">– wählen –</option></select></div>
           <div><label for="entryDate">Datum</label><input type="date" id="entryDate" /></div>
-          <div><label for="entryStart">Von (Ist / Plan)</label><input type="time" id="entryStart" /></div>
-          <div><label for="entryEnd">Bis (Ist / Plan)</label><input type="time" id="entryEnd" /></div>
-          <div><label for="entryNetMinutes">Netto-Dauer (Min., angefangene Min.)</label><input type="number" id="entryNetMinutes" min="0" value="0" oninput="updateAmountPreview()" /></div>
+          <div><label for="entryStart">Von</label><input type="time" id="entryStart" /></div>
+          <div><label for="entryEnd">Bis</label><input type="time" id="entryEnd" /></div>
+          <div><label for="entryNetMinutes">Netto (Min.)</label><input type="number" id="entryNetMinutes" min="0" value="0" oninput="updateAmountPreview()" /></div>
           <div>
-            <label for="entryPauseMinutes">Pause (Min., angefangene Min.)</label>
+            <label for="entryPauseMinutes">Pause (Min.)</label>
             <input type="number" id="entryPauseMinutes" min="0" step="1" value="0" />
             <div id="pauseHint" class="pause-hint"></div>
           </div>
-          <div><label for="entryService">Leistung / Aufgabe</label><input type="text" id="entryService" /></div>
-          <div><label for="entryRate">Stundensatz (€/Std.)</label><input type="number" id="entryRate" step="0.50" value="35.50" oninput="updateAmountPreview()" /></div>
+          <div><label for="entryService">Leistung</label><input type="text" id="entryService" /></div>
+          <div><label for="entryRate">€/Std.</label><input type="number" id="entryRate" step="0.50" value="35.50" oninput="updateAmountPreview()" /></div>
         </div>
         <div id="amountPreview" class="client-meta" style="margin-top:8px; font-weight:700; color:var(--primary-dark);"></div>
-        <div style="margin-top:10px;"><label for="entryNotes">Notizen (inkl. Ist-Zeit &amp; Kalender-Hinweise)</label><textarea id="entryNotes"></textarea></div>
+        <div style="margin-top:10px;"><label for="entryNotes">Notizen</label><textarea id="entryNotes"></textarea></div>
         <div class="sig-box">
-          <div class="sig-header"><label style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift</label><button type="button" class="sig-clear-btn" onclick="clearSignature()">🗑️ Löschen</button></div>
-          <div style="margin-bottom:8px;"><label for="signerName">Unterschrieben von</label><input type="text" id="signerName" /></div>
+          <div class="sig-header"><label style="margin:0; color:var(--primary); font-size:0.86rem;">✍️ Unterschrift</label><button type="button" class="sig-clear-btn" onclick="clearSignature()">🗑️</button></div>
+          <div style="margin-bottom:8px;"><label for="signerName">Name</label><input type="text" id="signerName" /></div>
           <div class="sig-canvas-wrap"><canvas id="signatureCanvas"></canvas></div>
         </div>
-        <div class="row-2"><button type="button" id="btnSaveEntry" class="btn-primary" style="width:100%;" onclick="guardClick(this, saveEntry)">✅ Speichern &amp; Drive-Tabelle aktualisieren</button></div>
+        <div class="row-2"><button type="button" id="btnSaveEntry" class="btn-primary" style="width:100%;" onclick="guardClick(this, saveEntry)">✅ Speichern</button></div>
         <div id="entryMsg" class="ok-banner" style="display:none;"></div>
       </div>
     </div>
@@ -473,22 +450,11 @@
     <button type="button" class="nav-btn" data-tab="kasse" onclick="switchTab('kasse')"><span class="ico">🏥</span><span>Pflegekasse</span></button>
     <button type="button" class="nav-btn" data-tab="kunden" onclick="switchTab('kunden')"><span class="ico">👥</span><span>Kunden</span></button>
     <button type="button" class="nav-btn" data-tab="vertraege" onclick="switchTab('vertraege')"><span class="ico">📄</span><span>Verträge</span></button>
-    <button type="button" class="nav-btn" data-tab="sync" onclick="switchTab('sync')"><span class="ico">☁️</span><span>Sync &amp; App</span></button>
+    <button type="button" class="nav-btn" data-tab="sync" onclick="switchTab('sync')"><span class="ico">☁️</span><span>Sync</span></button>
   </nav>
 
   <script>
-    const KEYS = {
-      cfg: 'philina_v2_cfg',
-      clients: 'philina_v2_clients',
-      entries: 'philina_v2_entries',
-      doneIds: 'philina_v2_done_events',
-      archivedEvents: 'philina_v2_archived_events',
-      activeShift: 'philina_v2_active_shift',
-      activeWorkShift: 'philina_v2_active_work_shift',
-      queue: 'philina_v2_pending_queue',
-      authHash: 'philina_v2_auth_hash',
-      bioCredId: 'philina_v2_bio_cred_id'
-    };
+    const KEYS = { cfg: 'philina_v2_cfg', clients: 'philina_v2_clients', entries: 'philina_v2_entries', doneIds: 'philina_v2_done_events', archivedEvents: 'philina_v2_archived_events', activeShift: 'philina_v2_active_shift', activeWorkShift: 'philina_v2_active_work_shift', queue: 'philina_v2_pending_queue', authHash: 'philina_v2_auth_hash', bioCredId: 'philina_v2_bio_cred_id' };
     let cfg = loadJson(KEYS.cfg, { gasUrl: '', token: 'PHILINA-2027-Uelzen', homeAddr: 'Wilhelm-Busch-Straße 23, 29525 Uelzen', kmPauschale: 0.30, defaultHourlyRate: 35.50, entlastungsbetrag: 131 });
     let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), doneEventIds = loadJson(KEYS.doneIds, []), archivedEvents = loadJson(KEYS.archivedEvents, []), pendingQueue = loadJson(KEYS.queue, []);
     let calendarEvents = [], currentCalendarFilter = 'Alle', currentEvent = null, currentEntryId = null, editingClientIndex = -1, activeStaff = 'Philipp Kath';
@@ -496,350 +462,140 @@
     let workRunning = false, workPaused = false, workCategory = 'Büro / Verwaltung', workStartMs = null, workPauseStartMs = null, workPausedTotalMs = 0, workId = null, workInterval = null;
     let isSavingEntry = false, isSavingClient = false;
 
-    /* Doppelklick-Schutz (2 Sekunden Zeitpuffer pro Button) */
-    function guardClick(btn, fn) {
-      if (btn && btn.dataset.cooling === '1') return;
-      if (btn) {
-        btn.dataset.cooling = '1';
-        btn.disabled = true;
-        setTimeout(() => {
-          btn.dataset.cooling = '0';
-          if (btn.id === 'btnStartShift' && timerRunning) return;
-          btn.disabled = false;
-        }, 2000);
-      }
-      return fn();
-    }
-
+    function guardClick(btn, fn) { if (btn && btn.dataset.cooling === '1') return; if (btn) { btn.dataset.cooling = '1'; btn.disabled = true; setTimeout(() => { btn.dataset.cooling = '0'; if (btn.id === 'btnStartShift' && timerRunning) return; btn.disabled = false; }, 2000); } return fn(); }
     function formatContactLabel(name, relation, fallback) { const n = String(name || '').trim(), r = String(relation || '').trim(); return (n && r) ? `${n} (${r})` : (n || fallback); }
 
-    /* ================= ARBEITSZEIT / SCHICHT-STEMPELUHR ================= */
-    function persistWorkShift() {
-      if (!workRunning) { localStorage.removeItem(KEYS.activeWorkShift); renderWorkShiftUI(); return; }
-      saveJson(KEYS.activeWorkShift, { running: true, paused: workPaused, category: workCategory, startMs: workStartMs, pauseStartMs: workPauseStartMs, pausedTotalMs: workPausedTotalMs, id: workId, staff: activeStaff });
-      renderWorkShiftUI();
-    }
-    function restoreWorkShiftIfAny() {
-      const w = loadJson(KEYS.activeWorkShift, null);
-      if (!w || !w.running) return;
-      workRunning = true; workPaused = !!w.paused; workCategory = w.category || 'Büro / Verwaltung';
-      workStartMs = w.startMs || Date.now(); workPauseStartMs = w.pauseStartMs || null; workPausedTotalMs = w.pausedTotalMs || 0;
-      workId = w.id || ('w_' + Date.now());
-      clearInterval(workInterval); workInterval = setInterval(renderWorkClock, 500);
-      renderWorkShiftUI();
-    }
-    function currentWorkNetMs() {
-      if (!workStartMs) return 0;
-      const ref = (workPaused && workPauseStartMs) ? workPauseStartMs : Date.now();
-      return Math.max(0, (ref - workStartMs) - workPausedTotalMs);
-    }
-    function currentWorkPauseMs() {
-      return workPausedTotalMs + ((workPaused && workPauseStartMs) ? Math.max(0, Date.now() - workPauseStartMs) : 0);
-    }
-    function renderWorkClock() {
-      if (!workRunning) return;
-      const sec = Math.floor(currentWorkNetMs() / 1000);
-      document.getElementById('workShiftClock').textContent = `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
-      const pMin = Math.floor(currentWorkPauseMs() / 60000);
-      document.getElementById('workShiftMeta').textContent = `${workCategory === 'Büro / Verwaltung' ? '🏢' : '🚗'} ${workCategory}${pMin > 0 ? ' · ⏸ ' + pMin + ' Min.' : ''}`;
-      const law = document.getElementById('workLawHint');
-      if (sec >= 6 * 3600 && pMin < 30) { law.textContent = '⚠️ ArbZG-Hinweis: Über 6 Std. Arbeitszeit – mind. 30 Min. Pause empfohlen.'; law.style.display = 'block'; }
-      else law.style.display = 'none';
-    }
-    function renderWorkShiftUI() {
-      const card = document.getElementById('workShiftCard'), badge = document.getElementById('workShiftBadge');
-      const idle = document.getElementById('workShiftIdle'), act = document.getElementById('workShiftActive');
-      const btnSw = document.getElementById('btnSwitchWorkCategory'), btnP = document.getElementById('btnGlobalPause'), btnP2 = document.getElementById('btnTogglePause');
-      const pausedAny = workPaused || timerPaused;
-      if (btnP) { btnP.textContent = pausedAny ? '▶️ Weiter' : '⏸ Pause'; btnP.classList.toggle('paused', pausedAny); }
-      if (btnP2) { btnP2.textContent = pausedAny ? '▶️ Weiter' : '⏸ Pause'; btnP2.classList.toggle('paused', pausedAny); }
-      if (!workRunning) {
-        card.className = 'card work-card'; badge.textContent = 'Nicht gestartet';
-        idle.style.display = 'block'; act.style.display = 'none';
-        return;
-      }
-      card.className = `card work-card ${pausedAny ? 'paused' : 'running'}`;
-      badge.textContent = pausedAny ? '⏸ Pausiert' : (workCategory === 'Büro / Verwaltung' ? '🏢 Büro läuft' : '🚗 Tour läuft');
-      idle.style.display = 'none'; act.style.display = 'block';
-      btnSw.textContent = workCategory === 'Büro / Verwaltung' ? '🚗 Wechsel zu Tour' : '🏢 Wechsel zu Büro';
-      renderWorkClock();
-    }
-    function startWorkShift(category) {
-      if (workRunning) return;
-      workRunning = true; workPaused = false; workCategory = category || 'Büro / Verwaltung';
-      workStartMs = Date.now(); workPauseStartMs = null; workPausedTotalMs = 0; workId = 'w_' + Date.now();
-      clearInterval(workInterval); workInterval = setInterval(renderWorkClock, 500);
-      persistWorkShift();
-    }
-    async function finalizeCurrentWorkBlock() {
-      if (!workRunning) return;
-      if (workPaused && workPauseStartMs) { workPausedTotalMs += Date.now() - workPauseStartMs; workPauseStartMs = null; workPaused = false; }
-      const netMin = Math.max(1, Math.ceil(currentWorkNetMs() / 60000));
-      const pauseMin = Math.ceil(workPausedTotalMs / 60000);
-      const startStr = new Date(workStartMs).toTimeString().slice(0, 5);
-      const endStr = nowTime();
-      const payload = { action: 'syncWorktime', worktime: { id: workId, date: todayDate(), staff: activeStaff, category: workCategory, startTime: startStr, endTime: endStr, pauseMinutes: pauseMin, netMinutes: netMin, notes: '' } };
-      try { await postGas(payload); setCloudUi(true, 'Cloud OK'); } catch (_) { enqueueAction(payload); }
-    }
-    async function switchWorkShiftCategory() {
-      if (!workRunning) return;
-      const nextCat = workCategory === 'Büro / Verwaltung' ? 'Tour / Außendienst' : 'Büro / Verwaltung';
-      await finalizeCurrentWorkBlock();
-      workCategory = nextCat; workStartMs = Date.now(); workPauseStartMs = null; workPausedTotalMs = 0; workId = 'w_' + Date.now();
-      persistWorkShift();
-    }
-    async function stopWorkShift() {
-      if (!workRunning) return;
-      if (timerRunning && !confirm('Es läuft noch ein Kunden-Einsatz. Trotzdem Feierabend machen?')) return;
-      await finalizeCurrentWorkBlock();
-      workRunning = false; workPaused = false; clearInterval(workInterval);
-      persistWorkShift();
-    }
+    function persistWorkShift() { if (!workRunning) { localStorage.removeItem(KEYS.activeWorkShift); renderWorkShiftUI(); return; } saveJson(KEYS.activeWorkShift, { running: true, paused: workPaused, category: workCategory, startMs: workStartMs, pauseStartMs: workPauseStartMs, pausedTotalMs: workPausedTotalMs, id: workId, staff: activeStaff }); renderWorkShiftUI(); }
+    function restoreWorkShiftIfAny() { const w = loadJson(KEYS.activeWorkShift, null); if (!w || !w.running) return; workRunning = true; workPaused = !!w.paused; workCategory = w.category || 'Büro / Verwaltung'; workStartMs = w.startMs || Date.now(); workPauseStartMs = w.pauseStartMs || null; workPausedTotalMs = w.pausedTotalMs || 0; workId = w.id || ('w_' + Date.now()); clearInterval(workInterval); workInterval = setInterval(renderWorkClock, 500); renderWorkShiftUI(); }
+    function currentWorkNetMs() { if (!workStartMs) return 0; const ref = (workPaused && workPauseStartMs) ? workPauseStartMs : Date.now(); return Math.max(0, (ref - workStartMs) - workPausedTotalMs); }
+    function currentWorkPauseMs() { return workPausedTotalMs + ((workPaused && workPauseStartMs) ? Math.max(0, Date.now() - workPauseStartMs) : 0); }
+    function renderWorkClock() { if (!workRunning) return; const sec = Math.floor(currentWorkNetMs() / 1000); document.getElementById('workShiftClock').textContent = `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; const pMin = Math.floor(currentWorkPauseMs() / 60000); document.getElementById('workShiftMeta').textContent = `${workCategory === 'Büro / Verwaltung' ? '🏢' : '🚗'} ${workCategory}${pMin > 0 ? ' · ⏸ ' + pMin + 'm' : ''}`; const law = document.getElementById('workLawHint'); if (sec >= 6 * 3600 && pMin < 30) { law.textContent = '⚠️ > 6 Std. ohne 30 Min. Pause'; law.style.display = 'block'; } else law.style.display = 'none'; }
+    function renderWorkShiftUI() { const card = document.getElementById('workShiftCard'), badge = document.getElementById('workShiftBadge'), idle = document.getElementById('workShiftIdle'), act = document.getElementById('workShiftActive'), btnSw = document.getElementById('btnSwitchWorkCategory'), btnP = document.getElementById('btnGlobalPause'), btnP2 = document.getElementById('btnTogglePause'), pausedAny = workPaused || timerPaused; if (btnP) { btnP.textContent = pausedAny ? '▶️ Weiter' : '⏸ Pause'; btnP.classList.toggle('paused', pausedAny); } if (btnP2) { btnP2.textContent = pausedAny ? '▶️ Weiter' : '⏸ Pause'; btnP2.classList.toggle('paused', pausedAny); } if (!workRunning) { card.className = 'card work-card'; badge.textContent = 'Aus'; idle.style.display = 'block'; act.style.display = 'none'; return; } card.className = `card work-card ${pausedAny ? 'paused' : 'running'}`; badge.textContent = pausedAny ? '⏸ Pause' : (workCategory === 'Büro / Verwaltung' ? '🏢 Büro' : '🚗 Tour'); idle.style.display = 'none'; act.style.display = 'block'; btnSw.textContent = workCategory === 'Büro / Verwaltung' ? '🚗 Tour' : '🏢 Büro'; renderWorkClock(); }
+    function startWorkShift(category) { if (workRunning) return; workRunning = true; workPaused = false; workCategory = category || 'Büro / Verwaltung'; workStartMs = Date.now(); workPauseStartMs = null; workPausedTotalMs = 0; workId = 'w_' + Date.now(); clearInterval(workInterval); workInterval = setInterval(renderWorkClock, 500); persistWorkShift(); }
+    async function finalizeCurrentWorkBlock() { if (!workRunning) return; if (workPaused && workPauseStartMs) { workPausedTotalMs += Date.now() - workPauseStartMs; workPauseStartMs = null; workPaused = false; } const netMin = Math.max(1, Math.ceil(currentWorkNetMs() / 60000)), pauseMin = Math.ceil(workPausedTotalMs / 60000), startStr = new Date(workStartMs).toTimeString().slice(0, 5), endStr = nowTime(); const payload = { action: 'syncWorktime', worktime: { id: workId, date: todayDate(), staff: activeStaff, category: workCategory, startTime: startStr, endTime: endStr, pauseMinutes: pauseMin, netMinutes: netMin, notes: '' } }; try { await postGas(payload); setCloudUi(true, 'Cloud OK'); } catch (_) { enqueueAction(payload); } }
+    async function switchWorkShiftCategory() { if (!workRunning) return; const nextCat = workCategory === 'Büro / Verwaltung' ? 'Tour / Außendienst' : 'Büro / Verwaltung'; await finalizeCurrentWorkBlock(); workCategory = nextCat; workStartMs = Date.now(); workPauseStartMs = null; workPausedTotalMs = 0; workId = 'w_' + Date.now(); persistWorkShift(); }
+    async function stopWorkShift() { if (!workRunning) return; if (timerRunning && !confirm('Einsatz läuft noch. Feierabend?')) return; await finalizeCurrentWorkBlock(); workRunning = false; workPaused = false; clearInterval(workInterval); persistWorkShift(); }
 
-    /* ================= EINHEITLICHE PAUSE (SCHICHT + EINSATZ) ================= */
-    function toggleGlobalPause() {
-      if (!workRunning && !timerRunning) return;
-      const shouldPause = !(workPaused || timerPaused);
-      const now = Date.now();
-      if (shouldPause) {
-        if (workRunning && !workPaused) { workPaused = true; workPauseStartMs = now; }
-        if (timerRunning && !timerPaused) { timerPaused = true; pauseStartMs = now; }
-      } else {
-        if (workRunning && workPaused) { if (workPauseStartMs) workPausedTotalMs += now - workPauseStartMs; workPauseStartMs = null; workPaused = false; }
-        if (timerRunning && timerPaused) { if (pauseStartMs) pausedTotalMs += now - pauseStartMs; pauseStartMs = null; timerPaused = false; updatePauseUI(pausedTotalMs); }
-      }
-      persistWorkShift();
-      persistActiveShiftState();
-      renderClock();
-    }
+    function toggleGlobalPause() { if (!workRunning && !timerRunning) return; const shouldPause = !(workPaused || timerPaused), now = Date.now(); if (shouldPause) { if (workRunning && !workPaused) { workPaused = true; workPauseStartMs = now; } if (timerRunning && !timerPaused) { timerPaused = true; pauseStartMs = now; } } else { if (workRunning && workPaused) { if (workPauseStartMs) workPausedTotalMs += now - workPauseStartMs; workPauseStartMs = null; workPaused = false; } if (timerRunning && timerPaused) { if (pauseStartMs) pausedTotalMs += now - pauseStartMs; pauseStartMs = null; timerPaused = false; updatePauseUI(pausedTotalMs); } } persistWorkShift(); persistActiveShiftState(); renderClock(); }
 
-    /* ================= SCHLÜSSEL-CHECKLISTE & NFC-URL (?key=K-04) ================= */
-    function openKeyChecklist() {
-      const today = todayDate();
-      const todayEvents = (calendarEvents || []).filter(ev => ev.date === today && !isEventDone(ev));
-      const matched = [];
-      todayEvents.forEach(ev => {
-        const c = findMatchingClient(ev.title);
-        if (c && c.keyNumber && !matched.some(x => x.id === c.id)) matched.push(c);
-      });
-      const body = document.getElementById('keyChecklistBody');
-      if (!matched.length) {
-        body.innerHTML = '<div class="client-meta">Für heute sind keine Kunden mit hinterlegter Schlüssel-Nr. geplant.</div>';
-      } else {
-        body.innerHTML = matched.map(c => {
-          const idx = clients.indexOf(c);
-          const isOut = /bei philipp|bei zhaki|unterwegs/i.test(String(c.keyStatus || ''));
-          return `<div class="key-check-row"><div><strong>🔑 Nr. ${escapeHtml(c.keyNumber)}</strong> · ${escapeHtml(c.name)}<div style="font-size:0.78rem; color:var(--muted);">Status: <strong>${escapeHtml(c.keyStatus || 'Im Büro')}</strong></div></div><button type="button" class="${isOut ? 'btn-green' : 'btn-primary'}" style="flex:0 0 auto; padding:8px 11px; font-size:0.8rem;" onclick="toggleKeyStatus(${idx})">${isOut ? '🏢 Zurück ins Büro' : '🔑 Mitnehmen'}</button></div>`;
-        }).join('');
-      }
-      document.getElementById('keyModal').classList.add('open');
-    }
+    function openKeyChecklist() { const today = todayDate(), todayEvents = (calendarEvents || []).filter(ev => ev.date === today && !isEventDone(ev)), matched = []; todayEvents.forEach(ev => { const c = findMatchingClient(ev.title); if (c && c.keyNumber && !matched.some(x => x.id === c.id)) matched.push(c); }); const body = document.getElementById('keyChecklistBody'); body.innerHTML = matched.length ? matched.map(c => { const idx = clients.indexOf(c), isOut = /bei philipp|bei zhaki|unterwegs/i.test(String(c.keyStatus || '')); return `<div class="key-check-row"><div><strong>🔑 Nr. ${escapeHtml(c.keyNumber)}</strong> · ${escapeHtml(c.name)}<div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(c.keyStatus || 'Im Büro')}</div></div><button type="button" class="${isOut ? 'btn-green' : 'btn-primary'}" style="flex:0 0 auto; padding:8px 11px; font-size:0.8rem;" onclick="toggleKeyStatus(${idx})">${isOut ? '🏢 Zurück' : '🔑 Mitnehmen'}</button></div>`; }).join('') : '<div class="client-meta">Keine Schlüssel für heute.</div>'; document.getElementById('keyModal').classList.add('open'); }
     function closeKeyChecklist() { document.getElementById('keyModal').classList.remove('open'); }
-    async function toggleKeyStatus(clientIdx) {
-      const c = clients[clientIdx]; if (!c) return;
-      const isOut = /bei philipp|bei zhaki|unterwegs/i.test(String(c.keyStatus || ''));
-      const newStatus = isOut ? 'Im Büro' : (activeStaff.includes('Zhaki') ? 'Bei Zhaki' : 'Bei Philipp');
-      c.keyStatus = newStatus; c.keyUpdatedAt = todayDate();
-      saveJson(KEYS.clients, clients);
-      renderClients(); openKeyChecklist();
-      const logPayload = { action: 'syncKeyLog', log: { id: 'k_' + Date.now(), date: todayDate(), clientName: c.name, keyNumber: c.keyNumber, action: isOut ? 'Rückgabe' : 'Mitnahme', staff: activeStaff, notes: 'Status: ' + newStatus } };
-      const clientPayload = { action: 'syncClient', client: c };
-      try { await postGas(clientPayload); await postGas(logPayload); } catch (_) { enqueueAction(clientPayload); enqueueAction(logPayload); }
-    }
-    function handleNfcUrlParam() {
-      const params = new URLSearchParams(window.location.search);
-      const keyParam = (params.get('key') || '').trim().toLowerCase();
-      if (!keyParam) return;
-      const idx = clients.findIndex(c => String(c.keyNumber || '').trim().toLowerCase() === keyParam);
-      if (idx >= 0) {
-        if (confirm(`NFC-Schlüssel erkannt: Nr. ${clients[idx].keyNumber} (${clients[idx].name}). Status jetzt umschalten?`)) toggleKeyStatus(idx);
-      }
-    }
+    async function toggleKeyStatus(clientIdx) { const c = clients[clientIdx]; if (!c) return; const isOut = /bei philipp|bei zhaki|unterwegs/i.test(String(c.keyStatus || '')), newStatus = isOut ? 'Im Büro' : (activeStaff.includes('Zhaki') ? 'Bei Zhaki' : 'Bei Philipp'); c.keyStatus = newStatus; c.keyUpdatedAt = todayDate(); saveJson(KEYS.clients, clients); renderClients(); openKeyChecklist(); const logPayload = { action: 'syncKeyLog', log: { id: 'k_' + Date.now(), date: todayDate(), clientName: c.name, keyNumber: c.keyNumber, action: isOut ? 'Rückgabe' : 'Mitnahme', staff: activeStaff, notes: newStatus } }, clientPayload = { action: 'syncClient', client: c }; try { await postGas(clientPayload); await postGas(logPayload); } catch (_) { enqueueAction(clientPayload); enqueueAction(logPayload); } }
+    function handleNfcUrlParam() { const keyParam = (new URLSearchParams(window.location.search).get('key') || '').trim().toLowerCase(); if (!keyParam) return; const idx = clients.findIndex(c => String(c.keyNumber || '').trim().toLowerCase() === keyParam); if (idx >= 0 && confirm(`🔑 Nr. ${clients[idx].keyNumber} (${clients[idx].name}) umschalten?`)) toggleKeyStatus(idx); }
 
-    /* ================= DOPPELSTART-SPERRE ================= */
-    function findActiveEntryForEvent(ev) {
-      if (!ev) return null;
-      return (entries || []).find(e => {
-        if (String(e.billingStatus || '').toLowerCase() !== 'aktiv') return false;
-        if (ev.id && e.calendarEventId && String(e.calendarEventId) === String(ev.id)) return true;
-        return e.date && ev.date && String(e.date) === String(ev.date) && e.clientName && String(ev.title || '').toLowerCase().includes(String(e.clientName).trim().toLowerCase());
-      }) || null;
-    }
-    function syncActiveLockUiForCurrentEvent() {
-      const banner = document.getElementById('remoteLockBanner');
-      const activeRemote = findActiveEntryForEvent(currentEvent);
-      const isOwnActive = !!(timerRunning && currentEntryId && activeRemote && String(activeRemote.id) === String(currentEntryId));
-      if (activeRemote && !isOwnActive) {
-        banner.textContent = `⛔ Einsatz läuft bereits bei ${activeRemote.staff || 'einem Teammitglied'} (seit ${activeRemote.startTime || '–'} Uhr). Doppelstart ist gesperrt.`;
-        banner.style.display = 'block';
-      } else banner.style.display = 'none';
-    }
-    async function syncActiveShiftMarker(isActive) {
-      if (!currentEntryId) return;
-      const entry = { id: currentEntryId, calendarEventId: currentEvent ? currentEvent.id : '', date: document.getElementById('entryDate').value || todayDate(), startTime: document.getElementById('entryStart').value || nowTime(), endTime: '', durationMinutes: 0, pauseMinutes: 0, hoursDecimal: 0, totalAmount: 0, clientName: document.getElementById('entryClient').value, staff: activeStaff, tandem: activeStaff.includes('Tandem'), serviceType: document.getElementById('entryService').value.trim(), notes: document.getElementById('entryNotes').value.trim(), hourlyRate: parseNum(document.getElementById('entryRate').value, 35.50), billingStatus: isActive ? 'Aktiv' : 'Entwurf' };
-      const idx = entries.findIndex(x => x.id === entry.id);
-      if (idx >= 0) entries[idx] = Object.assign({}, entries[idx], entry); else entries.unshift(entry);
-      saveJson(KEYS.entries, entries);
-      const payload = { action: 'syncEntry', entry, syncToCalendar: false };
-      try { await postGas(payload); } catch (_) { enqueueAction(payload); }
-    }
+    function findActiveEntryForEvent(ev) { if (!ev) return null; return (entries || []).find(e => String(e.billingStatus || '').toLowerCase() === 'aktiv' && ((ev.id && e.calendarEventId && String(e.calendarEventId) === String(ev.id)) || (e.date && ev.date && String(e.date) === String(ev.date) && e.clientName && String(ev.title || '').toLowerCase().includes(String(e.clientName).trim().toLowerCase())))) || null; }
+    function syncActiveLockUiForCurrentEvent() { const banner = document.getElementById('remoteLockBanner'), activeRemote = findActiveEntryForEvent(currentEvent), isOwnActive = !!(timerRunning && currentEntryId && activeRemote && String(activeRemote.id) === String(currentEntryId)); if (activeRemote && !isOwnActive) { banner.textContent = `⛔ Läuft bei ${activeRemote.staff || 'Team'} (seit ${activeRemote.startTime || '–'})`; banner.style.display = 'block'; } else banner.style.display = 'none'; }
+    async function syncActiveShiftMarker(isActive) { if (!currentEntryId) return; const entry = { id: currentEntryId, calendarEventId: currentEvent ? currentEvent.id : '', date: document.getElementById('entryDate').value || todayDate(), startTime: document.getElementById('entryStart').value || nowTime(), endTime: '', durationMinutes: 0, pauseMinutes: 0, hoursDecimal: 0, totalAmount: 0, clientName: document.getElementById('entryClient').value, staff: activeStaff, tandem: activeStaff.includes('Tandem'), serviceType: document.getElementById('entryService').value.trim(), notes: document.getElementById('entryNotes').value.trim(), hourlyRate: parseNum(document.getElementById('entryRate').value, 35.50), billingStatus: isActive ? 'Aktiv' : 'Entwurf' }; const idx = entries.findIndex(x => x.id === entry.id); if (idx >= 0) entries[idx] = Object.assign({}, entries[idx], entry); else entries.unshift(entry); saveJson(KEYS.entries, entries); const payload = { action: 'syncEntry', entry, syncToCalendar: false }; try { await postGas(payload); } catch (_) { enqueueAction(payload); } }
 
-    /* ================= LOGIN / BIOMETRIE ================= */
     async function sha256Hex(str) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || ''))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
-    function initLockScreen() {
-      const hash = localStorage.getItem(KEYS.authHash), bioId = localStorage.getItem(KEYS.bioCredId), overlay = document.getElementById('lockOverlay');
-      if (!hash) { document.getElementById('lockSubtitle').textContent = 'Ersteinrichtung: Bitte ein App-Passwort festlegen.'; document.getElementById('setupPassFields').style.display = 'block'; document.getElementById('loginPassFields').style.display = 'none'; }
-      else { document.getElementById('lockSubtitle').textContent = 'Bitte Passwort oder Face ID / Biometrie verwenden.'; document.getElementById('setupPassFields').style.display = 'none'; document.getElementById('loginPassFields').style.display = 'block'; document.getElementById('btnBiometricLogin').style.display = (bioId && window.PublicKeyCredential) ? 'inline-flex' : 'none'; }
-      overlay.style.display = 'flex';
-    }
-    async function setupPassword() { const p1 = document.getElementById('setupPass1').value, p2 = document.getElementById('setupPass2').value; if (p1.length < 6) { showNotice('lockMsg', '⚠️ Passwort muss mindestens 6 Zeichen haben.', true); return; } if (p1 !== p2) { showNotice('lockMsg', '⚠️ Passwörter stimmen nicht überein.', true); return; } localStorage.setItem(KEYS.authHash, await sha256Hex(p1)); document.getElementById('lockOverlay').style.display = 'none'; handleNfcUrlParam(); if (cfg.gasUrl && navigator.onLine) connectAndSync(); }
+    function initLockScreen() { const hash = localStorage.getItem(KEYS.authHash), bioId = localStorage.getItem(KEYS.bioCredId), overlay = document.getElementById('lockOverlay'); document.getElementById('setupPassFields').style.display = hash ? 'none' : 'block'; document.getElementById('loginPassFields').style.display = hash ? 'block' : 'none'; document.getElementById('btnBiometricLogin').style.display = (hash && bioId && window.PublicKeyCredential) ? 'inline-flex' : 'none'; overlay.style.display = 'flex'; }
+    async function setupPassword() { const p1 = document.getElementById('setupPass1').value, p2 = document.getElementById('setupPass2').value; if (p1.length < 6 || p1 !== p2) { showNotice('lockMsg', '⚠️ Passwort prüfen.', true); return; } localStorage.setItem(KEYS.authHash, await sha256Hex(p1)); document.getElementById('lockOverlay').style.display = 'none'; handleNfcUrlParam(); if (cfg.gasUrl && navigator.onLine) connectAndSync(); }
     async function unlockWithPassword() { const p = document.getElementById('loginPass').value, stored = localStorage.getItem(KEYS.authHash); if (!stored || (await sha256Hex(p)) !== stored) { showNotice('lockMsg', '⚠️ Falsches Passwort.', true); return; } document.getElementById('loginPass').value = ''; document.getElementById('lockMsg').style.display = 'none'; document.getElementById('lockOverlay').style.display = 'none'; handleNfcUrlParam(); if (cfg.gasUrl && navigator.onLine) connectAndSync(); }
-    async function registerBiometrics() { if (!window.PublicKeyCredential || !navigator.credentials) { showNotice('syncMsg', '⚠️ Biometrie wird nicht unterstützt.', true); return; } try { const cred = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'PhiLina Zeiterfassung' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'philina@gbr.local', displayName: 'PhiLina GbR' }, pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } }); localStorage.setItem(KEYS.bioCredId, Array.from(new Uint8Array(cred.rawId)).map(b => b.toString(16).padStart(2, '0')).join('')); showNotice('syncMsg', '✅ Face ID / Biometrie aktiviert.', false); } catch (e) { showNotice('syncMsg', `⚠️ Biometrie fehlgeschlagen: ${e.message}`, true); } }
-    async function unlockWithBiometrics() { const hexId = localStorage.getItem(KEYS.bioCredId); if (!hexId || !window.PublicKeyCredential) return; try { const bytes = new Uint8Array(hexId.match(/.{1,2}/g).map(h => parseInt(h, 16))); await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ id: bytes, type: 'public-key' }], userVerification: 'required', timeout: 60000 } }); document.getElementById('lockMsg').style.display = 'none'; document.getElementById('lockOverlay').style.display = 'none'; handleNfcUrlParam(); if (cfg.gasUrl && navigator.onLine) connectAndSync(); } catch (_) { showNotice('lockMsg', '⚠️ Biometrie abgebrochen.', true); } }
+    async function registerBiometrics() { if (!window.PublicKeyCredential || !navigator.credentials) return; try { const cred = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'PhiLina' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'philina@gbr.local', displayName: 'PhiLina GbR' }, pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } }); localStorage.setItem(KEYS.bioCredId, Array.from(new Uint8Array(cred.rawId)).map(b => b.toString(16).padStart(2, '0')).join('')); showNotice('syncMsg', '✅ Aktiv.', false); } catch (e) { showNotice('syncMsg', `⚠️ ${e.message}`, true); } }
+    async function unlockWithBiometrics() { const hexId = localStorage.getItem(KEYS.bioCredId); if (!hexId || !window.PublicKeyCredential) return; try { const bytes = new Uint8Array(hexId.match(/.{1,2}/g).map(h => parseInt(h, 16))); await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ id: bytes, type: 'public-key' }], userVerification: 'required', timeout: 60000 } }); document.getElementById('lockMsg').style.display = 'none'; document.getElementById('lockOverlay').style.display = 'none'; handleNfcUrlParam(); if (cfg.gasUrl && navigator.onLine) connectAndSync(); } catch (_) { showNotice('lockMsg', '⚠️ Abgebrochen.', true); } }
     function lockApp() { initLockScreen(); }
-    async function changePasswordPrompt() { const current = prompt('Aktuelles Passwort:'); if (current === null) return; if ((await sha256Hex(current)) !== localStorage.getItem(KEYS.authHash)) { showNotice('syncMsg', '⚠️ Aktuelles Passwort falsch.', true); return; } const next = prompt('Neues Passwort (mind. 6 Zeichen):'); if (!next || next.length < 6) { showNotice('syncMsg', '⚠️ Neues Passwort zu kurz.', true); return; } localStorage.setItem(KEYS.authHash, await sha256Hex(next)); showNotice('syncMsg', '✅ App-Passwort geändert.', false); }
-    async function resetTestDataWithPassword() { const pw = prompt('Bitte App-Passwort zur Bestätigung eingeben:'); if (pw === null) return; if ((await sha256Hex(pw)) !== localStorage.getItem(KEYS.authHash)) { showNotice('syncMsg', '⚠️ Falsches Passwort.', true); return; } const clearSheet = document.getElementById('resetSheetToo').checked; if (!confirm(clearSheet ? 'Wirklich LOKAL und im GOOGLE SHEET alle Testdaten löschen?' : 'Wirklich LOKAL alle Testdaten löschen?')) return; [KEYS.clients, KEYS.entries, KEYS.doneIds, KEYS.archivedEvents, KEYS.activeShift, KEYS.activeWorkShift, KEYS.queue].forEach(k => localStorage.removeItem(k)); clients = []; entries = []; doneEventIds = []; archivedEvents = []; pendingQueue = []; workRunning = false; timerRunning = false; if (clearSheet && cfg.gasUrl && navigator.onLine) { try { await postGas({ action: 'resetTestData' }); } catch (_) {} } renderWorkShiftUI(); renderClients(); renderCalendarEvents(); updateQueueBadge(); showNotice('syncMsg', '✅ Testdaten bereinigt.', false); }
+    async function changePasswordPrompt() { const current = prompt('Aktuelles Passwort:'); if (current === null || (await sha256Hex(current)) !== localStorage.getItem(KEYS.authHash)) return; const next = prompt('Neues Passwort:'); if (!next || next.length < 6) return; localStorage.setItem(KEYS.authHash, await sha256Hex(next)); showNotice('syncMsg', '✅ Geändert.', false); }
+    async function resetTestDataWithPassword() { const pw = prompt('Passwort:'); if (pw === null || (await sha256Hex(pw)) !== localStorage.getItem(KEYS.authHash)) return; const clearSheet = document.getElementById('resetSheetToo').checked; if (!confirm('Daten löschen?')) return; [KEYS.clients, KEYS.entries, KEYS.doneIds, KEYS.archivedEvents, KEYS.activeShift, KEYS.activeWorkShift, KEYS.queue].forEach(k => localStorage.removeItem(k)); clients = []; entries = []; doneEventIds = []; archivedEvents = []; pendingQueue = []; workRunning = false; timerRunning = false; if (clearSheet && cfg.gasUrl && navigator.onLine) { try { await postGas({ action: 'resetTestData' }); } catch (_) {} } renderWorkShiftUI(); renderClients(); renderCalendarEvents(); updateQueueBadge(); showNotice('syncMsg', '✅ Bereinigt.', false); }
 
-    function fmtDateDE(val) { const s = String(val || '').trim(); const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : (s || '–'); }
-    function updateCalendarBadge() { const now = new Date(); const months = ['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ']; document.querySelectorAll('.js-cal-m').forEach(el => el.textContent = months[now.getMonth()]); document.querySelectorAll('.js-cal-d').forEach(el => el.textContent = String(now.getDate())); }
-    function setCloudUi(isOk, text) { const dot = document.getElementById('cloudDot'), lbl = document.getElementById('cloudLabel'); dot.classList.toggle('ok', !!isOk); lbl.textContent = text || (navigator.onLine ? 'Lokal' : 'Offline'); }
-    function keyIconSvg() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2"/><path d="m17 6 3 3"/><path d="m14.5 8.5 2.5 2.5"/></svg>'; }
-    function renderKeyBadgeHtml(keyNumber, keyStatus) { const k = String(keyNumber || '').trim(); if (!k) return ''; const st = keyStatus ? ` · ${escapeHtml(keyStatus)}` : ''; return `<span class="key-badge" title="Schlüsselnummer">${keyIconSvg()}<span>Nr. ${escapeHtml(k)}${st}</span></span>`; }
+    function fmtDateDE(val) { const s = String(val || '').trim(), m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : (s || '–'); }
+    function updateCalendarBadge() { const now = new Date(), months = ['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ']; document.querySelectorAll('.js-cal-m').forEach(el => el.textContent = months[now.getMonth()]); document.querySelectorAll('.js-cal-d').forEach(el => el.textContent = String(now.getDate())); }
+    function setCloudUi(isOk, text) { document.getElementById('cloudDot').classList.toggle('ok', !!isOk); document.getElementById('cloudLabel').textContent = text || (navigator.onLine ? 'Lokal' : 'Offline'); }
+    function keyIconSvg() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2"/><path d="m17 6 3 3"/><path d="m14.5 8.5 2.5 2.5"/></svg>'; }
+    function renderKeyBadgeHtml(keyNumber, keyStatus) { const k = String(keyNumber || '').trim(); if (!k) return ''; return `<span class="key-badge">${keyIconSvg()}<span>Nr. ${escapeHtml(k)}${keyStatus ? ' · ' + escapeHtml(keyStatus) : ''}</span></span>`; }
     function eventDoneKey(ev) { return ev ? [String(ev.date || ''), String(ev.calendarName || ''), String(ev.title || '').trim().toLowerCase()].join('|') : ''; }
     function driveUrlToImageSrc(url) { const s = String(url || '').trim(); if (!s) return ''; if (s.startsWith('data:image/')) return s; const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/); return (m && m[1]) ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w400` : s; }
     function renderEntrySignatureCell(e) { const imgSrc = driveUrlToImageSrc(e.signatureDataUrl || e.signatureUrl || ''); if (imgSrc) return `<img class="print-sig-img" src="${escapeHtml(imgSrc)}" alt="Unterschrift" />`; const signer = String(e.signerName || '').trim(); return (!signer || /uelzen|germany|straße|strasse|ring/i.test(signer)) ? '–' : escapeHtml(signer); }
     function getClientRecipients(client) { return [client.guardianEmail, client.relativeEmail].map(v => String(v || '').trim()).filter((v, i, arr) => v && arr.indexOf(v) === i); }
-    function sendStatementEmail(clientIdx) { const c = clients[clientIdx]; if (!c) return; const monthKey = document.getElementById('budgetMonth').value || currentMonth(), b = calcClientBudget(c, monthKey), to = getClientRecipients(c).join(','); if (!to) { alert('Keine E-Mail-Adresse hinterlegt.'); return; } window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(`PhiLina Leistungsnachweis ${fmtDateDE(monthKey + '-01').slice(3)} – ${c.name}`)}&body=${encodeURIComponent(`Guten Tag,\n\nanbei der Leistungsnachweis für ${c.name}.\nBudget: ${fmtEur(b.total)} | Verbraucht: ${fmtEur(b.spent)} | Rest: ${fmtEur(b.remaining)}`)}`, '_blank', 'noopener'); }
-    function printClientStatement(clientIdx) { const c = clients[clientIdx]; if (!c) return; const monthKey = document.getElementById('budgetMonth').value || currentMonth(), b = calcClientBudget(c, monthKey); const rowsHtml = b.clientEntries.map(e => { const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate; return `<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''}</td><td>${escapeHtml(e.serviceType || 'Einsatz')}</td><td>${escapeHtml(e.staff || '–')}</td><td>${parseNum(e.durationMinutes, 0)} Min.</td><td>${fmtEur(amt)}</td><td>${renderEntrySignatureCell(e)}</td></tr>`; }).join('') || '<tr><td colspan="7">Keine Einsätze im gewählten Monat.</td></tr>'; document.getElementById('printSheet').innerHTML = `<h2 style="margin:0 0 4px; color:#3f0e40;">PhiLina – Monatlicher Leistungsnachweis</h2><div style="color:#555; font-size:0.9rem;">Philipp Kath &amp; Zhaklina Pavlovska-Mitreva GbR · Monat: <strong>${escapeHtml(fmtDateDE(monthKey + '-01').slice(3))}</strong></div><hr style="margin:12px 0;"><div><strong>Kunde/Kundin:</strong> ${escapeHtml(c.name)} · <strong>Pflegegrad:</strong> PG ${escapeHtml(String(c.careGrade || 0))}</div><div><strong>Anschrift:</strong> ${escapeHtml(c.address || '–')}</div><div><strong>Pflegekasse:</strong> ${escapeHtml(c.insuranceName || '–')} · <strong>Vers.-Nr.:</strong> ${escapeHtml(c.insuranceNumber || '–')}</div><div style="margin-top:8px;"><strong>Budget:</strong> ${fmtEur(b.total)} · <strong>Verbraucht:</strong> ${fmtEur(b.spent)} (${b.rawPct.toFixed(1).replace('.', ',')} %) · <strong>Restbudget:</strong> ${fmtEur(b.remaining)}</div><table class="print-table"><thead><tr><th>Datum</th><th>Zeit</th><th>Leistung</th><th>Mitarbeiter</th><th>Dauer</th><th>Betrag</th><th>Unterschrift</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="print-sig-grid"><div class="print-sig-line">Datum, Unterschrift PhiLina GbR</div><div class="print-sig-line">Datum, Unterschrift Kunde / Betreuer</div></div>`; document.body.classList.add('print-single-client'); const cleanup = () => { document.body.classList.remove('print-single-client'); window.removeEventListener('afterprint', cleanup); }; window.addEventListener('afterprint', cleanup); window.print(); setTimeout(cleanup, 1200); }
+    function sendStatementEmail(clientIdx) { const c = clients[clientIdx]; if (!c) return; const monthKey = document.getElementById('budgetMonth').value || currentMonth(), b = calcClientBudget(c, monthKey), to = getClientRecipients(c).join(','); if (!to) return; window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(`PhiLina Leistungsnachweis ${fmtDateDE(monthKey + '-01').slice(3)} – ${c.name}`)}&body=${encodeURIComponent(`Budget: ${fmtEur(b.total)} | Verbraucht: ${fmtEur(b.spent)} | Rest: ${fmtEur(b.remaining)}`)}`, '_blank', 'noopener'); }
+    function printClientStatement(clientIdx) { const c = clients[clientIdx]; if (!c) return; const monthKey = document.getElementById('budgetMonth').value || currentMonth(), b = calcClientBudget(c, monthKey); const rowsHtml = b.clientEntries.map(e => { const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate; return `<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''}</td><td>${escapeHtml(e.serviceType || 'Einsatz')}</td><td>${escapeHtml(e.staff || '–')}</td><td>${parseNum(e.durationMinutes, 0)} Min.</td><td>${fmtEur(amt)}</td><td>${renderEntrySignatureCell(e)}</td></tr>`; }).join('') || '<tr><td colspan="7">Keine Einsätze.</td></tr>'; document.getElementById('printSheet').innerHTML = `<h2 style="margin:0 0 4px; color:#3f0e40;">PhiLina – Leistungsnachweis</h2><div>${escapeHtml(c.name)} · PG ${escapeHtml(String(c.careGrade || 0))} · ${escapeHtml(fmtDateDE(monthKey + '-01').slice(3))}</div><hr><table class="print-table"><thead><tr><th>Datum</th><th>Zeit</th><th>Leistung</th><th>Mitarbeiter</th><th>Dauer</th><th>Betrag</th><th>Unterschrift</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="print-sig-grid"><div class="print-sig-line">PhiLina GbR</div><div class="print-sig-line">Kunde / Betreuer</div></div>`; document.body.classList.add('print-single-client'); const cleanup = () => { document.body.classList.remove('print-single-client'); window.removeEventListener('afterprint', cleanup); }; window.addEventListener('afterprint', cleanup); window.print(); setTimeout(cleanup, 1200); }
 
-    function updateQueueBadge() { const el = document.getElementById('queueBadge'); if (el) el.textContent = `📤 Warteschlange: ${pendingQueue.length}`; }
+    function updateQueueBadge() { const el = document.getElementById('queueBadge'); if (el) el.textContent = `📤 ${pendingQueue.length}`; }
     function enqueueAction(payload) { pendingQueue.push(payload); saveJson(KEYS.queue, pendingQueue); updateQueueBadge(); }
-    async function postGas(payload) { if (!cfg.gasUrl) throw new Error('Keine Apps-Script-URL hinterlegt.'); const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: cfg.token }, payload)) }); const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler'); return data; }
-    async function flushQueue(manual = false) { updateQueueBadge(); if (!pendingQueue.length) { if (manual) showNotice('syncMsg', 'ℹ️ Warteschlange ist leer (0 Einträge).', false); return; } if (!navigator.onLine) { setCloudUi(false, 'Offline'); if (manual) showNotice('syncMsg', `⚠️ Offline – ${pendingQueue.length} Eintrag/Einträge bleiben gespeichert.`, true); return; } if (!cfg.gasUrl) { if (manual) showNotice('syncMsg', '⚠️ Keine Apps-Script-URL hinterlegt.', true); return; } const rest = []; let sent = 0; for (const item of pendingQueue) { try { await postGas(item); sent++; } catch (_) { rest.push(item); } } pendingQueue = rest; saveJson(KEYS.queue, pendingQueue); updateQueueBadge(); if (!pendingQueue.length) { setCloudUi(true, 'Cloud OK'); showNotice('syncMsg', `✅ Warteschlange gesendet (${sent} Einträge).`, false); } else showNotice('syncMsg', `⚠️ ${sent} gesendet, ${pendingQueue.length} noch offen.`, true); }
+    async function postGas(payload) { if (!cfg.gasUrl) throw new Error('Keine URL'); const res = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: cfg.token }, payload)) }); const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler'); return data; }
+    async function flushQueue(manual = false) { updateQueueBadge(); if (!pendingQueue.length) return; if (!navigator.onLine || !cfg.gasUrl) return; const rest = []; for (const item of pendingQueue) { try { await postGas(item); } catch (_) { rest.push(item); } } pendingQueue = rest; saveJson(KEYS.queue, pendingQueue); updateQueueBadge(); if (!pendingQueue.length) setCloudUi(true, 'Cloud OK'); }
 
-    function archiveEventInStore(ev, reason = 'beendet') { if (!ev) return; const keys = new Set(doneEventIds); if (ev.id) keys.add(String(ev.id)); const dk = eventDoneKey(ev); if (dk) keys.add(dk); doneEventIds = Array.from(keys); saveJson(KEYS.doneIds, doneEventIds); const archKey = dk || String(ev.id || ''); const idx = archivedEvents.findIndex(x => (x.id && ev.id && x.id === ev.id) || eventDoneKey(x) === archKey); const record = Object.assign({}, ev, { archivedAt: new Date().toISOString(), archiveReason: reason }); if (idx >= 0) archivedEvents[idx] = record; else archivedEvents.unshift(record); archivedEvents = archivedEvents.slice(0, 200); saveJson(KEYS.archivedEvents, archivedEvents); }
-    function unarchiveEventInStore(ev) { if (!ev) return; const dk = eventDoneKey(ev); doneEventIds = doneEventIds.filter(x => x !== String(ev.id || '') && x !== dk); saveJson(KEYS.doneIds, doneEventIds); archivedEvents = archivedEvents.filter(x => !(x.id && ev.id && x.id === ev.id) && eventDoneKey(x) !== dk); saveJson(KEYS.archivedEvents, archivedEvents); }
-    function syncArchiveFromEntries() { let changed = false; (calendarEvents || []).forEach(ev => { if (isEventDone(ev)) { archiveEventInStore(ev, 'sheet-sync'); changed = true; } }); if (changed) saveJson(KEYS.archivedEvents, archivedEvents); }
-    function cleanupExpiredEvents() { const today = todayDate(); let changed = false; (calendarEvents || []).forEach(ev => { if (ev && ev.date && String(ev.date) < today && !(timerRunning && currentEvent && currentEvent.id === ev.id) && !isEventDone(ev)) { archiveEventInStore(ev, 'tagesende'); changed = true; } }); if (changed) saveJson(KEYS.archivedEvents, archivedEvents); }
+    function archiveEventInStore(ev) { if (!ev) return; const keys = new Set(doneEventIds); if (ev.id) keys.add(String(ev.id)); const dk = eventDoneKey(ev); if (dk) keys.add(dk); doneEventIds = Array.from(keys); saveJson(KEYS.doneIds, doneEventIds); }
+    function cleanupOldArchiveData() { const today = todayDate(); archivedEvents = (archivedEvents || []).filter(ev => ev && ev.date && String(ev.date) >= today); saveJson(KEYS.archivedEvents, archivedEvents); }
+    function isEventDone(ev) { if (!ev) return false; if (ev.id && doneEventIds.includes(String(ev.id))) return true; const dk = eventDoneKey(ev); if (dk && doneEventIds.includes(dk)) return true; const evTitle = String(ev.title || '').trim().toLowerCase(); return (entries || []).some(e => String(e.billingStatus || '').toLowerCase() !== 'aktiv' && ((ev.id && e.calendarEventId && String(e.calendarEventId) === String(ev.id)) || (e.date && ev.date && String(e.date) === String(ev.date) && e.clientName && evTitle.includes(String(e.clientName).trim().toLowerCase())))); }
+    function syncArchiveFromEntries() { (calendarEvents || []).forEach(ev => { if (isEventDone(ev)) archiveEventInStore(ev); }); cleanupOldArchiveData(); }
     function mapCalendarNameToStaff(calName) { const s = String(calName || '').toLowerCase(); return s.includes('tandem') ? 'Tandem (Philipp & Zhaklina)' : s.includes('zhaki') ? 'Zhaklina Pavlovska-Mitreva' : 'Philipp Kath'; }
-    function setStaffSelection(staffValue, plannedLabel) { activeStaff = staffValue || 'Philipp Kath'; document.querySelectorAll('#staffChips .staff-chip').forEach(b => b.classList.toggle('active', b.dataset.staff === activeStaff)); const hint = document.getElementById('plannedStaffHint'); if (hint) hint.textContent = plannedLabel ? `(Geplant: ${plannedLabel})` : ''; }
-    async function verifyClientAddress(silent = false) { const input = document.getElementById('newClientAddr'), raw = String(input.value || '').trim(); if (!raw) { if (!silent) showNotice('clientMsg', '⚠️ Bitte zuerst eine Anschrift eingeben.', true); return false; } try { const q = encodeURIComponent(raw.toLowerCase().includes('deutschland') ? raw : `${raw}, Deutschland`); const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&q=${q}`, { headers: { 'Accept-Language': 'de' } }); const hits = await res.json(); if (!Array.isArray(hits) || !hits.length) { if (!silent) showNotice('clientMsg', '⚠️ Adresse nicht eindeutig.', true); return false; } const a = hits[0].address || {}, road = [a.road || a.pedestrian || '', a.house_number || ''].filter(Boolean).join(' ').trim(), city = [a.postcode || '', a.city || a.town || a.village || a.municipality || ''].filter(Boolean).join(' ').trim(), formatted = [road, city].filter(Boolean).join(', '); if (formatted) input.value = formatted; if (!silent) showNotice('clientMsg', `✅ Adresse abgeglichen: ${formatted || hits[0].display_name}`, false); return true; } catch (_) { if (!silent) showNotice('clientMsg', '⚠️ Adress-Abgleich offline nicht erreichbar.', true); return false; } }
+    function setStaffSelection(staffValue) { activeStaff = staffValue || 'Philipp Kath'; document.querySelectorAll('#staffChips .staff-chip').forEach(b => b.classList.toggle('active', b.dataset.staff === activeStaff)); }
+    async function verifyClientAddress(silent = false) { const input = document.getElementById('newClientAddr'), raw = String(input.value || '').trim(); if (!raw) return false; try { const q = encodeURIComponent(raw.toLowerCase().includes('deutschland') ? raw : `${raw}, Deutschland`), res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&q=${q}`, { headers: { 'Accept-Language': 'de' } }), hits = await res.json(); if (!Array.isArray(hits) || !hits.length) return false; const a = hits[0].address || {}, formatted = [[a.road || a.pedestrian || '', a.house_number || ''].filter(Boolean).join(' ').trim(), [a.postcode || '', a.city || a.town || a.village || a.municipality || ''].filter(Boolean).join(' ').trim()].filter(Boolean).join(', '); if (formatted) input.value = formatted; return true; } catch (_) { return false; } }
 
     function setupCanvas(id) { const canvas = document.getElementById(id), ctx = canvas.getContext('2d'); let drawing = false, hasSig = false; function resize() { const r = canvas.getBoundingClientRect(); if (!r.width) return; const ratio = window.devicePixelRatio || 1, snap = hasSig ? canvas.toDataURL('image/png') : null; canvas.width = Math.round(r.width * ratio); canvas.height = Math.round(150 * ratio); ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1f1122'; if (snap) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, 150); img.src = snap; } } function pt(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; } canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); drawing = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }); canvas.addEventListener('pointermove', e => { if (!drawing) return; e.preventDefault(); const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; }); const stop = e => { if (!drawing) return; drawing = false; ctx.closePath(); if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); }; canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop); window.addEventListener('resize', resize); return { resize, clear: () => { const r = canvas.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height || 150); hasSig = false; }, getUrl: () => hasSig ? canvas.toDataURL('image/png') : '' }; }
     const sigPad = setupCanvas('signatureCanvas'), docSigPad = setupCanvas('docSignatureCanvas');
     function clearSignature() { sigPad.clear(); } function clearDocSignature() { docSigPad.clear(); }
-
     function loadJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
     function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
     function nowTime() { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
     function todayDate() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
     function currentMonth() { return todayDate().slice(0, 7); }
     function formatTelHref(p) { return 'tel:' + String(p || '').replace(/[^0-9+]/g, ''); }
-    function parseNum(v, fb = 0) { if (typeof v === 'number') return Number.isFinite(v) ? v : fb; const s = String(v ?? '').replace(/\s/g, '').replace('€', '').replace(',', '.').trim(); const n = Number(s); return Number.isFinite(n) ? n : fb; }
+    function parseNum(v, fb = 0) { if (typeof v === 'number') return Number.isFinite(v) ? v : fb; const n = Number(String(v ?? '').replace(/\s/g, '').replace('€', '').replace(',', '.').trim()); return Number.isFinite(n) ? n : fb; }
     function fmtEur(n) { return parseNum(n, 0).toFixed(2).replace('.', ',') + ' €'; }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function appendNoteLine(line) { if (!line) return; const ta = document.getElementById('entryNotes'), cur = String(ta.value || '').trim(); if (!cur.includes(line)) ta.value = cur ? `${cur}\n${line}` : line; }
-    function extractServiceFromTitle(title, clientName) { let t = String(title || '').trim(); const variants = []; if (clientName) { variants.push(clientName); const noMuster = clientName.replace(/\(muster\)/gi, '').replace(/\bmuster\b/gi, '').trim(); if (noMuster) variants.push(noMuster); noMuster.split(/\s+/).filter(p => p.length >= 3).forEach(p => variants.push(p)); } variants.sort((a, b) => b.length - a.length); for (const v of variants) t = t.replace(new RegExp(`(^|\\s|-|–|,)*${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|-|–|,)*`, 'gi'), ' ').trim(); return t.replace(/^[-–,:\s]+|[-–,:\s]+$/g, '').trim() || String(title || '').trim(); }
-    function isEventDone(ev) { if (!ev) return false; if (ev.id && doneEventIds.includes(String(ev.id))) return true; const dk = eventDoneKey(ev); if (dk && doneEventIds.includes(dk)) return true; const evTitle = String(ev.title || '').trim().toLowerCase(); return (entries || []).some(e => String(e.billingStatus || '').toLowerCase() !== 'aktiv' && ((ev.id && e.calendarEventId && String(e.calendarEventId) === String(ev.id)) || (e.date && ev.date && String(e.date) === String(ev.date) && e.clientName && evTitle.includes(String(e.clientName).trim().toLowerCase())))); }
-    function syncDoneUiForCurrentEvent() { const row = document.getElementById('doneToggleRow'), btn = document.getElementById('btnToggleDone'), badge = document.getElementById('detailCalendarBadge'), warn = document.getElementById('alreadyDoneWarn'), btnStart = document.getElementById('btnStartShift'); if (!currentEvent || !currentEvent.id) { row.style.display = 'none'; return; } const done = isEventDone(currentEvent), activeRemote = findActiveEntryForEvent(currentEvent); row.style.display = 'flex'; btn.textContent = done ? '↩ Aus Archiv zurückholen' : '📦 Ins Archiv verschieben'; badge.textContent = activeRemote ? 'Läuft' : (done ? 'Archiviert' : 'Geplant'); warn.style.display = done ? 'block' : 'none'; btnStart.textContent = timerRunning ? '▶️ Einsatz läuft bereits' : (done ? '🔁 Einsatz erneut starten (Bestätigung)' : '▶️ Einsatz starten'); btnStart.classList.toggle('reopen', done); syncActiveLockUiForCurrentEvent(); }
-    function toggleCurrentEventDone() { if (!currentEvent || !currentEvent.id) return; if (isEventDone(currentEvent)) { unarchiveEventInStore(currentEvent); entries = (entries || []).filter(e => !(e.calendarEventId === currentEvent.id || (e.date === currentEvent.date && String(currentEvent.title || '').toLowerCase().includes(String(e.clientName || '').toLowerCase())))); saveJson(KEYS.entries, entries); } else archiveEventInStore(currentEvent, 'manuell'); syncDoneUiForCurrentEvent(); renderCalendarEvents(); renderBudgetPlanner(); }
-    function applyDocTemplate() { const type = document.getElementById('docType').value, client = clients.find(c => c.name === document.getElementById('docClient').value); const cname = client ? client.name : '[Kunde]', addr = (client && client.address) || '[Anschrift]', keyNr = (client && client.keyNumber) ? `Schlüssel-Nr.: ${client.keyNumber} (${client.keyStatus || 'Im Büro'})\n` : ''; if (type === 'Datenschutz_DSGVO') document.getElementById('docBody').value = `Einwilligung zur Verarbeitung personenbezogener Daten (DSGVO)\nKunde: ${cname} (${addr})\nZweck: Leistungsnachweise, Pflegekassen-Abrechnung und Terminkoordination durch PhiLina GbR.`; else if (type === 'Schluesseluebergabe') document.getElementById('docBody').value = `Schlüsselübergabe & Vollmacht\nKunde: ${cname} (${addr})\n${keyNr}Übergebene Schlüssel/Zugänge bitte hier ergänzen.`; else document.getElementById('docBody').value = `Betreuungs- & Alltagsbegleitungsvertrag\nAuftragnehmer: PhiLina GbR, Uelzen\nKunde: ${cname} (${addr})\nStundensatz: ${fmtEur((client && client.hourlyRate) || 35.50)}/Std.`; }
-    function onDocClientChange() { const name = document.getElementById('docClient').value; if (name) document.getElementById('docSignerName').value = name; applyDocTemplate(); }
-    async function saveClientDocument() { const clientName = document.getElementById('docClient').value; if (!clientName) { showNotice('docMsg', 'Bitte zuerst einen Kunden wählen.', true); return; } const doc = { clientName, docType: document.getElementById('docType').value, signerName: document.getElementById('docSignerName').value.trim() || clientName, date: document.getElementById('docDate').value || todayDate(), bodyText: document.getElementById('docBody').value, signatureDataUrl: docSigPad.getUrl() }; try { const data = await postGas({ action: 'saveClientDocument', doc }); docSigPad.clear(); showNotice('docMsg', `✅ Im Ordner „05_Kundenakten/${data.folderName}/Vertraege_Datenschutz“ gespeichert.`, false); } catch (e) { showNotice('docMsg', `⚠️ ${e.message}`, true); } }
-    function getClientEntries(clientName, monthKey) { const target = String(clientName || '').trim().toLowerCase(); return (entries || []).filter(e => String(e.billingStatus || '').toLowerCase() !== 'aktiv').filter(e => String(e.clientName || '').trim().toLowerCase() === target).filter(e => !monthKey || String(e.date || '').startsWith(monthKey)).slice().sort((a, b) => (String(b.date || '') + ' ' + String(b.startTime || '')).localeCompare(String(a.date || '') + ' ' + String(a.startTime || ''))); }
-    function calcClientBudget(client, monthKey) { const rate = Math.max(0.01, parseNum(client.hourlyRate, cfg.defaultHourlyRate || 35.50)), pg = parseNum(client.careGrade, 0); const baseBudget = pg >= 1 ? parseNum(cfg.entlastungsbetrag, 131) : 0, carryover = parseNum(client.carryoverBudget, 0), conversion = parseNum(client.customConversionAmount, 0); const total = baseBudget + carryover + conversion; const clientEntries = getClientEntries(client.name, monthKey); const spent = clientEntries.reduce((sum, e) => { const hours = (e.hoursDecimal !== undefined && e.hoursDecimal !== '') ? parseNum(e.hoursDecimal, 0) : parseNum(e.durationMinutes, 0) / 60; const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, NaN) : (hours * parseNum(e.hourlyRate, rate)) + parseNum(e.travelFee, 0); return sum + (Number.isFinite(amt) ? amt : 0); }, 0); const travelFee = clientEntries.reduce((sum, e) => sum + parseNum(e.travelFee, 0), 0); const remaining = total - spent, allEntries = getClientEntries(client.name, ''), lastVisit = allEntries[0] || null, rawPct = total > 0 ? (spent / total) * 100 : 0; const spentPct = Math.min(100, Math.max(0, rawPct)); const remPct = Math.max(0, 100 - spentPct); return { baseBudget, carryover, conversion, total, spent, travelFee, remaining, remainingHours: remaining / rate, rawPct, spentPct, remPct, rate, clientEntries, lastVisit }; }
-    async function syncMonthlySummariesToSheet() { const monthKey = document.getElementById('budgetMonth').value || currentMonth(); if (!cfg.gasUrl) { showNotice('syncMsg', '⚠️ Keine Apps-Script-URL hinterlegt.', true); return; } for (const c of clients) { const b = calcClientBudget(c, monthKey); const payload = { action: 'syncMonthlySummary', summary: { monthKey, clientName: c.name, baseBudget: b.baseBudget, carryover: b.carryover, conversion: b.conversion, spent: Number(b.spent.toFixed(2)), travelFee: Number(b.travelFee.toFixed(2)), remaining: Number(b.remaining.toFixed(2)), status: b.remaining < 0 ? 'Prüfen' : 'Offen' } }; try { await postGas(payload); } catch (_) { enqueueAction(payload); } } showNotice('syncMsg', `✅ Monatsabrechnungen für ${fmtDateDE(monthKey + '-01').slice(3)} synchronisiert.`, false); }
-    function renderBudgetPlanner() { const monthKey = document.getElementById('budgetMonth').value || currentMonth(), q = String(document.getElementById('budgetSearch').value || '').trim().toLowerCase(), box = document.getElementById('kasseClientList'); const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.guardianName, c.relativeContact].some(v => String(v || '').toLowerCase().includes(q))); if (!filtered.length) { box.innerHTML = '<p class="client-meta">Keine passenden Kunden.</p>'; return; } box.innerHTML = filtered.map(c => { const idx = clients.indexOf(c); const b = calcClientBudget(c, monthKey), lowBudget = b.total > 0 && (b.remaining / b.total) < 0.2, isOver = b.remaining < 0; const recipients = getClientRecipients(c); const lastInfo = b.lastVisit ? `Zuletzt vor Ort: <strong>${escapeHtml(fmtDateDE(b.lastVisit.date))}</strong> · ${escapeHtml(b.lastVisit.staff || '–')}` : 'Noch keine Einsätze erfasst'; const pctText = `${b.rawPct.toFixed(1).replace('.', ',')} %`; const historyHtml = b.clientEntries.length ? b.clientEntries.slice(0, 12).map(e => { const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate; return `<div class="history-entry"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong class="spent-eur">${fmtEur(amt)}</strong>${e.notes ? `<div style="color:var(--muted); margin-top:2px;">📝 ${escapeHtml(e.notes)}</div>` : ''}</div>`; }).join('') : '<div class="history-entry" style="color:var(--muted);">Keine Einsätze im gewählten Monat.</div>'; return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${lowBudget ? '<span class="warn-pill">&lt; 20 % Rest</span>' : ''}<span class="pill-tag">${isOver ? 'Überzogen' : 'Rest: ' + fmtEur(b.remaining)}</span><button type="button" class="btn-mini" onclick="printClientStatement(${idx})">📄 Leistungsnachweis</button>${recipients.length ? `<button type="button" class="btn-mini" onclick="sendStatementEmail(${idx})">✉️ E-Mail</button>` : ''}</div></div><div class="client-meta">Budget: <strong>${fmtEur(b.total)}</strong> · Verbraucht: <strong class="spent-eur">${fmtEur(b.spent)}</strong> · ca. <strong>${b.remainingHours.toFixed(1).replace('.', ',')} Std.</strong> (Satz ${fmtEur(b.rate)})</div><div class="client-meta" style="margin-top:4px;">${lastInfo}</div><div class="budget-row"><div class="budget-bar ${isOver ? 'over' : ''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver ? 0 : b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div><details class="history-folder"><summary><span>🕒 Einsatzhistorie (${b.clientEntries.length})</span><span>▾</span></summary><div style="margin-top:6px;">${historyHtml}</div></details></div>`; }).join(''); }
+    function extractServiceFromTitle(title, clientName) { let t = String(title || '').trim(); if (clientName) t = t.replace(new RegExp(clientName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ').trim(); return t.replace(/^[-–,:\s]+|[-–,:\s]+$/g, '').trim() || String(title || '').trim(); }
+    function getClientEntries(clientName, monthKey) { const target = String(clientName || '').trim().toLowerCase(); return (entries || []).filter(e => String(e.billingStatus || '').toLowerCase() !== 'aktiv' && String(e.clientName || '').trim().toLowerCase() === target && (!monthKey || String(e.date || '').startsWith(monthKey))).sort((a, b) => (String(b.date || '') + ' ' + String(b.startTime || '')).localeCompare(String(a.date || '') + ' ' + String(a.startTime || ''))); }
+    function calcClientBudget(client, monthKey) { const rate = Math.max(0.01, parseNum(client.hourlyRate, cfg.defaultHourlyRate || 35.50)), pg = parseNum(client.careGrade, 0), baseBudget = pg >= 1 ? parseNum(cfg.entlastungsbetrag, 131) : 0, carryover = parseNum(client.carryoverBudget, 0), conversion = parseNum(client.customConversionAmount, 0), total = baseBudget + carryover + conversion, clientEntries = getClientEntries(client.name, monthKey), spent = clientEntries.reduce((sum, e) => sum + ((e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : ((parseNum(e.durationMinutes, 0) / 60) * parseNum(e.hourlyRate, rate)) + parseNum(e.travelFee, 0)), 0), travelFee = clientEntries.reduce((sum, e) => sum + parseNum(e.travelFee, 0), 0), remaining = total - spent, allEntries = getClientEntries(client.name, ''), lastVisit = allEntries[0] || null, rawPct = total > 0 ? (spent / total) * 100 : 0, spentPct = Math.min(100, Math.max(0, rawPct)); return { baseBudget, carryover, conversion, total, spent, travelFee, remaining, remainingHours: remaining / rate, rawPct, spentPct, remPct: Math.max(0, 100 - spentPct), rate, clientEntries, lastVisit }; }
+    async function syncMonthlySummariesToSheet() { const monthKey = document.getElementById('budgetMonth').value || currentMonth(); if (!cfg.gasUrl) return; for (const c of clients) { const b = calcClientBudget(c, monthKey), payload = { action: 'syncMonthlySummary', summary: { monthKey, clientName: c.name, baseBudget: b.baseBudget, carryover: b.carryover, conversion: b.conversion, spent: Number(b.spent.toFixed(2)), travelFee: Number(b.travelFee.toFixed(2)), remaining: Number(b.remaining.toFixed(2)), status: b.remaining < 0 ? 'Prüfen' : 'Offen' } }; try { await postGas(payload); } catch (_) { enqueueAction(payload); } } showNotice('syncMsg', '✅ Sync ok.', false); }
+    function renderBudgetPlanner() { const monthKey = document.getElementById('budgetMonth').value || currentMonth(), q = String(document.getElementById('budgetSearch').value || '').trim().toLowerCase(), box = document.getElementById('kasseClientList'), filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.guardianName, c.relativeContact].some(v => String(v || '').toLowerCase().includes(q))); box.innerHTML = filtered.length ? filtered.map(c => { const idx = clients.indexOf(c), b = calcClientBudget(c, monthKey), lowBudget = b.total > 0 && (b.remaining / b.total) < 0.2, isOver = b.remaining < 0, recipients = getClientRecipients(c), pctText = `${b.rawPct.toFixed(1).replace('.', ',')} %`, historyHtml = b.clientEntries.length ? b.clientEntries.slice(0, 12).map(e => { const amt = (e.totalAmount !== undefined && e.totalAmount !== '') ? parseNum(e.totalAmount, 0) : (parseNum(e.durationMinutes, 0) / 60) * b.rate; return `<div class="history-entry"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · ${escapeHtml(e.startTime || '')}${e.endTime ? '–' + escapeHtml(e.endTime) : ''} · <strong>${escapeHtml(e.staff || '–')}</strong><br>${escapeHtml(e.serviceType || 'Einsatz')} · <strong>${parseNum(e.durationMinutes, 0)} Min.</strong> · <strong class="spent-eur">${fmtEur(amt)}</strong></div>`; }).join('') : '<div class="history-entry" style="color:var(--muted);">–</div>'; return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${lowBudget ? '<span class="warn-pill">&lt; 20 %</span>' : ''}<span class="pill-tag">${isOver ? 'Überzogen' : fmtEur(b.remaining)}</span><button type="button" class="btn-mini" onclick="printClientStatement(${idx})">📄 Nachweis</button>${recipients.length ? `<button type="button" class="btn-mini" onclick="sendStatementEmail(${idx})">✉️</button>` : ''}</div></div><div class="client-meta">${fmtEur(b.spent)} / ${fmtEur(b.total)} · ~${b.remainingHours.toFixed(1).replace('.', ',')} Std.</div><div class="budget-row"><div class="budget-bar ${isOver ? 'over' : ''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver ? 0 : b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div><details class="history-folder"><summary><span>🕒 (${b.clientEntries.length})</span><span>▾</span></summary><div style="margin-top:6px;">${historyHtml}</div></details></div>`; }).join('') : '<p class="client-meta">–</p>'; }
 
     function persistActiveShiftState() { if (!timerRunning && !currentEntryId) { localStorage.removeItem(KEYS.activeShift); renderActiveShiftBanner(); return; } saveJson(KEYS.activeShift, { running: timerRunning, paused: timerPaused, startMs: timerStartMs, pauseStartMs, pausedTotalMs, event: currentEvent, entryId: currentEntryId, clientName: document.getElementById('entryClient').value, date: document.getElementById('entryDate').value, startTime: document.getElementById('entryStart').value, serviceType: document.getElementById('entryService').value, staff: activeStaff }); renderActiveShiftBanner(); }
-    function renderActiveShiftBanner() { const s = loadJson(KEYS.activeShift, null), b = document.getElementById('activeShiftBanner'); if (!s || !s.running) { b.style.display = 'none'; return; } b.style.display = 'block'; document.getElementById('activeShiftBannerText').textContent = `${(s.event && s.event.title) || s.clientName || 'Einsatz'} · Gestartet ${s.startTime || ''}`; }
-    function restoreActiveShiftIfAny() { const s = loadJson(KEYS.activeShift, null); if (!s || !s.running) return; timerRunning = true; timerPaused = !!s.paused; timerStartMs = s.startMs || Date.now(); pauseStartMs = s.pauseStartMs || null; pausedTotalMs = s.pausedTotalMs || 0; currentEvent = s.event || null; currentEntryId = s.entryId || null; setStaffSelection(s.staff || 'Philipp Kath', currentEvent ? (currentEvent.calendarName || 'Philipp') : ''); renderActiveShiftBanner(); }
-    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Laufender Einsatz'; if (s.clientName) { document.getElementById('entryClient').value = s.clientName; document.getElementById('signerName').value = s.clientName; } setStaffSelection(s.staff || 'Philipp Kath', currentEvent ? (currentEvent.calendarName || 'Philipp') : ''); document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; syncDoneUiForCurrentEvent(); renderWorkShiftUI(); document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
+    function renderActiveShiftBanner() { const s = loadJson(KEYS.activeShift, null), b = document.getElementById('activeShiftBanner'); if (!s || !s.running) { b.style.display = 'none'; return; } b.style.display = 'block'; document.getElementById('activeShiftBannerText').textContent = `${(s.event && s.event.title) || s.clientName || 'Einsatz'} · ${s.startTime || ''}`; }
+    function restoreActiveShiftIfAny() { const s = loadJson(KEYS.activeShift, null); if (!s || !s.running) return; timerRunning = true; timerPaused = !!s.paused; timerStartMs = s.startMs || Date.now(); pauseStartMs = s.pauseStartMs || null; pausedTotalMs = s.pausedTotalMs || 0; currentEvent = s.event || null; currentEntryId = s.entryId || null; setStaffSelection(s.staff || 'Philipp Kath'); renderActiveShiftBanner(); }
+    function reopenActiveShift() { const s = loadJson(KEYS.activeShift, null); if (!s) return; currentEvent = s.event || null; currentEntryId = s.entryId || null; document.getElementById('detailTitle').textContent = (currentEvent && currentEvent.title) || s.clientName || 'Einsatz'; if (s.clientName) { document.getElementById('entryClient').value = s.clientName; document.getElementById('signerName').value = s.clientName; } setStaffSelection(s.staff || 'Philipp Kath'); document.getElementById('entryDate').value = s.date || todayDate(); document.getElementById('entryStart').value = s.startTime || nowTime(); document.getElementById('entryService').value = s.serviceType || ''; document.getElementById('btnStartShift').disabled = true; document.getElementById('shiftTimerPanel').style.display = 'block'; renderWorkShiftUI(); document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); requestAnimationFrame(sigPad.resize); }
     window.addEventListener('beforeunload', e => { if (timerRunning || workRunning) { e.preventDefault(); e.returnValue = ''; } });
-    function updateAmountPreview() { const min = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50); document.getElementById('amountPreview').textContent = `Berechnet: ${(min/60).toFixed(2).replace('.', ',')} Std. · ${fmtEur((min/60)*rate)}`; }
-    function updatePauseUI(ms) { const hint = document.getElementById('pauseHint'), totalMs = Math.max(0, ms || 0); if (Math.ceil(totalMs / 1000) > 0) { const mins = Math.ceil(totalMs / 60000); document.getElementById('entryPauseMinutes').value = mins; const rawSec = Math.round(totalMs / 1000); hint.textContent = `Pause erfasst: ${Math.floor(rawSec/60)} Min. ${rawSec%60} Sek. (aufgerundet ${mins} Min.)`; hint.style.display = 'block'; } else hint.style.display = 'none'; }
+    function updateAmountPreview() { const min = parseNum(document.getElementById('entryNetMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50); document.getElementById('amountPreview').textContent = `${(min/60).toFixed(2).replace('.', ',')} Std. · ${fmtEur((min/60)*rate)}`; }
+    function updatePauseUI(ms) { const hint = document.getElementById('pauseHint'), totalMs = Math.max(0, ms || 0); if (Math.ceil(totalMs / 1000) > 0) { const mins = Math.ceil(totalMs / 60000); document.getElementById('entryPauseMinutes').value = mins; hint.textContent = `⏸ ${mins} Min.`; hint.style.display = 'block'; } else hint.style.display = 'none'; }
 
-    async function startShiftTimer() {
-      if (timerRunning) { alert('Es läuft bereits ein Einsatz auf diesem Gerät. Bitte diesen zuerst stoppen.'); return; }
-      const activeRemote = findActiveEntryForEvent(currentEvent);
-      if (activeRemote && String(activeRemote.id) !== String(currentEntryId || '')) {
-        const isTandem = activeStaff.includes('Tandem') || String(activeRemote.staff || '').includes('Tandem');
-        const msg = isTandem ? `Dieser Tandem-Einsatz läuft bereits seit ${activeRemote.startTime || '–'} Uhr (${activeRemote.staff}). Gemeinsam weiterführen?` : `Dieser Einsatz läuft bereits bei ${activeRemote.staff} (seit ${activeRemote.startTime || '–'} Uhr). Doppelstart ist gesperrt. Nur im Notfall übernehmen?`;
-        if (!confirm(msg)) return;
-        currentEntryId = activeRemote.id;
-      }
-      if (currentEvent && isEventDone(currentEvent) && !confirm('Dieser Einsatz wurde bereits beendet. Wirklich erneut starten?')) return;
-      timerRunning = true; timerPaused = false; timerStartMs = Date.now(); pauseStartMs = null; pausedTotalMs = 0;
-      currentEntryId = currentEntryId || ('e_' + Date.now());
-      document.getElementById('shiftTimerPanel').style.display = 'block';
-      document.getElementById('btnStartShift').disabled = true;
-      document.getElementById('entryDate').value = todayDate();
-      document.getElementById('entryStart').value = nowTime();
-      document.getElementById('entryPauseMinutes').value = 0;
-      document.getElementById('pauseHint').style.display = 'none';
-      persistActiveShiftState(); syncDoneUiForCurrentEvent(); renderWorkShiftUI();
-      await syncActiveShiftMarker(true);
-      clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock();
-    }
+    async function startShiftTimer() { if (timerRunning) return; const activeRemote = findActiveEntryForEvent(currentEvent); if (activeRemote && String(activeRemote.id) !== String(currentEntryId || '')) { const isTandem = activeStaff.includes('Tandem') || String(activeRemote.staff || '').includes('Tandem'); if (!confirm(isTandem ? `Tandem läuft bereits bei ${activeRemote.staff}. Gemeinsam weiter?` : `Läuft bereits bei ${activeRemote.staff}. Nur im Notfall übernehmen?`)) return; currentEntryId = activeRemote.id; } if (currentEvent && isEventDone(currentEvent) && !confirm('Erneut starten?')) return; timerRunning = true; timerPaused = false; timerStartMs = Date.now(); pauseStartMs = null; pausedTotalMs = 0; currentEntryId = currentEntryId || ('e_' + Date.now()); document.getElementById('shiftTimerPanel').style.display = 'block'; document.getElementById('btnStartShift').disabled = true; document.getElementById('entryDate').value = todayDate(); document.getElementById('entryStart').value = nowTime(); document.getElementById('entryPauseMinutes').value = 0; document.getElementById('pauseHint').style.display = 'none'; persistActiveShiftState(); renderWorkShiftUI(); await syncActiveShiftMarker(true); clearInterval(clockInterval); clockInterval = setInterval(renderClock, 500); renderClock(); }
     function currentNetMs() { if (!timerStartMs) return 0; const ref = (timerPaused && pauseStartMs) ? pauseStartMs : Date.now(); return Math.max(0, (ref - timerStartMs) - pausedTotalMs); }
-    function renderClock() { const sec = Math.floor(currentNetMs() / 1000); document.getElementById('shiftClock').textContent = `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; document.getElementById('shiftSub').textContent = timerPaused ? '⏸ Pause aktiv (Schicht + Einsatz gestoppt)' : '▶️ Netto läuft'; }
-    function stopShiftTimer() { if (!timerRunning || !confirm('Laufenden Einsatz jetzt stoppen?')) return; if (timerPaused && pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; } const netMs = currentNetMs(), netMin = netMs > 0 ? Math.ceil(netMs / 60000) : 0; updatePauseUI(pausedTotalMs); const startStr = timerStartMs ? new Date(timerStartMs).toTimeString().slice(0, 5) : (document.getElementById('entryStart').value || nowTime()), endStr = nowTime(); timerRunning = false; timerPaused = false; clearInterval(clockInterval); document.getElementById('btnStartShift').disabled = false; document.getElementById('entryStart').value = startStr; document.getElementById('entryEnd').value = endStr; document.getElementById('entryNetMinutes').value = netMin; appendNoteLine(`Ist-Zeit: ${startStr}–${endStr}${currentEvent ? ` (Plan: ${currentEvent.startTime}–${currentEvent.endTime})` : ''}`); updateAmountPreview(); persistActiveShiftState(); syncDoneUiForCurrentEvent(); renderWorkShiftUI(); }
-    function closeShiftDetail() { if (timerRunning && !confirm('Einsatz läuft weiter. Maske schließen?')) return; document.getElementById('shiftDetailOverlay').classList.remove('open'); }
+    function renderClock() { const sec = Math.floor(currentNetMs() / 1000); document.getElementById('shiftClock').textContent = `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; document.getElementById('shiftSub').textContent = timerPaused ? '⏸ Pause' : '▶️ Läuft'; }
+    function stopShiftTimer() { if (!timerRunning || !confirm('Stoppen?')) return; if (timerPaused && pauseStartMs) { pausedTotalMs += Date.now() - pauseStartMs; pauseStartMs = null; } const netMs = currentNetMs(), netMin = netMs > 0 ? Math.ceil(netMs / 60000) : 0; updatePauseUI(pausedTotalMs); const startStr = timerStartMs ? new Date(timerStartMs).toTimeString().slice(0, 5) : (document.getElementById('entryStart').value || nowTime()), endStr = nowTime(); timerRunning = false; timerPaused = false; clearInterval(clockInterval); document.getElementById('btnStartShift').disabled = false; document.getElementById('entryStart').value = startStr; document.getElementById('entryEnd').value = endStr; document.getElementById('entryNetMinutes').value = netMin; appendNoteLine(`Ist: ${startStr}–${endStr}`); updateAmountPreview(); persistActiveShiftState(); renderWorkShiftUI(); }
+    function closeShiftDetail() { if (timerRunning && !confirm('Einsatz läuft. Schließen?')) return; document.getElementById('shiftDetailOverlay').classList.remove('open'); }
     function findMatchingClient(title) { const t = String(title || '').toLowerCase().trim(); return clients.find(c => { const b = String(c.name || '').toLowerCase().replace(/\(muster\)/g,'').replace(/\bmuster\b/g,'').trim(); return b.length >= 3 && t.includes(b); }) || null; }
     function setCalendarFilter(f) { currentCalendarFilter = f; document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === f)); renderCalendarEvents(); }
     function calendarBadgeClass(n) { const s = String(n || '').toLowerCase(); return s.includes('zhaki') ? 'badge-zhaki' : s.includes('tandem') ? 'badge-tandem' : 'badge-philipp'; }
-    function renderEventCardHtml(ev, idx) { const done = isEventDone(ev), activeRemote = findActiveEntryForEvent(ev), cal = ev.calendarName || 'Philipp'; const badgeClass = activeRemote ? 'badge-active' : (done ? 'badge-done' : calendarBadgeClass(cal)); const badgeText = activeRemote ? `▶️ Läuft (${activeRemote.staff || 'Team'})` : (done ? 'Archiv' : cal); return `<div class="todo-item ${done ? 'done' : ''} ${activeRemote ? 'active-shift' : ''}" ${idx >= 0 ? `onclick="openShiftDetail(${idx})"` : ''}><div class="todo-top"><div class="todo-title">${done ? '📦 ' : ''}${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${badgeClass}">${escapeHtml(badgeText)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(fmtDateDE(ev.date))}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} Uhr</div></div>`; }
-    function renderCalendarEvents() { cleanupExpiredEvents(); const list = document.getElementById('upcomingCalendarList'), doneFolder = document.getElementById('doneEventsFolder'), doneList = document.getElementById('doneCalendarList'), doneSummary = document.getElementById('doneEventsSummary'); const filtered = calendarEvents.filter(ev => currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase()); const openEvents = filtered.filter(ev => !isEventDone(ev)), archivedFiltered = archivedEvents.filter(ev => currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase()); list.innerHTML = openEvents.length ? openEvents.map(ev => renderEventCardHtml(ev, calendarEvents.indexOf(ev))).join('') : '<p class="client-meta">Alle geplanten Einsätze erledigt 🎉</p>'; if (archivedFiltered.length) { doneSummary.textContent = `📦 Archiv / Beendete Einsätze (${archivedFiltered.length})`; doneList.innerHTML = archivedFiltered.map(ev => renderEventCardHtml(ev, -1)).join(''); doneFolder.style.display = 'block'; } else doneFolder.style.display = 'none'; }
-    function openShiftDetail(idx) { const ev = calendarEvents[idx]; if (!ev) return; currentEvent = ev; const activeRemote = findActiveEntryForEvent(ev); currentEntryId = activeRemote ? activeRemote.id : ('e_' + (ev.id || Date.now())); document.getElementById('detailTitle').textContent = ev.title || 'Einsatz'; document.getElementById('detailSubtitle').textContent = `${fmtDateDE(ev.date)} · ${ev.startTime}–${ev.endTime} Uhr`; document.getElementById('entryDate').value = ev.date || todayDate(); document.getElementById('entryStart').value = (activeRemote && activeRemote.startTime) || ev.startTime || ''; document.getElementById('entryEnd').value = ev.endTime || ''; const m = findMatchingClient(ev.title); document.getElementById('entryClient').value = m ? m.name : ''; document.getElementById('signerName').value = m ? m.name : ''; document.getElementById('entryService').value = extractServiceFromTitle(ev.title, m ? m.name : ''); document.getElementById('entryNotes').value = String(ev.description || '').trim(); document.getElementById('entryPauseMinutes').value = 0; document.getElementById('pauseHint').style.display = 'none'; const plannedCal = ev.calendarName || 'Philipp'; setStaffSelection((activeRemote && activeRemote.staff) || mapCalendarNameToStaff(plannedCal), plannedCal); syncDoneUiForCurrentEvent(); onSelectClient(); updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
-    function openUnplannedShift() { currentEvent = null; currentEntryId = 'e_' + Date.now(); document.getElementById('detailTitle').textContent = 'Ungeplanter Einsatz'; document.getElementById('detailKeyBadge').style.display = 'none'; document.getElementById('detailCalendarBadge').textContent = 'Ungeplant'; document.getElementById('remoteLockBanner').style.display = document.getElementById('alreadyDoneWarn').style.display = document.getElementById('doneToggleRow').style.display = 'none'; document.getElementById('detailGuardianCallBtn').style.display = document.getElementById('detailRelativeCallBtn').style.display = 'none'; setStaffSelection('Philipp Kath', ''); const btnStart = document.getElementById('btnStartShift'); btnStart.textContent = '▶️ Einsatz starten'; btnStart.classList.remove('reopen'); document.getElementById('entryDate').value = todayDate(); document.getElementById('entryStart').value = nowTime(); document.getElementById('entryService').value = document.getElementById('entryNotes').value = document.getElementById('signerName').value = ''; document.getElementById('entryPauseMinutes').value = 0; document.getElementById('pauseHint').style.display = 'none'; updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
-    function onSelectClient() { const c = clients.find(x => x.name === document.getElementById('entryClient').value), call = document.getElementById('detailCallBtn'), gCall = document.getElementById('detailGuardianCallBtn'), rCall = document.getElementById('detailRelativeCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox'), keyBadge = document.getElementById('detailKeyBadge'); if (!c) { call.style.display = gCall.style.display = rCall.style.display = alertBox.style.display = budgetBox.style.display = keyBadge.style.display = 'none'; return; } document.getElementById('signerName').value = c.name; const k = String(c.keyNumber || '').trim(); if (k) { keyBadge.innerHTML = `${keyIconSvg()}<span>Nr. ${escapeHtml(k)}${c.keyStatus ? ' · ' + escapeHtml(c.keyStatus) : ''}</span>`; keyBadge.style.display = 'inline-flex'; } else keyBadge.style.display = 'none'; if (c.hourlyRate) document.getElementById('entryRate').value = parseNum(c.hourlyRate, 35.50); if (c.phone) { call.href = formatTelHref(c.phone); call.style.display = 'inline-flex'; } else call.style.display = 'none'; if (c.guardianPhone) { gCall.href = formatTelHref(c.guardianPhone); gCall.textContent = `⚖️ ${formatContactLabel(c.guardianName, '', 'Betreuer')}`; gCall.style.display = 'inline-flex'; } else gCall.style.display = 'none'; if (c.relativePhone) { rCall.href = formatTelHref(c.relativePhone); rCall.textContent = `👨‍👩‍👧 ${formatContactLabel(c.relativeContact, c.relativeRelation, 'Angehörige')}`; rCall.style.display = 'inline-flex'; } else rCall.style.display = 'none'; const relInfo = c.relativeContact ? `Angehörige: ${formatContactLabel(c.relativeContact, c.relativeRelation, '')}` : ''; const infoParts = [c.notes || '', c.accessNote ? 'Zugang: ' + c.accessNote : '', c.guardianName ? 'Betreuer: ' + c.guardianName + (c.guardianScope ? ' (' + c.guardianScope + ')' : '') : '', relInfo, c.emergencyPriority ? 'Notfall: ' + c.emergencyPriority : ''].filter(Boolean); if (infoParts.length) { alertBox.innerHTML = `<strong>⚠️ Hinweis:</strong> ${escapeHtml(infoParts.join(' · '))}`; alertBox.style.display = 'block'; } else alertBox.style.display = 'none'; const b = calcClientBudget(c, (document.getElementById('entryDate').value || todayDate()).slice(0,7)); budgetBox.className = b.remaining < 0 ? 'warn-banner' : 'ok-banner'; budgetBox.innerHTML = `💶 Restbudget: <strong>${fmtEur(b.remaining)}</strong> (ca. ${b.remainingHours.toFixed(1).replace('.', ',')} Std.)`; budgetBox.style.display = 'block'; }
-    function selectStaff(btn) { setStaffSelection(btn.dataset.staff, currentEvent ? (currentEvent.calendarName || 'Philipp') : ''); }
+    function renderEventCardHtml(ev, idx) { const activeRemote = findActiveEntryForEvent(ev), cal = ev.calendarName || 'Philipp'; return `<div class="todo-item ${activeRemote ? 'active-shift' : ''}" onclick="openShiftDetail(${idx})"><div class="todo-top"><div class="todo-title">${escapeHtml(ev.title || 'Einsatz')}</div><span class="pill-tag ${activeRemote ? 'badge-active' : calendarBadgeClass(cal)}">${escapeHtml(activeRemote ? '▶️ ' + (activeRemote.staff || 'Team') : cal)}</span></div><div class="todo-meta">🕒 <strong>${escapeHtml(fmtDateDE(ev.date))}</strong> · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</div></div>`; }
+    function renderCalendarEvents() { const list = document.getElementById('upcomingCalendarList'), openEvents = calendarEvents.filter(ev => !isEventDone(ev) && (currentCalendarFilter === 'Alle' || String(ev.calendarName || 'Philipp').toLowerCase() === currentCalendarFilter.toLowerCase())); list.innerHTML = openEvents.length ? openEvents.map(ev => renderEventCardHtml(ev, calendarEvents.indexOf(ev))).join('') : '<p class="client-meta">Keine offenen Einsätze.</p>'; }
+    function openShiftDetail(idx) { const ev = calendarEvents[idx]; if (!ev) return; currentEvent = ev; const activeRemote = findActiveEntryForEvent(ev); currentEntryId = activeRemote ? activeRemote.id : ('e_' + (ev.id || Date.now())); document.getElementById('detailTitle').textContent = ev.title || 'Einsatz'; document.getElementById('detailSubtitle').textContent = `${fmtDateDE(ev.date)} · ${ev.startTime}–${ev.endTime}`; document.getElementById('entryDate').value = ev.date || todayDate(); document.getElementById('entryStart').value = (activeRemote && activeRemote.startTime) || ev.startTime || ''; document.getElementById('entryEnd').value = ev.endTime || ''; const m = findMatchingClient(ev.title); document.getElementById('entryClient').value = m ? m.name : ''; document.getElementById('signerName').value = m ? m.name : ''; document.getElementById('entryService').value = extractServiceFromTitle(ev.title, m ? m.name : ''); document.getElementById('entryNotes').value = String(ev.description || '').trim(); document.getElementById('entryPauseMinutes').value = 0; document.getElementById('pauseHint').style.display = 'none'; setStaffSelection((activeRemote && activeRemote.staff) || mapCalendarNameToStaff(ev.calendarName || 'Philipp')); syncActiveLockUiForCurrentEvent(); onSelectClient(); updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
+    function openUnplannedShift() { currentEvent = null; currentEntryId = 'e_' + Date.now(); document.getElementById('detailTitle').textContent = 'Ungeplant'; document.getElementById('detailKeyBadge').style.display = 'none'; document.getElementById('detailCalendarBadge').textContent = 'Ungeplant'; document.getElementById('remoteLockBanner').style.display = 'none'; document.getElementById('detailGuardianCallBtn').style.display = document.getElementById('detailRelativeCallBtn').style.display = 'none'; setStaffSelection('Philipp Kath'); document.getElementById('btnStartShift').textContent = '▶️ Start'; document.getElementById('entryDate').value = todayDate(); document.getElementById('entryStart').value = nowTime(); document.getElementById('entryService').value = document.getElementById('entryNotes').value = document.getElementById('signerName').value = ''; document.getElementById('entryPauseMinutes').value = 0; document.getElementById('pauseHint').style.display = 'none'; updateAmountPreview(); document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(sigPad.resize); }
+    function onSelectClient() { const c = clients.find(x => x.name === document.getElementById('entryClient').value), call = document.getElementById('detailCallBtn'), gCall = document.getElementById('detailGuardianCallBtn'), rCall = document.getElementById('detailRelativeCallBtn'), alertBox = document.getElementById('clientAlertBox'), budgetBox = document.getElementById('detailBudgetBox'), keyBadge = document.getElementById('detailKeyBadge'); if (!c) { call.style.display = gCall.style.display = rCall.style.display = alertBox.style.display = budgetBox.style.display = keyBadge.style.display = 'none'; return; } document.getElementById('signerName').value = c.name; const k = String(c.keyNumber || '').trim(); if (k) { keyBadge.innerHTML = `${keyIconSvg()}<span>Nr. ${escapeHtml(k)}</span>`; keyBadge.style.display = 'inline-flex'; } else keyBadge.style.display = 'none'; if (c.hourlyRate) document.getElementById('entryRate').value = parseNum(c.hourlyRate, 35.50); if (c.phone) { call.href = formatTelHref(c.phone); call.style.display = 'inline-flex'; } else call.style.display = 'none'; if (c.guardianPhone) { gCall.href = formatTelHref(c.guardianPhone); gCall.textContent = `⚖️ ${formatContactLabel(c.guardianName, '', 'Betreuer')}`; gCall.style.display = 'inline-flex'; } else gCall.style.display = 'none'; if (c.relativePhone) { rCall.href = formatTelHref(c.relativePhone); rCall.textContent = `👨‍👩‍👧 ${formatContactLabel(c.relativeContact, c.relativeRelation, 'Angehörige')}`; rCall.style.display = 'inline-flex'; } else rCall.style.display = 'none'; const infoParts = [c.notes || '', c.accessNote ? 'Zugang: ' + c.accessNote : ''].filter(Boolean); if (infoParts.length) { alertBox.textContent = infoParts.join(' · '); alertBox.style.display = 'block'; } else alertBox.style.display = 'none'; const b = calcClientBudget(c, (document.getElementById('entryDate').value || todayDate()).slice(0,7)); budgetBox.className = b.remaining < 0 ? 'warn-banner' : 'ok-banner'; budgetBox.innerHTML = `💶 Rest: <strong>${fmtEur(b.remaining)}</strong>`; budgetBox.style.display = 'block'; }
+    function selectStaff(btn) { setStaffSelection(btn.dataset.staff); }
     function openInGoogleMaps() { const c = clients.find(x => x.name === document.getElementById('entryClient').value), dest = (currentEvent && currentEvent.location) || (c && c.address) || ''; if (dest) window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(cfg.homeAddr || '')}&destination=${encodeURIComponent(dest)}&travelmode=driving`, '_blank', 'noopener'); }
 
-    async function saveEntry() {
-      if (isSavingEntry) return; isSavingEntry = true; const btn = document.getElementById('btnSaveEntry'); if (btn) btn.disabled = true;
-      const netMin = parseNum(document.getElementById('entryNetMinutes').value, 0), pauseMin = parseNum(document.getElementById('entryPauseMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50), sig = sigPad.getUrl();
-      const entry = { id: currentEntryId || ('e_' + Date.now()), calendarEventId: currentEvent ? currentEvent.id : '', date: document.getElementById('entryDate').value || todayDate(), startTime: document.getElementById('entryStart').value, endTime: document.getElementById('entryEnd').value, durationMinutes: netMin, pauseMinutes: pauseMin, hoursDecimal: Number((netMin/60).toFixed(2)), totalAmount: Number(((netMin/60)*rate).toFixed(2)), clientName: document.getElementById('entryClient').value, staff: activeStaff, tandem: activeStaff.includes('Tandem'), serviceType: document.getElementById('entryService').value.trim(), notes: document.getElementById('entryNotes').value.trim(), hourlyRate: rate, billingStatus: sig ? 'Geprüft' : 'Entwurf', signerName: sig ? (document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value) : '', signedAt: sig ? new Date().toISOString() : '', signatureDataUrl: sig };
-      const idx = entries.findIndex(x => x.id === entry.id); if (idx >= 0) entries[idx] = entry; else entries.unshift(entry); saveJson(KEYS.entries, entries);
-      if (currentEvent) archiveEventInStore(currentEvent, 'gespeichert');
-      timerRunning = false; clearInterval(clockInterval); persistActiveShiftState(); sigPad.clear(); syncDoneUiForCurrentEvent(); renderCalendarEvents(); renderBudgetPlanner(); renderWorkShiftUI();
-      const payload = { action: 'syncEntry', entry, syncToCalendar: false };
-      try { const res = await postGas(payload); if (res && res.signatureUrl) { entry.signatureUrl = res.signatureUrl; saveJson(KEYS.entries, entries); } setCloudUi(true, 'Cloud OK'); showNotice('entryMsg', '✅ Einsatz gespeichert & ins Archiv verschoben.', false); }
-      catch (e) { enqueueAction(payload); setCloudUi(false, 'Offline'); showNotice('entryMsg', '⚠️ Offline gespeichert – wird automatisch nachgesendet.', true); }
-      finally { isSavingEntry = false; if (btn) btn.disabled = false; }
-    }
+    async function saveEntry() { if (isSavingEntry) return; isSavingEntry = true; const btn = document.getElementById('btnSaveEntry'); if (btn) btn.disabled = true; const netMin = parseNum(document.getElementById('entryNetMinutes').value, 0), pauseMin = parseNum(document.getElementById('entryPauseMinutes').value, 0), rate = parseNum(document.getElementById('entryRate').value, 35.50), sig = sigPad.getUrl(); const entry = { id: currentEntryId || ('e_' + Date.now()), calendarEventId: currentEvent ? currentEvent.id : '', date: document.getElementById('entryDate').value || todayDate(), startTime: document.getElementById('entryStart').value, endTime: document.getElementById('entryEnd').value, durationMinutes: netMin, pauseMinutes: pauseMin, hoursDecimal: Number((netMin/60).toFixed(2)), totalAmount: Number(((netMin/60)*rate).toFixed(2)), clientName: document.getElementById('entryClient').value, staff: activeStaff, tandem: activeStaff.includes('Tandem'), serviceType: document.getElementById('entryService').value.trim(), notes: document.getElementById('entryNotes').value.trim(), hourlyRate: rate, billingStatus: sig ? 'Geprüft' : 'Entwurf', signerName: sig ? (document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value) : '', signedAt: sig ? new Date().toISOString() : '', signatureDataUrl: sig }; const idx = entries.findIndex(x => x.id === entry.id); if (idx >= 0) entries[idx] = entry; else entries.unshift(entry); saveJson(KEYS.entries, entries); if (currentEvent) archiveEventInStore(currentEvent); timerRunning = false; clearInterval(clockInterval); persistActiveShiftState(); sigPad.clear(); renderCalendarEvents(); renderBudgetPlanner(); renderWorkShiftUI(); const payload = { action: 'syncEntry', entry, syncToCalendar: false }; try { const res = await postGas(payload); if (res && res.signatureUrl) { entry.signatureUrl = res.signatureUrl; saveJson(KEYS.entries, entries); } setCloudUi(true, 'Cloud OK'); showNotice('entryMsg', '✅ Gespeichert.', false); } catch (_) { enqueueAction(payload); setCloudUi(false, 'Offline'); showNotice('entryMsg', '⚠️ Offline gespeichert.', true); } finally { isSavingEntry = false; if (btn) btn.disabled = false; } }
 
-    function openNewClientForm() { editingClientIndex = -1; document.getElementById('clientFormHeading').textContent = 'Neuen Kunden anlegen'; document.getElementById('btnSaveClient').textContent = '💾 Kunde speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'none'; ['newClientName','newClientAddr','newClientPhone','newClientRelative','newClientRelativeRelation','newClientRelativePhone','newClientRelativeEmail','newClientGuardianName','newClientGuardianPhone','newClientGuardianEmail','newClientGuardianScope','newClientAccessNote','newClientInsurance','newClientInsNr','newClientKeyNumber','newClientNotes'].forEach(id => document.getElementById(id).value = ''); document.getElementById('newClientEmergencyPriority').value = 'Betreuer zuerst'; document.getElementById('newClientKeyStatus').value = 'Im Büro'; document.getElementById('newClientPG').value = '2'; document.getElementById('newClientRate').value = parseNum(cfg.defaultHourlyRate, 35.50); document.getElementById('newClientCarryover').value = document.getElementById('newClientConversion').value = 0; document.getElementById('newClientForm').style.display = 'block'; }
-    function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = 'Kunde bearbeiten: ' + c.name; document.getElementById('btnSaveClient').textContent = '💾 Änderungen speichern & syncen'; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientRelative').value = c.relativeContact || ''; document.getElementById('newClientRelativeRelation').value = c.relativeRelation || ''; document.getElementById('newClientRelativePhone').value = c.relativePhone || ''; document.getElementById('newClientRelativeEmail').value = c.relativeEmail || ''; document.getElementById('newClientGuardianName').value = c.guardianName || ''; document.getElementById('newClientGuardianPhone').value = c.guardianPhone || ''; document.getElementById('newClientGuardianEmail').value = c.guardianEmail || ''; document.getElementById('newClientGuardianScope').value = c.guardianScope || ''; document.getElementById('newClientEmergencyPriority').value = c.emergencyPriority || 'Betreuer zuerst'; document.getElementById('newClientAccessNote').value = c.accessNote || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientKeyNumber').value = c.keyNumber || ''; document.getElementById('newClientKeyStatus').value = c.keyStatus || 'Im Büro'; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; const form = document.getElementById('newClientForm'); form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    function openNewClientForm() { editingClientIndex = -1; document.getElementById('clientFormHeading').textContent = 'Neu'; document.getElementById('btnDeleteClient').style.display = 'none'; ['newClientName','newClientAddr','newClientPhone','newClientRelative','newClientRelativeRelation','newClientRelativePhone','newClientRelativeEmail','newClientGuardianName','newClientGuardianPhone','newClientGuardianEmail','newClientGuardianScope','newClientAccessNote','newClientInsurance','newClientInsNr','newClientKeyNumber','newClientNotes'].forEach(id => document.getElementById(id).value = ''); document.getElementById('newClientEmergencyPriority').value = 'Betreuer zuerst'; document.getElementById('newClientKeyStatus').value = 'Im Büro'; document.getElementById('newClientPG').value = '2'; document.getElementById('newClientRate').value = parseNum(cfg.defaultHourlyRate, 35.50); document.getElementById('newClientCarryover').value = document.getElementById('newClientConversion').value = 0; document.getElementById('newClientForm').style.display = 'block'; }
+    function editClientByIndex(idx) { const c = clients[idx]; if (!c) return; editingClientIndex = idx; if (!c.id) c.id = 'c_' + (idx + 1) + '_' + Date.now(); document.getElementById('clientFormHeading').textContent = c.name; document.getElementById('btnDeleteClient').style.display = 'inline-flex'; document.getElementById('newClientName').value = c.name || ''; document.getElementById('newClientPG').value = String(parseNum(c.careGrade, 0)); document.getElementById('newClientAddr').value = c.address || ''; document.getElementById('newClientPhone').value = c.phone || ''; document.getElementById('newClientRelative').value = c.relativeContact || ''; document.getElementById('newClientRelativeRelation').value = c.relativeRelation || ''; document.getElementById('newClientRelativePhone').value = c.relativePhone || ''; document.getElementById('newClientRelativeEmail').value = c.relativeEmail || ''; document.getElementById('newClientGuardianName').value = c.guardianName || ''; document.getElementById('newClientGuardianPhone').value = c.guardianPhone || ''; document.getElementById('newClientGuardianEmail').value = c.guardianEmail || ''; document.getElementById('newClientGuardianScope').value = c.guardianScope || ''; document.getElementById('newClientEmergencyPriority').value = c.emergencyPriority || 'Betreuer zuerst'; document.getElementById('newClientAccessNote').value = c.accessNote || ''; document.getElementById('newClientInsurance').value = c.insuranceName || ''; document.getElementById('newClientInsNr').value = c.insuranceNumber || ''; document.getElementById('newClientKeyNumber').value = c.keyNumber || ''; document.getElementById('newClientKeyStatus').value = c.keyStatus || 'Im Büro'; document.getElementById('newClientRate').value = parseNum(c.hourlyRate, 35.50); document.getElementById('newClientCarryover').value = parseNum(c.carryoverBudget, 0); document.getElementById('newClientConversion').value = parseNum(c.customConversionAmount, 0); document.getElementById('newClientNotes').value = c.notes || ''; document.getElementById('newClientForm').style.display = 'block'; }
     function closeClientForm() { editingClientIndex = -1; document.getElementById('newClientForm').style.display = 'none'; }
-    async function deleteEditingClient() { if (editingClientIndex < 0) return; const target = clients[editingClientIndex]; if (!target || !confirm(`„${target.name}“ wirklich aus App & Tab „Kunden“ entfernen?`)) return; clients.splice(editingClientIndex, 1); saveJson(KEYS.clients, clients); closeClientForm(); renderClients(); const payload = { action: 'deleteClient', client: { id: target.id, name: target.name } }; try { await postGas(payload); } catch (_) { enqueueAction(payload); } }
-    async function saveClientForm() { if (isSavingClient) return; const name = document.getElementById('newClientName').value.trim(); if (!name) return; isSavingClient = true; const btn = document.getElementById('btnSaveClient'); if (btn) btn.disabled = true; await verifyClientAddress(true); const ex = editingClientIndex >= 0 ? clients[editingClientIndex] : null, newKey = document.getElementById('newClientKeyNumber').value.trim(), keyChanged = !ex || String(ex.keyNumber || '').trim() !== newKey; const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), relativeContact: document.getElementById('newClientRelative').value.trim(), relativeRelation: document.getElementById('newClientRelativeRelation').value.trim(), relativePhone: document.getElementById('newClientRelativePhone').value.trim(), relativeEmail: document.getElementById('newClientRelativeEmail').value.trim(), guardianName: document.getElementById('newClientGuardianName').value.trim(), guardianPhone: document.getElementById('newClientGuardianPhone').value.trim(), guardianEmail: document.getElementById('newClientGuardianEmail').value.trim(), guardianScope: document.getElementById('newClientGuardianScope').value.trim(), emergencyPriority: document.getElementById('newClientEmergencyPriority').value || 'Betreuer zuerst', accessNote: document.getElementById('newClientAccessNote').value.trim(), active: 'Ja', insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: newKey, keyStatus: document.getElementById('newClientKeyStatus').value || 'Im Büro', keyUpdatedAt: keyChanged ? todayDate() : (ex.keyUpdatedAt || todayDate()), keyUpdatedBy: activeStaff, hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' }; if (ex) clients[editingClientIndex] = client; else clients.unshift(client); saveJson(KEYS.clients, clients); renderClients(); const payload = { action: 'syncClient', client }; try { const data = await postGas(payload); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } setCloudUi(true, 'Cloud OK'); closeClientForm(); showNotice('clientMsg', `✅ „${client.name}“ gespeichert & synchronisiert.`, false); } catch (e) { enqueueAction(payload); setCloudUi(false, 'Offline'); closeClientForm(); showNotice('clientMsg', `⚠️ „${client.name}“ offline gespeichert – wird automatisch nachgesendet.`, true); } finally { isSavingClient = false; if (btn) btn.disabled = false; } }
-    function renderClients() { ['entryClient', 'docClient'].forEach(id => { const sel = document.getElementById(id), prev = sel.value; sel.innerHTML = '<option value="">– Kunde wählen –</option>'; clients.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name; sel.appendChild(o); }); if (prev) sel.value = prev; }); const q = String((document.getElementById('clientSearch') && document.getElementById('clientSearch').value) || '').trim().toLowerCase(); const filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.address, c.guardianName, c.relativeContact, c.relativeRelation].some(v => String(v || '').toLowerCase().includes(q))); document.getElementById('clientsList').innerHTML = filtered.map(c => { const idx = clients.indexOf(c); const relLabel = formatContactLabel(c.relativeContact, c.relativeRelation, 'Angehörige'); return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div></div><div class="client-meta">${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}${c.guardianName ? '<br>Betreuer: <strong>' + escapeHtml(c.guardianName) + '</strong>' + (c.guardianPhone ? ' (' + escapeHtml(c.guardianPhone) + ')' : '') + (c.guardianEmail ? ' · ' + escapeHtml(c.guardianEmail) : '') + (c.guardianScope ? ' · ' + escapeHtml(c.guardianScope) : '') : ''}${c.relativeContact ? '<br>Angehörige: ' + escapeHtml(relLabel) + (c.relativePhone ? ' (' + escapeHtml(c.relativePhone) + ')' : '') + (c.relativeEmail ? ' · ' + escapeHtml(c.relativeEmail) : '') : ''}<br>Kasse: <strong>${escapeHtml(c.insuranceName || '–')}</strong> · Satz: <strong>${fmtEur(c.hourlyRate || 35.50)}/Std.</strong></div><div class="client-actions">${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞 Anrufen</a>` : ''}${c.guardianPhone ? `<a class="btn-mini" href="${formatTelHref(c.guardianPhone)}">⚖️ ${escapeHtml(formatContactLabel(c.guardianName, '', 'Betreuer'))}</a>` : ''}${c.relativePhone ? `<a class="btn-mini" href="${formatTelHref(c.relativePhone)}">👨‍👩‍👧 ${escapeHtml(relLabel)}</a>` : ''}<button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️ Bearbeiten</button></div></div>`; }).join('') || '<p class="client-meta">Keine passenden Kunden.</p>'; renderBudgetPlanner(); }
+    async function deleteEditingClient() { if (editingClientIndex < 0) return; const target = clients[editingClientIndex]; if (!target || !confirm(`„${target.name}“ löschen?`)) return; clients.splice(editingClientIndex, 1); saveJson(KEYS.clients, clients); closeClientForm(); renderClients(); const payload = { action: 'deleteClient', client: { id: target.id, name: target.name } }; try { await postGas(payload); } catch (_) { enqueueAction(payload); } }
+    async function saveClientForm() { if (isSavingClient) return; const name = document.getElementById('newClientName').value.trim(); if (!name) return; isSavingClient = true; const btn = document.getElementById('btnSaveClient'); if (btn) btn.disabled = true; await verifyClientAddress(true); const ex = editingClientIndex >= 0 ? clients[editingClientIndex] : null, newKey = document.getElementById('newClientKeyNumber').value.trim(), keyChanged = !ex || String(ex.keyNumber || '').trim() !== newKey; const client = { id: ex ? (ex.id || ('c_' + Date.now())) : ('c_' + Date.now()), name, careGrade: parseNum(document.getElementById('newClientPG').value, 0), address: document.getElementById('newClientAddr').value.trim(), phone: document.getElementById('newClientPhone').value.trim(), relativeContact: document.getElementById('newClientRelative').value.trim(), relativeRelation: document.getElementById('newClientRelativeRelation').value.trim(), relativePhone: document.getElementById('newClientRelativePhone').value.trim(), relativeEmail: document.getElementById('newClientRelativeEmail').value.trim(), guardianName: document.getElementById('newClientGuardianName').value.trim(), guardianPhone: document.getElementById('newClientGuardianPhone').value.trim(), guardianEmail: document.getElementById('newClientGuardianEmail').value.trim(), guardianScope: document.getElementById('newClientGuardianScope').value.trim(), emergencyPriority: document.getElementById('newClientEmergencyPriority').value || 'Betreuer zuerst', accessNote: document.getElementById('newClientAccessNote').value.trim(), active: 'Ja', insuranceName: document.getElementById('newClientInsurance').value.trim(), insuranceNumber: document.getElementById('newClientInsNr').value.trim(), keyNumber: newKey, keyStatus: document.getElementById('newClientKeyStatus').value || 'Im Büro', keyUpdatedAt: keyChanged ? todayDate() : (ex.keyUpdatedAt || todayDate()), keyUpdatedBy: activeStaff, hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50), carryoverBudget: parseNum(document.getElementById('newClientCarryover').value, 0), customConversionAmount: parseNum(document.getElementById('newClientConversion').value, 0), notes: document.getElementById('newClientNotes').value.trim(), googleContactResourceName: ex ? (ex.googleContactResourceName || '') : '' }; if (ex) clients[editingClientIndex] = client; else clients.unshift(client); saveJson(KEYS.clients, clients); renderClients(); const payload = { action: 'syncClient', client }; try { const data = await postGas(payload); if (data.googleContactResourceName) { client.googleContactResourceName = data.googleContactResourceName; saveJson(KEYS.clients, clients); } setCloudUi(true, 'Cloud OK'); closeClientForm(); showNotice('clientMsg', '✅ Gespeichert.', false); } catch (_) { enqueueAction(payload); setCloudUi(false, 'Offline'); closeClientForm(); showNotice('clientMsg', '⚠️ Offline gespeichert.', true); } finally { isSavingClient = false; if (btn) btn.disabled = false; } }
+    function renderClients() { ['entryClient', 'docClient'].forEach(id => { const sel = document.getElementById(id), prev = sel.value; sel.innerHTML = '<option value="">– wählen –</option>'; clients.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name; sel.appendChild(o); }); if (prev) sel.value = prev; }); const q = String((document.getElementById('clientSearch') && document.getElementById('clientSearch').value) || '').trim().toLowerCase(), filtered = clients.filter(c => !q || [c.name, c.insuranceName, c.keyNumber, c.address, c.guardianName, c.relativeContact, c.relativeRelation].some(v => String(v || '').toLowerCase().includes(q))); document.getElementById('clientsList').innerHTML = filtered.map(c => { const idx = clients.indexOf(c); return `<div class="client-card"><div class="client-top"><span class="client-name">${escapeHtml(c.name)}</span><div class="client-badges">${renderKeyBadgeHtml(c.keyNumber, c.keyStatus)}${c.careGrade ? `<span class="pg-badge">PG ${escapeHtml(String(c.careGrade))}</span>` : ''}</div></div><div class="client-meta">${escapeHtml(c.address || '')}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}<br>${escapeHtml(c.insuranceName || '–')} · ${fmtEur(c.hourlyRate || 35.50)}/Std.</div><div class="client-actions">${c.phone ? `<a class="btn-mini" href="${formatTelHref(c.phone)}">📞</a>` : ''}<button type="button" class="btn-mini js-edit-client" data-client-idx="${idx}">✏️</button></div></div>`; }).join('') || '<p class="client-meta">–</p>'; renderBudgetPlanner(); }
     document.getElementById('clientsList').addEventListener('click', e => { const btn = e.target.closest('.js-edit-client'); if (!btn) return; e.preventDefault(); editClientByIndex(Number(btn.dataset.clientIdx)); });
     document.getElementById('btnOpenNewClient').addEventListener('click', openNewClientForm); document.getElementById('btnCancelClient').addEventListener('click', closeClientForm);
     function switchTab(t) { document.getElementById('shiftDetailOverlay').classList.remove('open'); document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); document.getElementById('tab-' + t).classList.add('active'); document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active'); if (t === 'kasse') renderBudgetPlanner(); if (t === 'vertraege') { requestAnimationFrame(docSigPad.resize); applyDocTemplate(); } }
     function showNotice(id, txt, warn) { const el = document.getElementById(id); el.className = warn ? 'warn-banner' : 'ok-banner'; el.textContent = txt; el.style.display = 'block'; }
 
     async function connectAndSync() {
-      cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim(); cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen'; cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim(); saveJson(KEYS.cfg, cfg); if (!cfg.gasUrl) return;
-      if (!navigator.onLine) { setCloudUi(false, 'Offline'); showNotice('syncMsg', '⚠️ Offline – Synchronisierung erst mit Internetverbindung möglich.', true); return; }
+      cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim(); cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen'; cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim(); saveJson(KEYS.cfg, cfg); if (!cfg.gasUrl || !navigator.onLine) return;
       try {
-        const res = await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);
-        const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler');
+        const res = await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`), data = await res.json(); if (!data.ok) throw new Error(data.error || 'Sync-Fehler');
         if (data.settings && data.settings.entlastungsbetrag) cfg.entlastungsbetrag = parseNum(data.settings.entlastungsbetrag, 131);
-        if (Array.isArray(data.clients) && data.clients.length) { const prevMap = new Map(clients.map(c => [String(c.name || '').trim().toLowerCase(), c])); clients = data.clients.map((c, i) => { const prev = prevMap.get(String(c.name || '').trim().toLowerCase()) || {}; return Object.assign({}, prev, c, { id: c.id || ('c_remote_' + i), keyNumber: c.keyNumber || prev.keyNumber || '', keyStatus: c.keyStatus || prev.keyStatus || '' }); }); saveJson(KEYS.clients, clients); }
+        if (Array.isArray(data.clients) && data.clients.length) { const prevMap = new Map(clients.map(c => [String(c.name || '').trim().toLowerCase(), c])); clients = data.clients.map((c, i) => Object.assign({}, prevMap.get(String(c.name || '').trim().toLowerCase()) || {}, c, { id: c.id || ('c_remote_' + i) })); saveJson(KEYS.clients, clients); }
         if (Array.isArray(data.entries)) { const prevSigMap = new Map(entries.filter(e => e.signatureDataUrl).map(e => [String(e.id || ''), e.signatureDataUrl])); entries = data.entries.map(e => (!e.signatureDataUrl && prevSigMap.has(String(e.id || ''))) ? Object.assign({}, e, { signatureDataUrl: prevSigMap.get(String(e.id || '')) }) : e); saveJson(KEYS.entries, entries); }
         renderClients();
         if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; syncArchiveFromEntries(); renderCalendarEvents(); }
         setCloudUi(true, 'Cloud OK'); await flushQueue(false);
-        showNotice('syncMsg', `✅ Synchronisiert (${clients.length} Kunden, ${entries.length} Einsätze, ${calendarEvents.length} Termine).`, false);
+        showNotice('syncMsg', `✅ ${clients.length} Kunden · ${entries.length} Einsätze · ${calendarEvents.length} Termine`, false);
       } catch (e) { setCloudUi(false, 'Offline'); showNotice('syncMsg', `⚠️ ${e.message}`, true); }
     }
 
     window.addEventListener('online', () => { setCloudUi(false, 'Verbinde…'); flushQueue(false); });
     window.addEventListener('offline', () => setCloudUi(false, 'Offline'));
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    updateCalendarBadge(); updateQueueBadge(); setCloudUi(false, navigator.onLine ? 'Lokal' : 'Offline');
+    cleanupOldArchiveData(); updateCalendarBadge(); updateQueueBadge(); setCloudUi(false, navigator.onLine ? 'Lokal' : 'Offline');
     document.getElementById('budgetMonth').value = currentMonth(); document.getElementById('docDate').value = todayDate();
     document.getElementById('cfgGasUrl').value = cfg.gasUrl || ''; document.getElementById('cfgToken').value = cfg.token || 'PHILINA-2027-Uelzen'; document.getElementById('cfgHomeAddr').value = cfg.homeAddr || '';
     renderClients(); renderCalendarEvents(); applyDocTemplate(); restoreWorkShiftIfAny(); restoreActiveShiftIfAny(); renderActiveShiftBanner();
