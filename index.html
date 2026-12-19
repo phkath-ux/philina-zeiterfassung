@@ -53,14 +53,14 @@
     .sig-box { margin-top:12px; border:1.5px dashed #cbb2d5; border-radius:14px; padding:12px; background:#fcfafd; }
     .sig-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
     .sig-canvas-wrap { border:1px solid #d8c6de; border-radius:10px; background:#fff; overflow:hidden; touch-action:none; }
-    canvas { display:block; width:100%; height:130px; touch-action:none; }
+    canvas { display:block; width:100%; height:120px; touch-action:none; }
     .warn-banner { background:var(--rose-soft); border:1px solid var(--rose-border); color:var(--rose-text); border-radius:12px; padding:10px 12px; font-size:.84rem; margin-top:10px; }
     .ok-banner { background:#e8f8ef; border:1px solid #a9dfbf; color:#145a32; border-radius:12px; padding:10px 12px; font-size:.84rem; margin-top:10px; }
     .timer-box { background:#2b0d2c; color:#fff; border-radius:14px; padding:14px; margin-top:12px; }
     .detail-overlay { position:fixed; inset:0; background:var(--bg); z-index:60; overflow-y:auto; display:none; padding-bottom:36px; } .detail-overlay.open { display:block; }
     .detail-header { background:linear-gradient(135deg,#641b65 0%,#481049 100%); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:10; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; } .modal-backdrop.open { display:flex; }
-    .modal-card { width:100%; max-width:500px; max-height:88vh; overflow-y:auto; background:#fff; border-radius:18px; padding:18px; }
+    .modal-card { width:100%; max-width:540px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:18px; padding:18px; }
     .lock-overlay { position:fixed; inset:0; background:linear-gradient(160deg,#481049 0%,#240825 100%); z-index:120; display:flex; align-items:center; justify-content:center; padding:18px; }
     .lock-card { width:100%; max-width:420px; background:#fff; border-radius:22px; padding:22px; }
     .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px; z-index:40; }
@@ -68,7 +68,8 @@
     .print-sheet { display:none; }
     @media print { body.print-single-client > :not(.print-sheet) { display:none !important; } body.print-single-client .print-sheet { display:block !important; padding:24px; } }
     .print-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:.86rem; } .print-table th, .print-table td { border:1px solid #cbd5e1; padding:7px; text-align:left; vertical-align:top; }
-    .print-sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:32px; } .print-sig-line { border-top:1px solid #333; padding-top:6px; font-size:.82rem; }
+    .print-sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:28px; } .print-sig-line { border-top:1px solid #333; padding-top:6px; font-size:.82rem; }
+    .print-sig-img { max-height:48px; max-width:170px; display:block; margin-bottom:4px; object-fit:contain; }
   </style>
 </head>
 <body>
@@ -104,7 +105,41 @@
     </div>
   </div>
 
-  <!-- Flexible Mehrstopp-Erfassung (Einkauf / Arzt / Apotheke – z. B. Lidl -> Rewe -> Kunde) -->
+  <!-- Auswahlfenster: Wer unterschreibt den Leistungsnachweis? -->
+  <div id="statementSigModal" class="modal-backdrop" style="z-index:240;">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">✍️ Unterschriften für Leistungsnachweis</h3>
+        <button type="button" class="btn-mini" onclick="closeStatementSigModal()">✖</button>
+      </div>
+      <div style="font-size:.82rem;color:var(--muted);">Wähle aus, wer von der GbR vor Ort unterschreibt (App-Signatur, kein QES).</div>
+      <div class="chip-row" id="stmtGbrModeChips">
+        <button type="button" class="staff-chip active" data-mode="Philipp" onclick="setStmtGbrMode('Philipp')">👨 Philipp</button>
+        <button type="button" class="staff-chip" data-mode="Zhaki" onclick="setStmtGbrMode('Zhaki')">👩 Zhaki</button>
+        <button type="button" class="staff-chip" data-mode="Tandem" onclick="setStmtGbrMode('Tandem')">🤝 Tandem (beide)</button>
+      </div>
+      <div id="stmtGbrPhilippBox" class="sig-box">
+        <div class="sig-header"><label style="margin:0;">Philipp Kath (GbR)</label><button type="button" class="btn-mini" onclick="stmtSigPhilipp.clear()">🗑️</button></div>
+        <div class="sig-canvas-wrap"><canvas id="stmtSigPhilippCanvas"></canvas></div>
+      </div>
+      <div id="stmtGbrZhakiBox" class="sig-box" style="display:none;">
+        <div class="sig-header"><label style="margin:0;">Zhaklina Pavlovska-Mitreva (GbR)</label><button type="button" class="btn-mini" onclick="stmtSigZhaki.clear()">🗑️</button></div>
+        <div class="sig-canvas-wrap"><canvas id="stmtSigZhakiCanvas"></canvas></div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-header">
+          <input id="stmtClientSignerName" placeholder="Kunde / Betreuer (Name)" style="max-width:300px;" />
+          <button type="button" class="btn-mini" onclick="stmtSigClient.clear()">🗑️</button>
+        </div>
+        <div class="sig-canvas-wrap"><canvas id="stmtSigClientCanvas"></canvas></div>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn-outline" onclick="printStatementWithModalSigs(false)">🖨️ Ohne neue Signatur drucken</button>
+        <button type="button" class="btn-primary" style="flex:1;" onclick="printStatementWithModalSigs(true)">🖨️ Mit Unterschriften drucken</button>
+      </div>
+    </div>
+  </div>
+
   <div id="shoppingStopModal" class="modal-backdrop" style="z-index:220;">
     <div class="modal-card">
       <div class="card-header"><h3 class="card-title">🛒 Fahrtwege / Stopps hinzufügen</h3><button type="button" class="btn-mini" onclick="closeShoppingStopModal()">✖</button></div>
@@ -118,10 +153,7 @@
             <option value="Behoerde">🏛️ Behörde</option>
           </select>
         </div>
-        <div>
-          <label for="stopPlaceInput">Ort / Markt (z. B. Lidl Uelzen)</label>
-          <input type="text" id="stopPlaceInput" placeholder="z. B. Lidl Uelzen" />
-        </div>
+        <div><label for="stopPlaceInput">Ort / Markt (z. B. Lidl Uelzen)</label><input type="text" id="stopPlaceInput" placeholder="z. B. Lidl Uelzen" /></div>
       </div>
       <div class="row-2">
         <button type="button" class="btn-outline" onclick="addStopToChain()">➕ Stopp zur Kette</button>
@@ -272,6 +304,7 @@
     </div>
     <div class="container">
       <div class="card">
+        <div id="remoteLockBanner" class="warn-banner" style="display:none;"></div>
         <div class="row-2" style="margin-top:0;">
           <button type="button" class="btn-outline" onclick="openRouteFromEntry()">🗺️ Route starten</button>
           <button type="button" class="btn-outline" onclick="openShoppingStopModal()">🛒 Stopps / Einkauf</button>
@@ -350,7 +383,7 @@
     const KEYS = { cfg:'philina_v2_cfg', clients:'philina_v2_clients', entries:'philina_v2_entries', trips:'philina_v2_trips', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
     let cfg = loadJson(KEYS.cfg, { gasUrl:'', token:'PHILINA-2027-Uelzen', homeAddr:'Wilhelm-Busch-Straße 23, 29525 Uelzen', kmPauschale:0.30, defaultHourlyRate:35.50, entlastungsbetrag:131 });
     let clients = loadJson(KEYS.clients, []), entries = loadJson(KEYS.entries, []), trips = loadJson(KEYS.trips, []), doneEventIds = loadJson(KEYS.doneIds, []), pendingQueue = loadJson(KEYS.queue, []);
-    let calendarEvents = [], currentFilter = 'Alle', currentEvent = null, currentEntryId = null, activeStaff = 'Philipp Kath', gbrSignerMode = 'Philipp', pendingAckIds = [];
+    let calendarEvents = [], currentFilter = 'Alle', currentEvent = null, currentEntryId = null, activeStaff = 'Philipp Kath', gbrSignerMode = 'Philipp', stmtGbrMode = 'Philipp', stmtClientIndex = -1, pendingAckIds = [];
     let currentStopsChain = [], lastCalculatedRoute = null;
     let timerRunning = false, timerPaused = false, timerStartMs = null, pauseStartMs = null, pausedTotalMs = 0, clockInterval = null;
     let workRunning = false, workPaused = false, workCategory = 'Büro / Verwaltung', workStartMs = null, workPauseStartMs = null, workPausedTotalMs = 0, workId = null, workInterval = null;
@@ -373,7 +406,7 @@
     function setupCanvas(id) {
       const c = document.getElementById(id), ctx = c.getContext('2d');
       let drawing = false, hasSig = false;
-      function resize() { const r = c.getBoundingClientRect(); if (!r.width) return; const ratio = window.devicePixelRatio || 1, snap = hasSig ? c.toDataURL('image/png') : null; c.width = Math.round(r.width*ratio); c.height = Math.round(130*ratio); ctx.setTransform(ratio,0,0,ratio,0,0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.strokeStyle = '#1f1122'; if (snap) { const img = new Image(); img.onload = () => ctx.drawImage(img,0,0,r.width,130); img.src = snap; } }
+      function resize() { const r = c.getBoundingClientRect(); if (!r.width) return; const ratio = window.devicePixelRatio || 1, snap = hasSig ? c.toDataURL('image/png') : null; c.width = Math.round(r.width*ratio); c.height = Math.round(120*ratio); ctx.setTransform(ratio,0,0,ratio,0,0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.strokeStyle = '#1f1122'; if (snap) { const img = new Image(); img.onload = () => ctx.drawImage(img,0,0,r.width,120); img.src = snap; } }
       function pt(e) { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
       c.addEventListener('pointerdown', e => { e.preventDefault(); c.setPointerCapture(e.pointerId); drawing = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
       c.addEventListener('pointermove', e => { if (!drawing) return; e.preventDefault(); const p = pt(e); ctx.lineTo(p.x,p.y); ctx.stroke(); hasSig = true; });
@@ -382,6 +415,7 @@
       return { resize, clear: () => { ctx.clearRect(0,0,c.width,c.height); hasSig = false; }, getUrl: () => hasSig ? c.toDataURL('image/png') : '' };
     }
     const sigPad = setupCanvas('signatureCanvas'), docSigPad = setupCanvas('docSignatureCanvas'), gbrSigPhilipp = setupCanvas('gbrSigPhilippCanvas'), gbrSigZhaki = setupCanvas('gbrSigZhakiCanvas');
+    const stmtSigPhilipp = setupCanvas('stmtSigPhilippCanvas'), stmtSigZhaki = setupCanvas('stmtSigZhakiCanvas'), stmtSigClient = setupCanvas('stmtSigClientCanvas');
 
     function setGbrSignerMode(mode) {
       gbrSignerMode = mode || 'Philipp';
@@ -393,120 +427,61 @@
       requestAnimationFrame(() => { if (showP) gbrSigPhilipp.resize(); if (showZ) gbrSigZhaki.resize(); });
     }
 
-    function updateTravelFeePreview() {
-      const km = parseNum(document.getElementById('entryDistanceKm').value, 0);
-      const rate = parseNum(cfg.kmPauschale, 0.30);
-      document.getElementById('entryTravelFee').value = (km * rate).toFixed(2);
+    function setStmtGbrMode(mode) {
+      stmtGbrMode = mode || 'Philipp';
+      document.querySelectorAll('#stmtGbrModeChips .staff-chip').forEach(b => b.classList.toggle('active', b.dataset.mode === stmtGbrMode));
+      const showP = stmtGbrMode === 'Philipp' || stmtGbrMode === 'Tandem';
+      const showZ = stmtGbrMode === 'Zhaki' || stmtGbrMode === 'Tandem';
+      document.getElementById('stmtGbrPhilippBox').style.display = showP ? 'block' : 'none';
+      document.getElementById('stmtGbrZhakiBox').style.display = showZ ? 'block' : 'none';
+      requestAnimationFrame(() => { if (showP) stmtSigPhilipp.resize(); if (showZ) stmtSigZhaki.resize(); stmtSigClient.resize(); });
     }
 
-    function getLastDestinationAddress() {
-      const lastEntry = (entries || []).find(e => String(e.endAddress || '').trim());
-      if (lastEntry) return String(lastEntry.endAddress).trim();
-      const lastTrip = (trips || []).find(t => String(t.endAddress || '').trim());
-      if (lastTrip) return String(lastTrip.endAddress).trim();
-      return cfg.homeAddr || 'Wilhelm-Busch-Straße 23, 29525 Uelzen';
+    function openStatementSigModal(clientIdx) {
+      const c = clients[clientIdx]; if (!c) return;
+      stmtClientIndex = clientIdx;
+      document.getElementById('stmtClientSignerName').value = c.guardianName || c.relativeContact || c.name || '';
+      stmtSigPhilipp.clear(); stmtSigZhaki.clear(); stmtSigClient.clear();
+      const defaultMode = activeStaff.includes('Tandem') ? 'Tandem' : (activeStaff.includes('Zhaki') ? 'Zhaki' : 'Philipp');
+      setStmtGbrMode(defaultMode);
+      document.getElementById('statementSigModal').classList.add('open');
+    }
+    function closeStatementSigModal() { document.getElementById('statementSigModal').classList.remove('open'); }
+
+    function printStatementWithModalSigs(useModalSigs) {
+      const c = clients[stmtClientIndex]; if (!c) return;
+      const m = document.getElementById('budgetMonth').value || currentMonth();
+      const b = calcClientBudget(c, m);
+      const lastEntry = b.list.find(e => e.signatureDataUrl || e.signatureUrl || e.gbrSignaturePhilippDataUrl || e.gbrSignatureZhakiDataUrl) || {};
+      const pSig = useModalSigs && (stmtGbrMode === 'Philipp' || stmtGbrMode === 'Tandem') ? stmtSigPhilipp.getUrl() : (lastEntry.gbrSignaturePhilippDataUrl || '');
+      const zSig = useModalSigs && (stmtGbrMode === 'Zhaki' || stmtGbrMode === 'Tandem') ? stmtSigZhaki.getUrl() : (lastEntry.gbrSignatureZhakiDataUrl || '');
+      const cSig = useModalSigs ? stmtSigClient.getUrl() : (lastEntry.signatureDataUrl || '');
+      const cSigner = document.getElementById('stmtClientSignerName').value.trim() || 'Kunde / Betreuer';
+      const gbrLabel = stmtGbrMode === 'Tandem' ? 'Philipp Kath & Zhaklina Pavlovska-Mitreva (GbR)' : (stmtGbrMode === 'Zhaki' ? 'Zhaklina Pavlovska-Mitreva (GbR)' : 'Philipp Kath (GbR)');
+      const gbrImgs = [
+        pSig ? `<img class="print-sig-img" src="${pSig}" alt="Philipp" />` : '',
+        zSig ? `<img class="print-sig-img" src="${zSig}" alt="Zhaki" />` : ''
+      ].filter(Boolean).join('');
+
+      const rows = b.list.map(e => `<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.serviceType||'Einsatz')}${e.stopsSummary?`<br><small>🛒 ${escapeHtml(e.stopsSummary)}</small>`:''}</td><td>${escapeHtml(e.durationMinutes||0)} Min.</td><td>${parseNum(e.distanceKm,0)>0?`${parseNum(e.distanceKm,0)} km (${fmtEur(e.travelFee||0)})`:'–'}</td><td>${fmtEur(e.totalAmount||0)}</td></tr>`).join('') || '<tr><td colspan="5">Keine Einsätze.</td></tr>';
+      document.getElementById('printSheet').innerHTML = `<h2>PhiLina – Leistungsnachweis</h2><div>${escapeHtml(c.name)} · PG ${escapeHtml(c.careGrade||0)} · ${escapeHtml(m)}</div><table class="print-table"><thead><tr><th>Datum</th><th>Leistung / Stopps</th><th>Dauer</th><th>Fahrtweg / Pauschale</th><th>Gesamt</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:10px;font-size:.9rem;"><strong>Summe Fahrtkosten:</strong> ${fmtEur(b.travelTotal)} · <strong>Gesamt verbraucht:</strong> ${fmtEur(b.spent)} · <strong>Restbudget:</strong> ${fmtEur(b.remaining)}</div><div class="print-sig-grid"><div class="print-sig-line">${gbrImgs}<div style="margin-top:6px;">${escapeHtml(gbrLabel)} (App-Signatur, kein QES)</div></div><div class="print-sig-line">${cSig ? `<img class="print-sig-img" src="${cSig}" alt="Kunde" />` : ''}<div style="margin-top:6px;">${escapeHtml(cSigner)}</div></div></div>`;
+      closeStatementSigModal();
+      document.body.classList.add('print-single-client');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-single-client'), 800);
     }
 
-    function openRouteFromEntry() {
-      const origin = document.getElementById('entryStartAddr').value.trim() || getLastDestinationAddress();
-      const client = clients.find(c => c.name === document.getElementById('entryClient').value);
-      const dest = document.getElementById('entryEndAddr').value.trim() || currentEvent?.location || client?.address || '';
-      if (!dest) return;
-      const wpParam = currentStopsChain.length ? '&waypoints=' + encodeURIComponent(currentStopsChain.map(s => s.place).join('|')) : '';
-      window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}${wpParam}&destination=${encodeURIComponent(dest)}&travelmode=driving`, '_blank', 'noopener');
-    }
-
-    function openShoppingStopModal() {
-      const client = clients.find(c => c.name === document.getElementById('entryClient').value);
-      document.getElementById('stopOrigin').value = document.getElementById('entryStartAddr').value.trim() || getLastDestinationAddress();
-      document.getElementById('stopDestination').value = client?.address || document.getElementById('entryEndAddr').value.trim() || '';
-      document.getElementById('stopRoutePreview').style.display = 'none';
-      renderStopChain();
-      document.getElementById('shoppingStopModal').classList.add('open');
-    }
+    function updateTravelFeePreview() { const km = parseNum(document.getElementById('entryDistanceKm').value, 0); document.getElementById('entryTravelFee').value = (km * parseNum(cfg.kmPauschale, 0.30)).toFixed(2); }
+    function getLastDestinationAddress() { const e = (entries || []).find(x => String(x.endAddress || '').trim()); if (e) return String(e.endAddress).trim(); const t = (trips || []).find(x => String(x.endAddress || '').trim()); if (t) return String(t.endAddress).trim(); return cfg.homeAddr || 'Wilhelm-Busch-Straße 23, 29525 Uelzen'; }
+    function openRouteFromEntry() { const origin = document.getElementById('entryStartAddr').value.trim() || getLastDestinationAddress(); const client = clients.find(c => c.name === document.getElementById('entryClient').value); const dest = document.getElementById('entryEndAddr').value.trim() || currentEvent?.location || client?.address || ''; if (!dest) return; const wpParam = currentStopsChain.length ? '&waypoints=' + encodeURIComponent(currentStopsChain.map(s => s.place).join('|')) : ''; window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}${wpParam}&destination=${encodeURIComponent(dest)}&travelmode=driving`, '_blank', 'noopener'); }
+    function openShoppingStopModal() { const client = clients.find(c => c.name === document.getElementById('entryClient').value); document.getElementById('stopOrigin').value = document.getElementById('entryStartAddr').value.trim() || getLastDestinationAddress(); document.getElementById('stopDestination').value = client?.address || document.getElementById('entryEndAddr').value.trim() || ''; document.getElementById('stopRoutePreview').style.display = 'none'; renderStopChain(); document.getElementById('shoppingStopModal').classList.add('open'); }
     function closeShoppingStopModal() { document.getElementById('shoppingStopModal').classList.remove('open'); }
-
-    function addStopToChain() {
-      const place = document.getElementById('stopPlaceInput').value.trim();
-      if (!place) return;
-      const tag = document.getElementById('stopTag').value;
-      currentStopsChain.push({ tag, place });
-      document.getElementById('stopPlaceInput').value = '';
-      renderStopChain();
-    }
+    function addStopToChain() { const place = document.getElementById('stopPlaceInput').value.trim(); if (!place) return; currentStopsChain.push({ tag: document.getElementById('stopTag').value, place }); document.getElementById('stopPlaceInput').value = ''; renderStopChain(); }
     function removeStopFromChain(i) { currentStopsChain.splice(i, 1); renderStopChain(); }
-    function renderStopChain() {
-      document.getElementById('stopChainList').innerHTML = currentStopsChain.map((s, i) =>
-        `<div class="stop-chip"><span><strong>${i+1}. [#${escapeHtml(s.tag)}]</strong> ${escapeHtml(s.place)}</span><button type="button" class="btn-mini" onclick="removeStopFromChain(${i})">✖</button></div>`
-      ).join('') || '<div style="font-size:.82rem;color:var(--muted);">Noch kein Stopp hinzugefügt.</div>';
-    }
-    function openMapsForCurrentInput() {
-      const q = document.getElementById('stopPlaceInput').value.trim() || 'Supermarkt Uelzen';
-      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank', 'noopener');
-    }
-
-    async function previewMultiStopRoute() {
-      const pending = document.getElementById('stopPlaceInput').value.trim();
-      if (pending) addStopToChain();
-      const origin = document.getElementById('stopOrigin').value.trim();
-      const dest = document.getElementById('stopDestination').value.trim();
-      if (!origin || !dest) return;
-      const wps = currentStopsChain.map(s => s.place);
-      if (cfg.gasUrl && navigator.onLine) {
-        try {
-          const url = `${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=calculateRoute&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&waypoints=${encodeURIComponent(JSON.stringify(wps))}`;
-          const res = await fetch(url); const d = await res.json();
-          if (d.ok) {
-            const kmRate = parseNum(d.kmRate || cfg.kmPauschale, 0.30);
-            const fee = Number((parseNum(d.distanceKm, 0) * kmRate).toFixed(2));
-            lastCalculatedRoute = Object.assign({}, d, { kmRate, travelFee: fee, waypoints: wps });
-            const box = document.getElementById('stopRoutePreview');
-            box.textContent = `🗺️ Gesamt: ${d.distanceKm} km · Pauschale (${kmRate.toFixed(2)} €/km): ${fmtEur(fee)}`;
-            box.style.display = 'block';
-            return;
-          }
-        } catch (_) {}
-      }
-      lastCalculatedRoute = { distanceKm: 0, travelFee: 0, startAddress: origin, endAddress: dest, waypoints: wps, mapsRouteUrl: '' };
-      const box = document.getElementById('stopRoutePreview');
-      box.textContent = '⚠️ Offline – Stopps gespeichert (KM nach Sync berechnet).';
-      box.style.display = 'block';
-    }
-
-    async function saveMultiStopTrip() {
-      await previewMultiStopRoute();
-      const stopsSummary = currentStopsChain.map(s => `[#${s.tag}] ${s.place}`).join(' → ');
-      const trip = {
-        id: 't_' + Date.now(),
-        date: document.getElementById('entryDate').value || todayDate(),
-        startTime: nowTime(),
-        endTime: nowTime(),
-        staff: activeStaff,
-        clientName: document.getElementById('entryClient').value || 'Mehrstopp-Fahrt',
-        tripType: 'Einkaufs-/Mehrstoppfahrt',
-        stopTag: currentStopsChain.map(s => s.tag).join(', '),
-        billable: true,
-        billableLabel: 'Ja',
-        startAddress: lastCalculatedRoute?.startAddress || document.getElementById('stopOrigin').value.trim(),
-        stopAddress: stopsSummary,
-        waypoints: currentStopsChain.map(s => s.place),
-        endAddress: lastCalculatedRoute?.endAddress || document.getElementById('stopDestination').value.trim(),
-        distanceKm: parseNum(lastCalculatedRoute?.distanceKm, 0),
-        kmRate: parseNum(lastCalculatedRoute?.kmRate || cfg.kmPauschale, 0.30),
-        travelFee: parseNum(lastCalculatedRoute?.travelFee, 0),
-        mapsRouteUrl: lastCalculatedRoute?.mapsRouteUrl || '',
-        notes: stopsSummary
-      };
-      trips.unshift(trip); saveJson(KEYS.trips, trips);
-      document.getElementById('entryDistanceKm').value = trip.distanceKm.toFixed(2);
-      document.getElementById('entryTravelFee').value = trip.travelFee.toFixed(2);
-      const badge = document.getElementById('entryStopsBadge');
-      badge.textContent = `🛒 Stopps: ${stopsSummary || 'Direktfahrt'} (${trip.distanceKm} km · ${fmtEur(trip.travelFee)})`;
-      badge.style.display = 'block';
-      const payload = { action: 'syncTrip', trip };
-      try { await postGas(payload); } catch (_) { enqueueAction(payload); }
-      closeShoppingStopModal();
-    }
+    function renderStopChain() { document.getElementById('stopChainList').innerHTML = currentStopsChain.map((s, i) => `<div class="stop-chip"><span><strong>${i+1}. [#${escapeHtml(s.tag)}]</strong> ${escapeHtml(s.place)}</span><button type="button" class="btn-mini" onclick="removeStopFromChain(${i})">✖</button></div>`).join('') || '<div style="font-size:.82rem;color:var(--muted);">Noch kein Stopp hinzugefügt.</div>'; }
+    function openMapsForCurrentInput() { const q = document.getElementById('stopPlaceInput').value.trim() || 'Supermarkt Uelzen'; window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank', 'noopener'); }
+    async function previewMultiStopRoute() { const pending = document.getElementById('stopPlaceInput').value.trim(); if (pending) addStopToChain(); const origin = document.getElementById('stopOrigin').value.trim(), dest = document.getElementById('stopDestination').value.trim(); if (!origin || !dest) return; const wps = currentStopsChain.map(s => s.place); if (cfg.gasUrl && navigator.onLine) { try { const url = `${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=calculateRoute&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&waypoints=${encodeURIComponent(JSON.stringify(wps))}`; const res = await fetch(url); const d = await res.json(); if (d.ok) { const kmRate = parseNum(d.kmRate || cfg.kmPauschale, 0.30), fee = Number((parseNum(d.distanceKm, 0) * kmRate).toFixed(2)); lastCalculatedRoute = Object.assign({}, d, { kmRate, travelFee: fee, waypoints: wps }); const box = document.getElementById('stopRoutePreview'); box.textContent = `🗺️ Gesamt: ${d.distanceKm} km · Pauschale (${kmRate.toFixed(2)} €/km): ${fmtEur(fee)}`; box.style.display = 'block'; return; } } catch (_) {} } lastCalculatedRoute = { distanceKm: 0, travelFee: 0, startAddress: origin, endAddress: dest, waypoints: wps, mapsRouteUrl: '' }; const box = document.getElementById('stopRoutePreview'); box.textContent = '⚠️ Offline – Stopps gespeichert.'; box.style.display = 'block'; }
+    async function saveMultiStopTrip() { await previewMultiStopRoute(); const stopsSummary = currentStopsChain.map(s => `[#${s.tag}] ${s.place}`).join(' → '); const trip = { id: 't_' + Date.now(), date: document.getElementById('entryDate').value || todayDate(), startTime: nowTime(), endTime: nowTime(), staff: activeStaff, clientName: document.getElementById('entryClient').value || 'Mehrstopp-Fahrt', tripType: 'Einkaufs-/Mehrstoppfahrt', stopTag: currentStopsChain.map(s => s.tag).join(', '), billable: true, billableLabel: 'Ja', startAddress: lastCalculatedRoute?.startAddress || document.getElementById('stopOrigin').value.trim(), stopAddress: stopsSummary, waypoints: currentStopsChain.map(s => s.place), endAddress: lastCalculatedRoute?.endAddress || document.getElementById('stopDestination').value.trim(), distanceKm: parseNum(lastCalculatedRoute?.distanceKm, 0), kmRate: parseNum(lastCalculatedRoute?.kmRate || cfg.kmPauschale, 0.30), travelFee: parseNum(lastCalculatedRoute?.travelFee, 0), mapsRouteUrl: lastCalculatedRoute?.mapsRouteUrl || '', notes: stopsSummary }; trips.unshift(trip); saveJson(KEYS.trips, trips); document.getElementById('entryDistanceKm').value = trip.distanceKm.toFixed(2); document.getElementById('entryTravelFee').value = trip.travelFee.toFixed(2); const badge = document.getElementById('entryStopsBadge'); badge.textContent = `🛒 Stopps: ${stopsSummary || 'Direktfahrt'} (${trip.distanceKm} km · ${fmtEur(trip.travelFee)})`; badge.style.display = 'block'; const payload = { action: 'syncTrip', trip }; try { await postGas(payload); } catch (_) { enqueueAction(payload); } closeShoppingStopModal(); }
 
     async function sha256Hex(str) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str||''))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join(''); }
     function initLockScreen() { const h = localStorage.getItem(KEYS.authHash), bio = localStorage.getItem(KEYS.bioCredId); document.getElementById('setupPassFields').style.display = h ? 'none' : 'block'; document.getElementById('loginPassFields').style.display = h ? 'block' : 'none'; document.getElementById('btnBiometricLogin').style.display = (h && bio && window.PublicKeyCredential) ? 'inline-flex' : 'none'; document.getElementById('lockOverlay').style.display = 'flex'; }
@@ -520,42 +495,11 @@
     async function postGas(payload) { if (!cfg.gasUrl) throw new Error('Keine URL'); const res = await fetch(cfg.gasUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({token:cfg.token},payload)) }); const d = await res.json(); if (!d.ok) throw new Error(d.error||'Sync-Fehler'); return d; }
     async function flushQueue(manual=false) { updateQueueBadge(); if (!pendingQueue.length || !navigator.onLine || !cfg.gasUrl) return; const rest = []; for (const item of pendingQueue) { try { await postGas(item); } catch (_) { rest.push(item); } } pendingQueue = rest; saveJson(KEYS.queue, pendingQueue); updateQueueBadge(); if (manual) showNotice('syncMsg', rest.length ? `⚠️ ${rest.length} offen.` : '✅ Warteschlange leer.', !!rest.length); }
 
-    function checkAndShowTourChanges(list) {
-      if (!Array.isArray(list) || !list.length) return;
-      const acked = new Set(loadJson(KEYS.ackTour, []));
-      const unseen = list.filter(c => c.id && !acked.has(String(c.id)));
-      if (!unseen.length) return;
-      pendingAckIds = unseen.map(c => String(c.id));
-      document.getElementById('tourChangeBody').innerHTML = unseen.map(c => `<div style="border-bottom:1px solid var(--border);padding:8px 0;"><strong>${escapeHtml(c.changeType)}: ${escapeHtml(c.title)}</strong><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(c.calendar)} · ${escapeHtml(c.details)}</div></div>`).join('');
-      document.getElementById('tourChangeModal').classList.add('open');
-    }
+    function checkAndShowTourChanges(list) { if (!Array.isArray(list) || !list.length) return; const acked = new Set(loadJson(KEYS.ackTour, [])); const unseen = list.filter(c => c.id && !acked.has(String(c.id))); if (!unseen.length) return; pendingAckIds = unseen.map(c => String(c.id)); document.getElementById('tourChangeBody').innerHTML = unseen.map(c => `<div style="border-bottom:1px solid var(--border);padding:8px 0;"><strong>${escapeHtml(c.changeType)}: ${escapeHtml(c.title)}</strong><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(c.calendar)} · ${escapeHtml(c.details)}</div></div>`).join(''); document.getElementById('tourChangeModal').classList.add('open'); }
     function acknowledgeTourChanges() { const acked = new Set(loadJson(KEYS.ackTour, [])); pendingAckIds.forEach(id => acked.add(id)); saveJson(KEYS.ackTour, Array.from(acked).slice(-120)); pendingAckIds = []; document.getElementById('tourChangeModal').classList.remove('open'); }
 
-    async function connectAndSync() {
-      cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim();
-      cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen';
-      cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim();
-      cfg.kmPauschale = parseNum(document.getElementById('cfgKmRate').value, 0.30);
-      saveJson(KEYS.cfg, cfg);
-      if (!cfg.gasUrl || !navigator.onLine) { setCloudUi(false,'Offline'); return; }
-      try {
-        const res = await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);
-        const d = await res.json(); if (!d.ok) throw new Error(d.error);
-        if (d.settings?.kmPauschale) { cfg.kmPauschale = parseNum(d.settings.kmPauschale, 0.30); document.getElementById('cfgKmRate').value = cfg.kmPauschale; }
-        if (Array.isArray(d.clients) && d.clients.length) { clients = d.clients; saveJson(KEYS.clients, clients); }
-        if (Array.isArray(d.entries)) { entries = d.entries; saveJson(KEYS.entries, entries); }
-        if (Array.isArray(d.trips)) { trips = d.trips; saveJson(KEYS.trips, trips); }
-        if (Array.isArray(d.calendarEvents)) { calendarEvents = d.calendarEvents; renderCalendarEvents(); }
-        renderClients(); renderBudgetPlanner();
-        if (Array.isArray(d.tourChanges)) checkAndShowTourChanges(d.tourChanges);
-        setCloudUi(true,'Cloud OK');
-      } catch (_) { setCloudUi(false,'Offline'); }
-    }
-
-    async function mandatorySync() {
-      if (!cfg.gasUrl || !navigator.onLine) { setCloudUi(false,'Offline'); return; }
-      try { await Promise.race([ (async () => { await flushQueue(false); await connectAndSync(); })(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000)) ]); } catch (_) {}
-    }
+    async function connectAndSync() { cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim(); cfg.token = document.getElementById('cfgToken').value.trim() || 'PHILINA-2027-Uelzen'; cfg.homeAddr = document.getElementById('cfgHomeAddr').value.trim(); cfg.kmPauschale = parseNum(document.getElementById('cfgKmRate').value, 0.30); saveJson(KEYS.cfg, cfg); if (!cfg.gasUrl || !navigator.onLine) { setCloudUi(false,'Offline'); return; } try { const res = await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`); const d = await res.json(); if (!d.ok) throw new Error(d.error); if (d.settings?.kmPauschale) { cfg.kmPauschale = parseNum(d.settings.kmPauschale, 0.30); document.getElementById('cfgKmRate').value = cfg.kmPauschale; } if (Array.isArray(d.clients) && d.clients.length) { clients = d.clients; saveJson(KEYS.clients, clients); } if (Array.isArray(d.entries)) { entries = d.entries; saveJson(KEYS.entries, entries); } if (Array.isArray(d.trips)) { trips = d.trips; saveJson(KEYS.trips, trips); } if (Array.isArray(d.calendarEvents)) { calendarEvents = d.calendarEvents; renderCalendarEvents(); } renderClients(); renderBudgetPlanner(); if (Array.isArray(d.tourChanges)) checkAndShowTourChanges(d.tourChanges); setCloudUi(true,'Cloud OK'); } catch (_) { setCloudUi(false,'Offline'); } }
+    async function mandatorySync() { if (!cfg.gasUrl || !navigator.onLine) { setCloudUi(false,'Offline'); return; } try { await Promise.race([ (async () => { await flushQueue(false); await connectAndSync(); })(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000)) ]); } catch (_) {} }
 
     function persistWorkShift() { if (!workRunning) { localStorage.removeItem(KEYS.activeWorkShift); renderWorkShiftUI(); return; } saveJson(KEYS.activeWorkShift, { running:true, paused:workPaused, category:workCategory, startMs:workStartMs, pauseStartMs:workPauseStartMs, pausedTotalMs:workPausedTotalMs, id:workId }); renderWorkShiftUI(); }
     function restoreWorkShiftIfAny() { const w = loadJson(KEYS.activeWorkShift, null); if (!w?.running) return; workRunning=true; workPaused=!!w.paused; workCategory=w.category||'Büro / Verwaltung'; workStartMs=w.startMs; workPauseStartMs=w.pauseStartMs; workPausedTotalMs=w.pausedTotalMs||0; workId=w.id; clearInterval(workInterval); workInterval=setInterval(renderWorkClock,500); renderWorkShiftUI(); }
@@ -571,107 +515,25 @@
     function isEventDone(ev) { return !!(ev?.id && doneEventIds.includes(String(ev.id))); }
     function setCalendarFilter(f) { currentFilter=f; document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(b=>b.classList.toggle('active',b.dataset.filter===f)); renderCalendarEvents(); }
     function renderCalendarEvents() { const list = document.getElementById('upcomingCalendarList'); const open = calendarEvents.filter(ev => !isEventDone(ev) && (currentFilter==='Alle' || String(ev.calendarName||'Philipp').toLowerCase()===currentFilter.toLowerCase())); list.innerHTML = open.length ? open.map(ev => `<div class="todo-item" onclick="openShiftDetail(${calendarEvents.indexOf(ev)})"><strong>${escapeHtml(ev.title)}</strong><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(fmtDateDE(ev.date))} · ${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)} · ${escapeHtml(ev.calendarName||'Philipp')}</div></div>`).join('') : '<p style="color:var(--muted);">Keine offenen Einsätze.</p>'; }
-    function openShiftDetail(idx) {
-      const ev = calendarEvents[idx]; if (!ev) return; currentEvent=ev; currentEntryId='e_'+(ev.id||Date.now()); currentStopsChain=[]; lastCalculatedRoute=null;
-      document.getElementById('entryStopsBadge').style.display='none';
-      document.getElementById('detailTitle').textContent=ev.title; document.getElementById('detailSubtitle').textContent=`${fmtDateDE(ev.date)} · ${ev.startTime}–${ev.endTime}`;
-      document.getElementById('entryDate').value=ev.date||todayDate(); document.getElementById('entryStart').value=ev.startTime||''; document.getElementById('entryEnd').value=ev.endTime||'';
-      document.getElementById('entryStartAddr').value = getLastDestinationAddress();
-      document.getElementById('entryEndAddr').value = ev.location || '';
-      document.getElementById('entryDistanceKm').value = 0; document.getElementById('entryTravelFee').value = '0.00';
-      document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(()=>{ sigPad.resize(); setGbrSignerMode(gbrSignerMode); });
-    }
+    function openShiftDetail(idx) { const ev = calendarEvents[idx]; if (!ev) return; currentEvent=ev; currentEntryId='e_'+(ev.id||Date.now()); currentStopsChain=[]; lastCalculatedRoute=null; document.getElementById('entryStopsBadge').style.display='none'; document.getElementById('detailTitle').textContent=ev.title; document.getElementById('detailSubtitle').textContent=`${fmtDateDE(ev.date)} · ${ev.startTime}–${ev.endTime}`; document.getElementById('entryDate').value=ev.date||todayDate(); document.getElementById('entryStart').value=ev.startTime||''; document.getElementById('entryEnd').value=ev.endTime||''; document.getElementById('entryStartAddr').value = getLastDestinationAddress(); document.getElementById('entryEndAddr').value = ev.location || ''; document.getElementById('entryDistanceKm').value = 0; document.getElementById('entryTravelFee').value = '0.00'; document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(()=>{ sigPad.resize(); setGbrSignerMode(gbrSignerMode); }); }
     function openUnplannedShift() { currentEvent=null; currentEntryId='e_'+Date.now(); currentStopsChain=[]; lastCalculatedRoute=null; document.getElementById('entryStopsBadge').style.display='none'; document.getElementById('detailTitle').textContent='Ungeplanter Einsatz'; document.getElementById('entryDate').value=todayDate(); document.getElementById('entryStart').value=nowTime(); document.getElementById('entryStartAddr').value = getLastDestinationAddress(); document.getElementById('entryEndAddr').value = ''; document.getElementById('shiftDetailOverlay').classList.add('open'); requestAnimationFrame(()=>{ sigPad.resize(); setGbrSignerMode(gbrSignerMode); }); }
     function closeShiftDetail() { document.getElementById('shiftDetailOverlay').classList.remove('open'); }
     function selectStaff(btn) { activeStaff=btn.dataset.staff; document.querySelectorAll('#staffChips .staff-chip').forEach(b=>b.classList.toggle('active',b.dataset.staff===activeStaff)); }
     function reopenActiveShift() { const s = loadJson(KEYS.activeShift,null); if (!s?.running) return; currentEvent=s.event; currentEntryId=s.entryId; timerRunning=true; timerStartMs=s.startMs; pausedTotalMs=s.pausedTotalMs||0; document.getElementById('shiftTimerPanel').style.display='block'; document.getElementById('shiftDetailOverlay').classList.add('open'); clearInterval(clockInterval); clockInterval=setInterval(renderClock,500); renderClock(); }
 
-    async function startShiftTimer() {
-      if (timerRunning) return;
-      await mandatorySync();
-      timerRunning=true; timerPaused=false; timerStartMs=Date.now(); pauseStartMs=null; pausedTotalMs=0;
-      document.getElementById('btnStartShift').disabled=true; document.getElementById('shiftTimerPanel').style.display='block';
-      document.getElementById('entryDate').value=todayDate(); document.getElementById('entryStart').value=nowTime();
-      saveJson(KEYS.activeShift,{running:true,startMs:timerStartMs,pausedTotalMs:0,event:currentEvent,entryId:currentEntryId});
-      renderWorkShiftUI(); clearInterval(clockInterval); clockInterval=setInterval(renderClock,500); renderClock();
-    }
+    async function startShiftTimer() { if (timerRunning) return; await mandatorySync(); timerRunning=true; timerPaused=false; timerStartMs=Date.now(); pauseStartMs=null; pausedTotalMs=0; document.getElementById('btnStartShift').disabled=true; document.getElementById('shiftTimerPanel').style.display='block'; document.getElementById('entryDate').value=todayDate(); document.getElementById('entryStart').value=nowTime(); saveJson(KEYS.activeShift,{running:true,startMs:timerStartMs,pausedTotalMs:0,event:currentEvent,entryId:currentEntryId}); renderWorkShiftUI(); clearInterval(clockInterval); clockInterval=setInterval(renderClock,500); renderClock(); }
     function renderClock() { if (!timerRunning) return; const ref=(timerPaused&&pauseStartMs)?pauseStartMs:Date.now(); const s=Math.max(0,Math.floor((ref-timerStartMs-pausedTotalMs)/1000)); document.getElementById('shiftClock').textContent=`${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; document.getElementById('shiftSub').textContent=timerPaused?'⏸ Pause':'▶️ Läuft'; }
     function stopShiftTimer() { if (!timerRunning) return; const ref=(timerPaused&&pauseStartMs)?pauseStartMs:Date.now(); const netMin=Math.max(1,Math.ceil((ref-timerStartMs-pausedTotalMs)/60000)); timerRunning=false; timerPaused=false; clearInterval(clockInterval); localStorage.removeItem(KEYS.activeShift); document.getElementById('btnStartShift').disabled=false; document.getElementById('entryEnd').value=nowTime(); document.getElementById('entryNetMinutes').value=netMin; document.getElementById('entryPauseMinutes').value=Math.ceil(pausedTotalMs/60000); renderWorkShiftUI(); }
 
-    async function saveEntry() {
-      const netMin = parseNum(document.getElementById('entryNetMinutes').value,0), rate = parseNum(document.getElementById('entryRate').value,35.50);
-      const distKm = parseNum(document.getElementById('entryDistanceKm').value,0), travelFee = parseNum(document.getElementById('entryTravelFee').value, distKm * parseNum(cfg.kmPauschale,0.30));
-      const stopsSummary = currentStopsChain.map(s => `[#${s.tag}] ${s.place}`).join(' → ');
-      const signedAt = new Date().toISOString(), signerName = document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value;
-      const entry = {
-        id: currentEntryId || ('e_'+Date.now()),
-        calendarEventId: currentEvent?.id || '',
-        date: document.getElementById('entryDate').value || todayDate(),
-        startTime: document.getElementById('entryStart').value,
-        endTime: document.getElementById('entryEnd').value,
-        durationMinutes: netMin,
-        pauseMinutes: parseNum(document.getElementById('entryPauseMinutes').value,0),
-        hoursDecimal: Number((netMin/60).toFixed(2)),
-        startAddress: document.getElementById('entryStartAddr').value.trim(),
-        stopsSummary,
-        endAddress: document.getElementById('entryEndAddr').value.trim(),
-        distanceKm: distKm,
-        travelFee: Number(travelFee.toFixed(2)),
-        mapsRouteUrl: lastCalculatedRoute?.mapsRouteUrl || '',
-        totalAmount: Number(((netMin/60)*rate + travelFee).toFixed(2)),
-        clientName: document.getElementById('entryClient').value,
-        staff: activeStaff,
-        tandem: activeStaff.includes('Tandem'),
-        serviceType: document.getElementById('entryService').value.trim(),
-        notes: document.getElementById('entryNotes').value.trim(),
-        hourlyRate: rate,
-        signerName, signedAt,
-        signatureDataUrl: sigPad.getUrl(),
-        gbrSignerMode,
-        gbrSignaturePhilippDataUrl: (gbrSignerMode==='Philipp'||gbrSignerMode==='Tandem') ? gbrSigPhilipp.getUrl() : '',
-        gbrSignatureZhakiDataUrl: (gbrSignerMode==='Zhaki'||gbrSignerMode==='Tandem') ? gbrSigZhaki.getUrl() : ''
-      };
-      entry.signatureHash = await sha256Hex(JSON.stringify({ id:entry.id, date:entry.date, clientName:entry.clientName, durationMinutes:entry.durationMinutes, gbrSignerMode, signedAt }));
-      entries.unshift(entry); saveJson(KEYS.entries,entries);
-      if (currentEvent?.id) { doneEventIds = Array.from(new Set([...doneEventIds, String(currentEvent.id)])); saveJson(KEYS.doneIds,doneEventIds); }
-      sigPad.clear(); gbrSigPhilipp.clear(); gbrSigZhaki.clear(); currentStopsChain=[];
-      const payload = { action:'syncEntry', entry, syncToCalendar:false };
-      try { await postGas(payload); showNotice('entryMsg','✅ Gespeichert.',false); } catch (_) { enqueueAction(payload); showNotice('entryMsg','⚠️ Offline gespeichert.',true); }
-      await mandatorySync();
-      renderCalendarEvents(); renderBudgetPlanner();
-    }
+    async function saveEntry() { const netMin = parseNum(document.getElementById('entryNetMinutes').value,0), rate = parseNum(document.getElementById('entryRate').value,35.50); const distKm = parseNum(document.getElementById('entryDistanceKm').value,0), travelFee = parseNum(document.getElementById('entryTravelFee').value, distKm * parseNum(cfg.kmPauschale,0.30)); const stopsSummary = currentStopsChain.map(s => `[#${s.tag}] ${s.place}`).join(' → '); const signedAt = new Date().toISOString(), signerName = document.getElementById('signerName').value.trim() || document.getElementById('entryClient').value; const entry = { id: currentEntryId || ('e_'+Date.now()), calendarEventId: currentEvent?.id || '', date: document.getElementById('entryDate').value || todayDate(), startTime: document.getElementById('entryStart').value, endTime: document.getElementById('entryEnd').value, durationMinutes: netMin, pauseMinutes: parseNum(document.getElementById('entryPauseMinutes').value,0), hoursDecimal: Number((netMin/60).toFixed(2)), startAddress: document.getElementById('entryStartAddr').value.trim(), stopsSummary, endAddress: document.getElementById('entryEndAddr').value.trim(), distanceKm: distKm, travelFee: Number(travelFee.toFixed(2)), mapsRouteUrl: lastCalculatedRoute?.mapsRouteUrl || '', totalAmount: Number(((netMin/60)*rate + travelFee).toFixed(2)), clientName: document.getElementById('entryClient').value, staff: activeStaff, tandem: activeStaff.includes('Tandem'), serviceType: document.getElementById('entryService').value.trim(), notes: document.getElementById('entryNotes').value.trim(), hourlyRate: rate, signerName, signedAt, signatureDataUrl: sigPad.getUrl(), gbrSignerMode, gbrSignaturePhilippDataUrl: (gbrSignerMode==='Philipp'||gbrSignerMode==='Tandem') ? gbrSigPhilipp.getUrl() : '', gbrSignatureZhakiDataUrl: (gbrSignerMode==='Zhaki'||gbrSignerMode==='Tandem') ? gbrSigZhaki.getUrl() : '' }; entry.signatureHash = await sha256Hex(JSON.stringify({ id:entry.id, date:entry.date, clientName:entry.clientName, durationMinutes:entry.durationMinutes, gbrSignerMode, signedAt })); entries.unshift(entry); saveJson(KEYS.entries,entries); if (currentEvent?.id) { doneEventIds = Array.from(new Set([...doneEventIds, String(currentEvent.id)])); saveJson(KEYS.doneIds,doneEventIds); } sigPad.clear(); gbrSigPhilipp.clear(); gbrSigZhaki.clear(); currentStopsChain=[]; const payload = { action:'syncEntry', entry, syncToCalendar:false }; try { await postGas(payload); showNotice('entryMsg','✅ Gespeichert.',false); } catch (_) { enqueueAction(payload); showNotice('entryMsg','⚠️ Offline gespeichert.',true); } await mandatorySync(); renderCalendarEvents(); renderBudgetPlanner(); }
 
     function openNewClientForm() { document.getElementById('newClientForm').style.display='block'; }
     function closeClientForm() { document.getElementById('newClientForm').style.display='none'; }
     async function saveClientForm() { const name = document.getElementById('newClientName').value.trim(); if (!name) return; const client = { id:'c_'+Date.now(), name, careGrade:parseNum(document.getElementById('newClientPG').value,2), address:document.getElementById('newClientAddr').value.trim(), phone:document.getElementById('newClientPhone').value.trim(), insuranceName:document.getElementById('newClientInsurance').value.trim(), keyNumber:document.getElementById('newClientKeyNumber').value.trim(), hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50) }; clients.unshift(client); saveJson(KEYS.clients,clients); renderClients(); closeClientForm(); const payload={action:'syncClient',client}; try{await postGas(payload);}catch(_){enqueueAction(payload);} }
     function renderClients() { ['entryClient','docClient'].forEach(id=>{const sel=document.getElementById(id),prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev)sel.value=prev;}); const q=(document.getElementById('clientSearch').value||'').toLowerCase(); const list=clients.filter(c=>!q||String(c.name).toLowerCase().includes(q)); document.getElementById('clientsList').innerHTML=list.map(c=>`<div class="client-card"><strong>${escapeHtml(c.name)}</strong> · PG ${escapeHtml(c.careGrade||0)} · ${fmtEur(c.hourlyRate||35.50)}/Std.${c.keyNumber?` · 🔑 ${escapeHtml(c.keyNumber)}`:''}</div>`).join(''); }
 
-    function calcClientBudget(c, monthKey) {
-      const rate = Math.max(0.01, parseNum(c.hourlyRate, 35.50));
-      const total = parseNum(c.careGrade, 0) >= 1 ? parseNum(cfg.entlastungsbetrag, 131) : 0;
-      const list = entries.filter(e => String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase() && String(e.date||'').startsWith(monthKey));
-      const spent = list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0);
-      const travelTotal = list.reduce((s,e)=>s+parseNum(e.travelFee,0),0);
-      const remaining = total - spent;
-      const rawPct = total > 0 ? (spent / total) * 100 : 0;
-      const spentPct = Math.min(100, Math.max(0, rawPct));
-      return { total, spent, travelTotal, remaining, remainingHours: remaining / rate, rawPct, spentPct, remPct: Math.max(0, 100 - spentPct), list };
-    }
-    function renderBudgetPlanner() {
-      const m = document.getElementById('budgetMonth').value || currentMonth();
-      const q = (document.getElementById('budgetSearch').value||'').toLowerCase();
-      const list = clients.filter(c=>!q||String(c.name).toLowerCase().includes(q));
-      document.getElementById('kasseClientList').innerHTML = list.map((c,i)=>{
-        const b = calcClientBudget(c,m), isOver = b.remaining < 0, pctText = `${b.rawPct.toFixed(1).replace('.',',')} %`;
-        return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong><button type="button" class="btn-mini" onclick="printClientStatement(${i})">📄 Nachweis</button></div><div style="font-size:.84rem;">Verbraucht: <strong style="color:#b91c1c;">${fmtEur(b.spent)}</strong> (inkl. Fahrtkosten ${fmtEur(b.travelTotal)}) · Rest: <strong>${fmtEur(b.remaining)}</strong> · ~${b.remainingHours.toFixed(1).replace('.',',')} Std.</div><div class="budget-row"><div class="budget-bar ${isOver?'over':''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver?0:b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div></div>`;
-      }).join('');
-    }
-    function printClientStatement(i) {
-      const c=clients[i]; if(!c) return; const m=document.getElementById('budgetMonth').value||currentMonth(), b=calcClientBudget(c,m);
-      const rows = b.list.map(e => `<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.serviceType||'Einsatz')}${e.stopsSummary?`<br><small>🛒 ${escapeHtml(e.stopsSummary)}</small>`:''}</td><td>${escapeHtml(e.durationMinutes||0)} Min.</td><td>${parseNum(e.distanceKm,0)>0?`${parseNum(e.distanceKm,0)} km (${fmtEur(e.travelFee||0)})`:'–'}</td><td>${fmtEur(e.totalAmount||0)}</td></tr>`).join('') || '<tr><td colspan="5">Keine Einsätze.</td></tr>';
-      document.getElementById('printSheet').innerHTML = `<h2>PhiLina – Leistungsnachweis</h2><div>${escapeHtml(c.name)} · PG ${escapeHtml(c.careGrade||0)} · ${escapeHtml(m)}</div><table class="print-table"><thead><tr><th>Datum</th><th>Leistung / Stopps</th><th>Dauer</th><th>Fahrtweg / Pauschale</th><th>Gesamt</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:10px;font-size:.9rem;"><strong>Summe Fahrtkosten:</strong> ${fmtEur(b.travelTotal)} · <strong>Gesamt verbraucht:</strong> ${fmtEur(b.spent)} · <strong>Restbudget:</strong> ${fmtEur(b.remaining)}</div><div class="print-sig-grid"><div class="print-sig-line">PhiLina GbR (App-Signatur, kein QES)</div><div class="print-sig-line">Kunde / Betreuer</div></div>`;
-      document.body.classList.add('print-single-client'); window.print(); setTimeout(()=>document.body.classList.remove('print-single-client'),800);
-    }
+    function calcClientBudget(c, monthKey) { const rate = Math.max(0.01, parseNum(c.hourlyRate, 35.50)); const total = parseNum(c.careGrade, 0) >= 1 ? parseNum(cfg.entlastungsbetrag, 131) : 0; const list = entries.filter(e => String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase() && String(e.date||'').startsWith(monthKey)); const spent = list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0); const travelTotal = list.reduce((s,e)=>s+parseNum(e.travelFee,0),0); const remaining = total - spent; const rawPct = total > 0 ? (spent / total) * 100 : 0; const spentPct = Math.min(100, Math.max(0, rawPct)); return { total, spent, travelTotal, remaining, remainingHours: remaining / rate, rawPct, spentPct, remPct: Math.max(0, 100 - spentPct), list }; }
+    function renderBudgetPlanner() { const m = document.getElementById('budgetMonth').value || currentMonth(); const q = (document.getElementById('budgetSearch').value||'').toLowerCase(); const list = clients.filter(c=>!q||String(c.name).toLowerCase().includes(q)); document.getElementById('kasseClientList').innerHTML = list.map((c,i)=>{ const b = calcClientBudget(c,m), isOver = b.remaining < 0, pctText = `${b.rawPct.toFixed(1).replace('.',',')} %`; return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong><button type="button" class="btn-mini" onclick="openStatementSigModal(${i})">📄 Nachweis</button></div><div style="font-size:.84rem;">Verbraucht: <strong style="color:#b91c1c;">${fmtEur(b.spent)}</strong> (inkl. Fahrtkosten ${fmtEur(b.travelTotal)}) · Rest: <strong>${fmtEur(b.remaining)}</strong> · ~${b.remainingHours.toFixed(1).replace('.',',')} Std.</div><div class="budget-row"><div class="budget-bar ${isOver?'over':''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver?0:b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${escapeHtml(pctText)}</span></div></div>`; }).join(''); }
 
     function applyDocTemplate() { const c=clients.find(x=>x.name===document.getElementById('docClient').value); document.getElementById('docBody').value=`${document.getElementById('docType').value} – ${c?c.name:'[Kunde]'} (${document.getElementById('docDate').value||todayDate()})`; }
     async function saveClientDocument() { const clientName=document.getElementById('docClient').value; if(!clientName) return; const doc={clientName,docType:document.getElementById('docType').value,signerName:document.getElementById('docSignerName').value||clientName,date:document.getElementById('docDate').value||todayDate(),bodyText:document.getElementById('docBody').value,signatureDataUrl:docSigPad.getUrl()}; try{await postGas({action:'saveClientDocument',doc}); docSigPad.clear(); showNotice('docMsg','✅ Gespeichert.',false);}catch(e){showNotice('docMsg','⚠️ '+e.message,true);} }
