@@ -85,7 +85,7 @@
     .detail-overlay { position:fixed; inset:0; background:var(--bg); z-index:60; overflow-y:auto; display:none; padding-bottom:36px; } .detail-overlay.open { display:block; }
     .detail-header { background:linear-gradient(135deg,#641b65 0%,#481049 100%); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:10; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; } .modal-backdrop.open { display:flex; }
-    .modal-card { width:100%; max-width:540px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:18px; padding:18px; }
+    .modal-card { width:100%; max-width:560px; max-height:92vh; overflow-y:auto; background:#fff; border-radius:18px; padding:18px; }
     .lock-overlay { position:fixed; inset:0; background:linear-gradient(160deg,#481049 0%,#240825 100%); z-index:120; display:flex; align-items:center; justify-content:center; padding:18px; }
     .lock-card { width:100%; max-width:420px; background:#fff; border-radius:22px; padding:22px; }
     .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(6,1fr); padding:6px 2px; z-index:40; }
@@ -107,19 +107,22 @@
     </div>
   </div>
 
-  <!-- E-Mail Direktversand Modal -->
+  <!-- Zusatzfenster: E-Mail direkt an Kunde / Betreuer / Angehörige -->
   <div id="emailModal" class="modal-backdrop" style="z-index:265;">
     <div class="modal-card">
-      <div class="card-header"><h3 class="card-title">✉️ E-Mail senden</h3><button type="button" class="btn-mini" onclick="closeEmailModal()">✖</button></div>
+      <div class="card-header"><h3 class="card-title">✉️ E-Mail-Entwurf &amp; Direktversand</h3><button type="button" class="btn-mini" onclick="closeEmailModal()">✖</button></div>
       <div class="grid-2">
         <div><label for="mailRecipientRole">Empfänger</label><select id="mailRecipientRole" onchange="onMailRecipientChange()"></select></div>
         <div><label for="mailTo">E-Mail-Adresse</label><input type="email" id="mailTo" placeholder="name@beispiel.de" /></div>
+        <div><label for="mailTemplate">Textvorlage</label><select id="mailTemplate" onchange="applyMailTemplate()"><option value="leistungsnachweis">📄 Leistungsnachweis (Monat/Jahr)</option><option value="termine">🗓️ Terminübersicht</option><option value="schluessel">🔑 Schlüsselübergabe</option><option value="frei">✏️ Frei / Individuell</option></select></div>
+        <div><label for="mailMonth">Monat / Jahr für Vorlage</label><input type="month" id="mailMonth" onchange="applyMailTemplate()" /></div>
       </div>
       <div style="margin-top:10px;"><label for="mailSubject">Betreff</label><input type="text" id="mailSubject" /></div>
-      <div style="margin-top:10px;"><label for="mailBody">Nachricht</label><textarea id="mailBody" style="min-height:130px;"></textarea></div>
+      <div style="margin-top:10px;"><label for="mailBody">Nachricht (frei anpassbar)</label><textarea id="mailBody" style="min-height:175px;"></textarea></div>
       <div class="row-2">
-        <a id="mailMailtoLink" class="btn-primary" href="mailto:" onclick="closeEmailModal()">📧 Im E-Mail-Programm öffnen</a>
-        <button type="button" class="btn-outline" onclick="copyMailDraft()">📋 Text kopieren</button>
+        <button type="button" class="btn-green" style="flex:1;" onclick="guardClick(this, sendEmailDirectViaGas)">✉️ Direkt senden</button>
+        <a id="mailMailtoLink" class="btn-outline" href="mailto:" onclick="closeEmailModal()">📧 Mail-App</a>
+        <button type="button" class="btn-outline" onclick="copyMailDraft()">📋 Kopieren</button>
       </div>
       <div id="mailCopyMsg" class="ok-banner" style="display:none;"></div>
     </div>
@@ -468,7 +471,7 @@
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
-    /* ============== ADRESS-ABGLEICH (LIVE-PRÜFUNG + MAPS) ============== */
+    /* ============== ADRESS-ABGLEICH ============== */
     function openMapsForClientAddr(){const q=(document.getElementById('newClientAddr').value||'').trim()||'Uelzen';window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`,'_blank','noopener');}
     function scheduleAddressLookup(){clearTimeout(addrLookupTimer);addrLookupTimer=setTimeout(()=>lookupAddressCandidates(false),450);}
     async function lookupAddressCandidates(showEmptyNotice){
@@ -479,68 +482,65 @@
       try{
         const res=await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=4&countrycodes=de&q=${encodeURIComponent(q)}`,{headers:{'Accept-Language':'de'}});
         const hits=await res.json();
-        if(!Array.isArray(hits)||!hits.length){
-          banner.className='warn-banner';
-          banner.textContent='⚠️ Keine exakte Adresse gefunden – bitte Schreibweise prüfen oder Maps öffnen.';
-          banner.style.display='block';list.style.display='none';return;
-        }
-        banner.className='ok-banner';
-        banner.textContent='📍 Treffer gefunden – zur Übernahme antippen:';
-        banner.style.display='block';
-        list.innerHTML=hits.map(h=>{
-          const a=h.address||{};
-          const street=[a.road,a.house_number].filter(Boolean).join(' ');
-          const city=[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(' ');
-          const formatted=[street,city].filter(Boolean).join(', ')||h.display_name;
-          return `<div class="addr-suggest-item" onclick="applyAddressCandidate('${escapeHtml(formatted)}',${Number(h.lat)||52.965},${Number(h.lon)||10.566})"><strong>${escapeHtml(formatted)}</strong><div style="font-size:.74rem;color:var(--muted);">${escapeHtml(h.display_name)}</div></div>`;
-        }).join('');
+        if(!Array.isArray(hits)||!hits.length){banner.className='warn-banner';banner.textContent='⚠️ Keine exakte Adresse gefunden – bitte Schreibweise prüfen oder Maps öffnen.';banner.style.display='block';list.style.display='none';return;}
+        banner.className='ok-banner';banner.textContent='📍 Treffer gefunden – zur Übernahme antippen:';banner.style.display='block';
+        list.innerHTML=hits.map(h=>{const a=h.address||{};const street=[a.road,a.house_number].filter(Boolean).join(' ');const city=[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(' ');const formatted=[street,city].filter(Boolean).join(', ')||h.display_name;return `<div class="addr-suggest-item" onclick="applyAddressCandidate('${escapeHtml(formatted)}',${Number(h.lat)||52.965},${Number(h.lon)||10.566})"><strong>${escapeHtml(formatted)}</strong><div style="font-size:.74rem;color:var(--muted);">${escapeHtml(h.display_name)}</div></div>`;}).join('');
         list.style.display='block';
-      }catch(_){
-        if(showEmptyNotice){banner.className='warn-banner';banner.textContent='⚠️ Online-Adressprüfung aktuell nicht erreichbar – Maps-Button nutzen.';banner.style.display='block';}
-      }
+      }catch(_){if(showEmptyNotice){banner.className='warn-banner';banner.textContent='⚠️ Online-Adressprüfung aktuell nicht erreichbar – Maps-Button nutzen.';banner.style.display='block';}}
     }
-    function applyAddressCandidate(formatted,lat,lng){
-      document.getElementById('newClientAddr').value=formatted;
-      document.getElementById('newClientAddr').dataset.lat=String(lat);
-      document.getElementById('newClientAddr').dataset.lng=String(lng);
-      document.getElementById('addrSuggestList').style.display='none';
-      const b=document.getElementById('addrCheckBanner');b.className='ok-banner';b.textContent='✅ Adresse abgeglichen: '+formatted;b.style.display='block';
-    }
+    function applyAddressCandidate(formatted,lat,lng){document.getElementById('newClientAddr').value=formatted;document.getElementById('newClientAddr').dataset.lat=String(lat);document.getElementById('newClientAddr').dataset.lng=String(lng);document.getElementById('addrSuggestList').style.display='none';const b=document.getElementById('addrCheckBanner');b.className='ok-banner';b.textContent='✅ Adresse abgeglichen: '+formatted;b.style.display='block';}
 
-    /* ============== E-MAIL DIREKTVERSAND (KUNDE / BETREUER / ANGEHÖRIGE) ============== */
-    function openEmailModal(clientId){
+    /* ============== E-MAIL DIREKTVERSAND + VORLAGEN ============== */
+    function openEmailModal(clientId, defaultTemplate){
       const c=clients.find(x=>String(x.id)===String(clientId));
       if(!c)return;
       activeMailClient=c;
       const sel=document.getElementById('mailRecipientRole');
       const opts=[];
-      if(c.email)opts.push({label:`Kunde (${c.name})`,email:c.email});
+      if(c.email||!c.guardianEmail&&!c.relativeEmail)opts.push({label:`Kunde (${c.name})`,email:c.email||''});
       if(c.guardianName||c.guardianEmail)opts.push({label:`Betreuer (${c.guardianName||'–'})`,email:c.guardianEmail||''});
       if(c.relativeContact||c.relativeEmail)opts.push({label:`Angehörige (${c.relativeContact||'–'})`,email:c.relativeEmail||''});
       if(!opts.length)opts.push({label:'Freier Empfänger',email:''});
       sel.innerHTML=opts.map((o,i)=>`<option value="${i}" data-email="${escapeHtml(o.email)}">${escapeHtml(o.label)}</option>`).join('');
-      document.getElementById('mailSubject').value=`PhiLina GbR – Information zu ${c.name}`;
-      document.getElementById('mailBody').value=`Hallo,\n\nviele Grüße\nPhiLina GbR (Philipp Kath & Zhaklina Pavlovska-Mitreva)`;
+      document.getElementById('mailMonth').value=document.getElementById('budgetMonth')?.value||currentMonth();
+      document.getElementById('mailTemplate').value=defaultTemplate||'leistungsnachweis';
       document.getElementById('mailCopyMsg').style.display='none';
       onMailRecipientChange();
+      applyMailTemplate();
       document.getElementById('emailModal').classList.add('open');
     }
     function closeEmailModal(){document.getElementById('emailModal').classList.remove('open');}
-    function onMailRecipientChange(){
-      const sel=document.getElementById('mailRecipientRole');
-      const opt=sel.options[sel.selectedIndex];
-      document.getElementById('mailTo').value=opt?.dataset?.email||'';
+    function onMailRecipientChange(){const sel=document.getElementById('mailRecipientRole');const opt=sel.options[sel.selectedIndex];document.getElementById('mailTo').value=opt?.dataset?.email||'';refreshMailtoHref();}
+    function applyMailTemplate(){
+      const c=activeMailClient;if(!c)return;
+      const tpl=document.getElementById('mailTemplate').value||'leistungsnachweis';
+      const monthKey=document.getElementById('mailMonth').value||currentMonth();
+      const monthLabel=fmtMonthYearDE(monthKey);
+      const roleLabel=document.getElementById('mailRecipientRole').selectedOptions[0]?.text||'';
+      const greeting=roleLabel.includes('Betreuer')||roleLabel.includes('Angehörige')?'Sehr geehrte Damen und Herren,':`Hallo ${c.name},`;
+      if(tpl==='leistungsnachweis'){
+        document.getElementById('mailSubject').value=`PhiLina GbR – Leistungsnachweis ${monthLabel} (${c.name})`;
+        document.getElementById('mailBody').value=`${greeting}\n\nhiermit übersende ich Ihnen den gewünschten Leistungsnachweis für ${monthLabel} (Kunde: ${c.name}).\n\nBei Rückfragen oder Änderungswünschen melden Sie sich gerne jederzeit.\n\nViele Grüße\nPhilipp Kath & Zhaklina Pavlovska-Mitreva\nPhiLina GbR – Alltags- & Seniorenservice Uelzen`;
+      }else if(tpl==='termine'){
+        document.getElementById('mailSubject').value=`PhiLina GbR – Terminübersicht ${monthLabel} (${c.name})`;
+        document.getElementById('mailBody').value=`${greeting}\n\nanbei erhalten Sie die geplante Terminübersicht für ${monthLabel} (${c.name}).\n\nViele Grüße\nPhiLina GbR`;
+      }else if(tpl==='schluessel'){
+        document.getElementById('mailSubject').value=`PhiLina GbR – Schlüsselübergabe (${c.name})`;
+        document.getElementById('mailBody').value=`${greeting}\n\nhiermit bestätigen wir die Schlüsselübergabe (Schlüssel-Nr.: ${c.keyNumber||'–'}, Status: ${c.keyStatus||'Im Büro'}) für ${c.name}.\n\nViele Grüße\nPhiLina GbR`;
+      }
       refreshMailtoHref();
     }
-    function refreshMailtoHref(){
-      const to=encodeURIComponent(document.getElementById('mailTo').value.trim());
-      const subj=encodeURIComponent(document.getElementById('mailSubject').value.trim());
-      const body=encodeURIComponent(document.getElementById('mailBody').value);
-      document.getElementById('mailMailtoLink').href=`mailto:${to}?subject=${subj}&body=${body}`;
-    }
-    async function copyMailDraft(){
-      const txt=`An: ${document.getElementById('mailTo').value}\nBetreff: ${document.getElementById('mailSubject').value}\n\n${document.getElementById('mailBody').value}`;
-      try{await navigator.clipboard.writeText(txt);showNotice('mailCopyMsg','✅ E-Mail-Entwurf kopiert.',false);}catch(_){showNotice('mailCopyMsg','⚠️ Bitte manuell kopieren.',true);}
+    function refreshMailtoHref(){const to=encodeURIComponent(document.getElementById('mailTo').value.trim());const subj=encodeURIComponent(document.getElementById('mailSubject').value.trim());const body=encodeURIComponent(document.getElementById('mailBody').value);document.getElementById('mailMailtoLink').href=`mailto:${to}?subject=${subj}&body=${body}`;}
+    async function copyMailDraft(){const txt=`An: ${document.getElementById('mailTo').value}\nBetreff: ${document.getElementById('mailSubject').value}\n\n${document.getElementById('mailBody').value}`;try{await navigator.clipboard.writeText(txt);showNotice('mailCopyMsg','✅ E-Mail-Entwurf kopiert.',false);}catch(_){showNotice('mailCopyMsg','⚠️ Bitte manuell kopieren.',true);}}
+    async function sendEmailDirectViaGas(){
+      const to=document.getElementById('mailTo').value.trim();
+      const subject=document.getElementById('mailSubject').value.trim();
+      const body=document.getElementById('mailBody').value.trim();
+      if(!to){showNotice('mailCopyMsg','⚠️ Bitte eine E-Mail-Adresse eingeben.',true);return;}
+      if(demoMode){showNotice('mailCopyMsg',`🧪 Demo-Modus: E-Mail an ${to} geprüft, aber NICHT versendet.`,false);return;}
+      if(!cfg.gasUrl||!navigator.onLine){showNotice('mailCopyMsg','⚠️ Offline – bitte „Mail-App“ nutzen.',true);return;}
+      try{await postGas({action:'sendClientEmail',email:{to,subject,body}});showNotice('mailCopyMsg',`✅ E-Mail an ${to} versendet.`,false);}
+      catch(e){showNotice('mailCopyMsg','⚠️ Versandfehler: '+e.message,true);}
     }
 
     /* ============== TOURENPLANUNG ============== */
@@ -720,7 +720,7 @@
           <div class="card-header" style="margin-bottom:4px;">
             <div><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">${escapeHtml(detectCluster(c))}</span> · PG ${c.careGrade||0}</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn-mini" onclick="openEmailModal('${escapeHtml(c.id)}')">✉️ E-Mail</button>
+              <button type="button" class="btn-mini" onclick="openEmailModal('${escapeHtml(c.id)}','leistungsnachweis')">✉️ E-Mail</button>
               <button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button>
               <button type="button" class="btn-mini danger" onclick="openDeleteAuthModal('${escapeHtml(c.id)}')">🔒 🗑️</button>
             </div>
@@ -744,7 +744,7 @@
     if (demoMode && !clients.length) resetDemoOnly();
     if (!selectedTourIds.size && clients.length) selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id)));
     syncDemoUi();
-    document.getElementById('budgetMonth').value=currentMonth();document.getElementById('tourDate').value=todayDate();document.getElementById('docDate').value=todayDate();document.getElementById('veronikaMonth').value=nextMonthKey();
+    document.getElementById('budgetMonth').value=currentMonth();document.getElementById('tourDate').value=todayDate();document.getElementById('docDate').value=todayDate();document.getElementById('veronikaMonth').value=nextMonthKey();document.getElementById('mailMonth').value=currentMonth();
     document.getElementById('cfgGasUrl').value=cfg.gasUrl||'';document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen';document.getElementById('cfgHomeAddr').value=cfg.homeAddr||'';document.getElementById('cfgKmRate').value=cfg.kmPauschale||0.30;
     const endMap = cfg.schoolEndByDay || {};
     document.getElementById('schMon').value=endMap[1]||'11:55';document.getElementById('schTue').value=endMap[2]||'13:00';document.getElementById('schWed').value=endMap[3]||'11:55';document.getElementById('schThu').value=endMap[4]||'13:00';document.getElementById('schFri').value=endMap[5]||'13:00';
