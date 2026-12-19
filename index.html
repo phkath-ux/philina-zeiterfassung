@@ -424,7 +424,6 @@
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
 
-    /* ============== EVELIN: FLEXIBLE WOCHENPLANUNG (15:00–18:30) + 3. WE AUSGENOMMEN + KALENDER-SYNC ============== */
     function getWeeksInMonth(monthKey) {
       const [y, m] = monthKey.split('-').map(Number);
       const last = new Date(y, m, 0).getDate();
@@ -450,7 +449,12 @@
         const dt = new Date(y, m - 1, d, 12, 0, 0);
         if (dt.getDay() === 6) {
           const sun = new Date(y, m - 1, d + 1, 12, 0, 0);
-          sats.push({ n: sats.length + 1, text: `${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}.` });
+          const m1 = MONTH_NAMES_DE[m - 1];
+          const m2 = MONTH_NAMES_DE[sun.getMonth()];
+          const rangeText = m1 === m2
+            ? `${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`
+            : `${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`;
+          sats.push({ n: sats.length + 1, text: rangeText });
         }
       }
       return sats;
@@ -474,7 +478,7 @@
     function buildVeronikaMessage() {
       const m = document.getElementById('veronikaMonth').value || nextMonthKey();
       const [y, mo] = m.split('-').map(Number);
-      const dueDate = new Date(y, (mo - 2), 15);
+      const dueDate = new Date(y, mo - 2, 15, 12, 0, 0);
       const monthLabel = fmtMonthYearDE(m);
       const dueLabel = `${dueDate.getDate()}. ${MONTH_NAMES_DE[dueDate.getMonth()]} ${dueDate.getFullYear()}`;
       document.getElementById('veronikaDueHint').textContent = `Fällig zum 15. des Vormonats (${dueLabel}) für ${monthLabel}.`;
@@ -487,8 +491,7 @@
       } else missBanner.style.display = 'none';
 
       const wes = getWeekendsInMonth(m);
-      const monthName = MONTH_NAMES_DE[mo - 1] || '';
-      const withMe = wes.filter(w => w.n !== 3).map(w => `${w.text} ${monthName}`);
+      const withMe = wes.filter(w => w.n !== 3).map(w => w.text);
       const thirdWe = wes.find(w => w.n === 3);
       const pickedLines = weeks.map(w => {
         const iso = weeklyPicks[w.key];
@@ -500,7 +503,7 @@
 
       document.getElementById('veronikaMsgText').value =
         `Hallo Veronika,\nhier die geplante Übersicht für Evelin im ${monthLabel} gemäß Beschluss vom 14.12.2026:\n\n` +
-        `• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe ? ` (3. Wochenende ${thirdWe.text} ${monthName} ausgenommen)` : ''}.\n` +
+        `• Wochenenden bei mir: ${withMe.join(', ')}${thirdWe ? ` (3. Wochenende ${thirdWe.text} ausgenommen)` : ''}.\n` +
         `• Wöchentliche Termine (15:00–18:30 Uhr):\n${pickedLines.join('\n')}\n` +
         `• Reguläre Schulzeiten (Mo/Mi bis 11:55 Uhr, Di/Do/Fr bis 13:00 Uhr) bleiben wie gehabt.\n\nViele Grüße\nPhilipp`;
     }
@@ -644,7 +647,6 @@
     function stopShiftTimer(){if(!timerRunning)return;const ref=(timerPaused&&pauseStartMs)?pauseStartMs:Date.now();timerRunning=false;timerPaused=false;clearInterval(clockInterval);localStorage.removeItem(KEYS.activeShift);document.getElementById('btnStartShift').disabled=false;document.getElementById('entryEnd').value=nowTime();document.getElementById('entryNetMinutes').value=Math.max(1,Math.ceil((ref-timerStartMs-pausedTotalMs)/60000));renderWorkShiftUI();}
     async function saveEntry(){const netMin=parseNum(document.getElementById('entryNetMinutes').value,0),rate=parseNum(document.getElementById('entryRate').value,35.50),distKm=parseNum(document.getElementById('entryDistanceKm').value,0),travelFee=parseNum(document.getElementById('entryTravelFee').value,distKm*parseNum(cfg.kmPauschale,0.30)),clientName=document.getElementById('entryClient').value;const entry={id:currentEntryId||('e_'+Date.now()),date:document.getElementById('entryDate').value||todayDate(),startTime:document.getElementById('entryStart').value,endTime:document.getElementById('entryEnd').value,durationMinutes:netMin,hoursDecimal:Number((netMin/60).toFixed(2)),startAddress:document.getElementById('entryStartAddr').value.trim(),endAddress:document.getElementById('entryEndAddr').value.trim(),distanceKm:distKm,travelFee:Number(travelFee.toFixed(2)),totalAmount:Number(((netMin/60)*rate+travelFee).toFixed(2)),clientName,staff:activeStaff,serviceType:document.getElementById('entryService').value.trim(),signatureDataUrl:sigPad.getUrl(),gbrSignerMode,gbrSignaturePhilippDataUrl:gbrSignerMode!=='Zhaki'?gbrSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrSignerMode!=='Philipp'?gbrSigZhaki.getUrl():''};entries.unshift(entry);saveJson(activeKey('entries'),entries);if(currentEvent?.id){doneEventIds=Array.from(new Set([...doneEventIds,String(currentEvent.id)]));saveJson(KEYS.doneIds,doneEventIds);}sigPad.clear();gbrSigPhilipp.clear();gbrSigZhaki.clear();lockAllSignatures();if(!demoMode){try{await postGas({action:'syncEntry',entry,syncToCalendar:false});showNotice('entryMsg','✅ Gespeichert.',false);}catch(_){enqueueAction({action:'syncEntry',entry,syncToCalendar:false});showNotice('entryMsg','⚠️ Offline gespeichert.',true);}}else showNotice('entryMsg','🧪 Im Demo-Modus lokal gespeichert.',false);renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();if(clientName)suggestNextFollowUp(clientName,entry.date,entry.startTime,entry.durationMinutes);}
 
-    /* ============== KUNDEN: ANLEGEN, BEARBEITEN & LÖSCHEN ============== */
     function openClientForm(editId){
       const wrap = document.getElementById('clientFormWrap');
       wrap.style.display = 'block';
@@ -692,13 +694,10 @@
         keyStatus: document.getElementById('newClientKeyStatus').value.trim() || 'Im Büro',
         hourlyRate: parseNum(document.getElementById('newClientRate').value, 35.50)
       });
-      if (existingId) {
-        clients = clients.map(x => String(x.id) === String(existingId) ? client : x);
-      } else {
-        clients.unshift(client);
-      }
+      if (existingId) clients = clients.map(x => String(x.id) === String(existingId) ? client : x);
+      else clients.unshift(client);
       saveJson(activeKey('clients'), clients);
-      renderClients(); renderBudgetPlanner(); renderOptimizedTour(); closeClientForm();
+      renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour(); closeClientForm();
       if (!demoMode) {
         try { await postGas({ action:'syncClient', client }); }
         catch (_) { enqueueAction({ action:'syncClient', client }); }
@@ -709,7 +708,7 @@
       if (!c || !confirm(`Kunde "${c.name}" wirklich löschen?`)) return;
       clients = clients.filter(x => String(x.id) !== String(id));
       saveJson(activeKey('clients'), clients);
-      renderClients(); renderBudgetPlanner(); renderOptimizedTour();
+      renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderOptimizedTour();
       if (!demoMode) {
         try { await postGas({ action:'deleteClient', client:c }); }
         catch (_) { enqueueAction({ action:'deleteClient', client:c }); }
@@ -734,7 +733,6 @@
       `).join('');
     }
 
-    /* ============== KASSE & EINSAETZHISTORIE ============== */
     function calcClientBudget(c,m){const rate=Math.max(0.01,parseNum(c.hourlyRate,35.50)),total=parseNum(c.careGrade,0)>=1?parseNum(cfg.entlastungsbetrag,131):0,list=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase()&&String(e.date||'').startsWith(m)),spent=list.reduce((s,e)=>s+parseNum(e.totalAmount,(parseNum(e.durationMinutes,0)/60)*rate),0),travelTotal=list.reduce((s,e)=>s+parseNum(e.travelFee,0),0),remaining=total-spent,rawPct=total>0?(spent/total)*100:0,spentPct=Math.min(100,Math.max(0,rawPct));return{total,spent,travelTotal,remaining,remainingHours:remaining/rate,rawPct,spentPct,remPct:Math.max(0,100-spentPct),list};}
     function toggleClientHistory(idx){const box=document.getElementById('hist_'+idx);if(box)box.classList.toggle('open');}
     function renderBudgetPlanner(){
