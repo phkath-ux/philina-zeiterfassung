@@ -49,6 +49,7 @@
     .history-box.open { display:block; }
     .history-item { font-size:.8rem; padding:6px 8px; border-radius:8px; background:#fff; border:1px solid var(--border); margin-top:6px; }
     .addr-suggest { margin-top:6px; border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; display:none; }
+    .addr-suggest-group { padding:5px 10px; font-size:.72rem; font-weight:800; color:var(--primary); background:var(--primary-soft); border-bottom:1px solid var(--border); text-transform:uppercase; letter-spacing:.02em; }
     .addr-suggest-item { padding:8px 10px; font-size:.82rem; cursor:pointer; border-bottom:1px solid var(--border); }
     .addr-suggest-item:last-child { border-bottom:none; }
     .addr-suggest-item:hover { background:var(--primary-soft); }
@@ -174,10 +175,14 @@
       <div class="card-header"><h3 class="card-title">🛒 Fahrtwege / Stopps</h3><button type="button" class="btn-mini" onclick="closeShoppingStopModal()">✖</button></div>
       <div class="grid-2">
         <div><label for="stopTag">Tag</label><select id="stopTag"><option value="Einkauf">🛒 Einkauf</option><option value="Apotheke">💊 Apotheke</option><option value="Arzt">🩺 Arzt</option><option value="Behoerde">🏛️ Behörde</option></select></div>
-        <div><label for="stopPlaceInput">Ort / Markt (konkrete Filiale suchen)</label><input type="text" id="stopPlaceInput" placeholder="z. B. Lidl Uelzen" oninput="scheduleStopSearch()" /></div>
+        <div><label for="stopPlaceInput">Ort / Arztpraxis / Filiale suchen</label><input type="text" id="stopPlaceInput" placeholder="z. B. Dr. Tobias Wille oder Lidl Uelzen" oninput="scheduleStopSearch()" /></div>
       </div>
       <div id="savedClientStopsBox" style="margin-top:8px;"></div>
-      <div class="row-2"><button type="button" class="btn-outline" onclick="searchStopCandidates(true)">📍 Filiale suchen</button><button type="button" class="btn-outline" onclick="openMapsForCurrentInput()">🗺️ Maps</button></div>
+      <div class="row-2">
+        <button type="button" class="btn-outline" onclick="searchStopCandidates(true)">🔍 Suchen (3-stufig)</button>
+        <button type="button" class="btn-outline" onclick="manualAddStopFromInput()">➕ Manuell übernehmen</button>
+        <button type="button" class="btn-outline" onclick="openMapsForCurrentInput()">🗺️ Maps</button>
+      </div>
       <div id="stopSuggestList" class="addr-suggest"></div>
       <div id="stopChainList"></div>
       <div class="grid-2"><div><label for="stopOrigin">Start</label><input type="text" id="stopOrigin" /></div><div><label for="stopDestination">Ziel</label><input type="text" id="stopDestination" /></div></div>
@@ -393,6 +398,13 @@
     const NDS_SCHOOL_VACATIONS = [['2026-10-12','2026-10-24'],['2026-12-23','2027-01-09'],['2027-02-01','2027-02-02'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-18'],['2027-07-08','2027-08-18'],['2027-10-16','2027-10-30']];
     function isNdsVacationOrHoliday(isoDate) { if (NDS_HOLIDAYS.has(isoDate)) return 'Feiertag (NDS)'; const d = new Date(isoDate + 'T12:00:00'); if (d.getDay()===0||d.getDay()===6) return 'Wochenende'; for (const [s,e] of NDS_SCHOOL_VACATIONS) if (isoDate>=s&&isoDate<=e) return 'Schulferien (NDS)'; return ''; }
 
+    const UELZEN_KNOWN_PLACES = [
+      { tag:'Arzt', label:'Dr. Tobias Wille', address:'Dr. Tobias Wille, Bahnhofstraße 13, 29525 Uelzen', lat:52.9657, lng:10.5621 },
+      { tag:'Arzt', label:'Helios Klinikum Uelzen', address:'Helios Klinikum Uelzen, Hauenriede 4, 29525 Uelzen', lat:52.9718, lng:10.5426 },
+      { tag:'Behoerde', label:'Rathaus Uelzen', address:'Rathaus Uelzen, Herzogenplatz 2, 29525 Uelzen', lat:52.9647, lng:10.5582 },
+      { tag:'Einkauf', label:'Edeka Bahnhofstraße Uelzen', address:'Edeka Uelzen, Bahnhofstraße 1, 29525 Uelzen', lat:52.9660, lng:10.5612 }
+    ];
+
     const DEMO_FLAG_KEY = 'philina_demo_mode_v1';
     const WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1';
     const TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1';
@@ -406,6 +418,7 @@
     let addrLookupTimer = null;
     let stopSearchTimer = null;
     let activeMailClient = null;
+    let lastStopCandidates = [];
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
@@ -479,15 +492,16 @@
     async function copyMailDraft(){const txt=`An: ${document.getElementById('mailTo').value}\nBetreff: ${document.getElementById('mailSubject').value}\n\n${document.getElementById('mailBody').value}`;try{await navigator.clipboard.writeText(txt);showNotice('mailCopyMsg','✅ E-Mail-Entwurf kopiert.',false);}catch(_){showNotice('mailCopyMsg','⚠️ Bitte manuell kopieren.',true);}}
     async function sendEmailDirectViaGas(){const to=document.getElementById('mailTo').value.trim();const subject=document.getElementById('mailSubject').value.trim();const body=document.getElementById('mailBody').value.trim();if(!to){showNotice('mailCopyMsg','⚠️ Bitte eine E-Mail-Adresse eingeben.',true);return;}if(demoMode){showNotice('mailCopyMsg',`🧪 Demo-Modus: E-Mail an ${to} geprüft, aber NICHT versendet.`,false);return;}if(!cfg.gasUrl||!navigator.onLine){showNotice('mailCopyMsg','⚠️ Offline – bitte „Mail-App“ nutzen.',true);return;}try{await postGas({action:'sendClientEmail',email:{to,subject,body}});showNotice('mailCopyMsg',`✅ E-Mail an ${to} versendet.`,false);}catch(e){showNotice('mailCopyMsg','⚠️ Versandfehler: '+e.message,true);}}
 
-    /* ============== KUNDENSPEZIFISCHE STOPP-FILIALEN & FAHRKOSTEN ============== */
+    /* ============== 3-STUFIGE STOPP-SUCHE (FAVORITEN / OVERPASS + NOMINATIM / MANUELL) ============== */
     function getActiveClientKey(){ return document.getElementById('entryClient')?.value || 'Allgemein'; }
+    function escapeRegex(s){ return String(s||'').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     function renderSavedClientStops(){
       const key = getActiveClientKey();
       const saved = clientSavedStops[key] || [];
       const box = document.getElementById('savedClientStopsBox');
       if (!box) return;
       if (!saved.length) { box.innerHTML = ''; return; }
-      box.innerHTML = `<div style="font-size:.76rem;color:var(--muted);margin-bottom:4px;">Gespeicherte Filialen für <strong>${escapeHtml(key)}</strong>:</div>` +
+      box.innerHTML = `<div style="font-size:.76rem;color:var(--muted);margin-bottom:4px;">Gespeicherte Stopps für <strong>${escapeHtml(key)}</strong>:</div>` +
         saved.map((s,i) => `<button type="button" class="btn-mini" style="margin:0 6px 6px 0;" onclick="pickSavedStop(${i})">⭐ ${escapeHtml(s.label)}</button>`).join('');
     }
     function pickSavedStop(i){
@@ -498,37 +512,129 @@
       previewMultiStopRoute();
     }
     function scheduleStopSearch(){ clearTimeout(stopSearchTimer); stopSearchTimer = setTimeout(() => searchStopCandidates(false), 450); }
+    function getLocalFavoriteMatches(raw){
+      const q = raw.toLowerCase();
+      const clientKey = getActiveClientKey();
+      const own = (clientSavedStops[clientKey] || []).map(x => Object.assign({}, x, { source:'Kunden-Favorit' }));
+      const known = UELZEN_KNOWN_PLACES.map(x => Object.assign({}, x, { source:'Uelzen-Praxis / Favorit' }));
+      const seen = new Set();
+      const out = [];
+      for (const item of [...own, ...known]) {
+        const hay = `${item.label||''} ${item.address||''} ${item.tag||''}`.toLowerCase();
+        if (hay.includes(q) && !seen.has(item.address)) {
+          seen.add(item.address);
+          out.push(item);
+        }
+      }
+      return out.slice(0, 6);
+    }
+    async function fetchOverpassMedical(raw){
+      const safe = escapeRegex(raw.replace(/uelzen|29525|dr\.?/gi, '').trim() || raw);
+      const ql = `[out:json][timeout:8];(node["amenity"~"doctors|clinic|hospital|pharmacy|dentist"]["name"~"${safe}",i](around:15000,52.965,10.566);way["amenity"~"doctors|clinic|hospital|pharmacy|dentist"]["name"~"${safe}",i](around:15000,52.965,10.566););out center 6;`;
+      const res = await fetch('https://overpass-api.de/api/interpreter', {
+        method:'POST',
+        body:'data=' + encodeURIComponent(ql),
+        headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' }
+      });
+      const data = await res.json();
+      const elems = Array.isArray(data?.elements) ? data.elements : [];
+      return elems.map(el => {
+        const t = el.tags || {};
+        const name = t.name || raw;
+        const street = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ');
+        const city = [t['addr:postcode'], t['addr:city']].filter(Boolean).join(' ');
+        const addr = [name, street, city || '29525 Uelzen'].filter(Boolean).join(', ');
+        const lat = Number(el.lat ?? el.center?.lat ?? 52.965);
+        const lng = Number(el.lon ?? el.center?.lon ?? 10.566);
+        const tag = t.amenity === 'pharmacy' ? 'Apotheke' : 'Arzt';
+        return { tag, label: name, address: addr, lat, lng, source: 'Overpass (Praxis/Apotheke)' };
+      });
+    }
+    async function fetchNominatimStops(raw){
+      const q = /uelzen|ebstorf|westerweyhe|holdenstedt/i.test(raw) ? raw : `${raw} Uelzen`;
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=de&q=${encodeURIComponent(q)}`, { headers:{ 'Accept-Language':'de' } });
+      const hits = await res.json();
+      if (!Array.isArray(hits)) return [];
+      return hits.map(h => {
+        const a = h.address || {};
+        const name = (h.display_name || '').split(',')[0] || raw;
+        const street = [a.road, a.house_number].filter(Boolean).join(' ');
+        const city = [a.postcode, a.city || a.town || a.village || a.municipality].filter(Boolean).join(' ');
+        const addr = [name, street, city].filter(Boolean).join(', ');
+        return { tag: document.getElementById('stopTag').value, label: name, address: addr, lat: Number(h.lat) || 52.965, lng: Number(h.lon) || 10.566, source: 'Nominatim (Adresse/Filiale)', detail: h.display_name };
+      });
+    }
     async function searchStopCandidates(showEmpty){
       const raw = (document.getElementById('stopPlaceInput').value || '').trim();
       const list = document.getElementById('stopSuggestList');
       if (raw.length < 3) { list.style.display = 'none'; return; }
-      const q = /uelzen|ebstorf|westerweyhe|holdenstedt/i.test(raw) ? raw : `${raw} Uelzen`;
-      try{
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=de&q=${encodeURIComponent(q)}`,{headers:{'Accept-Language':'de'}});
-        const hits = await res.json();
-        if (!Array.isArray(hits) || !hits.length) {
-          if (showEmpty) { list.innerHTML = '<div class="addr-suggest-item">Keine konkrete Filiale gefunden – bitte Straße/Ort ergänzen.</div>'; list.style.display = 'block'; }
-          return;
+
+      // Stufe 1: Eigene Favoriten / Kunden-Stopps + bekannte Uelzener Praxen
+      const localHits = getLocalFavoriteMatches(raw);
+      lastStopCandidates = localHits.slice();
+
+      let html = '';
+      if (localHits.length) {
+        html += `<div class="addr-suggest-group">1 · Eigene Favoriten &amp; Uelzener Praxen</div>`;
+        html += localHits.map((c, idx) => `<div class="addr-suggest-item" onclick="selectStopCandidateByIndex(${idx})"><strong>⭐ ${escapeHtml(c.address)}</strong><div style="font-size:.73rem;color:var(--muted);">${escapeHtml(c.source)}</div></div>`).join('');
+      }
+      html += `<div class="addr-suggest-group">2 · Live-Suche (Overpass Praxen + Nominatim) …</div>`;
+      list.innerHTML = html;
+      list.style.display = 'block';
+
+      // Stufe 2: Overpass API + Nominatim parallel
+      const [ovRes, nomRes] = await Promise.allSettled([fetchOverpassMedical(raw), fetchNominatimStops(raw)]);
+      const seen = new Set(localHits.map(x => x.address.toLowerCase()));
+      const remoteHits = [];
+      for (const r of [ovRes, nomRes]) {
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+          for (const item of r.value) {
+            const k = String(item.address || '').toLowerCase();
+            if (k && !seen.has(k)) {
+              seen.add(k);
+              remoteHits.push(item);
+            }
+          }
         }
-        list.innerHTML = hits.map(h => {
-          const a = h.address || {};
-          const name = (h.display_name || '').split(',')[0] || raw;
-          const street = [a.road, a.house_number].filter(Boolean).join(' ');
-          const city = [a.postcode, a.city||a.town||a.village||a.municipality].filter(Boolean).join(' ');
-          const addr = [name, street, city].filter(Boolean).join(', ');
-          return `<div class="addr-suggest-item" onclick="selectStopCandidate('${escapeHtml(addr)}',${Number(h.lat)||52.965},${Number(h.lon)||10.566})"><strong>${escapeHtml(addr)}</strong><div style="font-size:.73rem;color:var(--muted);">${escapeHtml(h.display_name)}</div></div>`;
+      }
+
+      lastStopCandidates = [...localHits, ...remoteHits];
+      let finalHtml = '';
+      if (localHits.length) {
+        finalHtml += `<div class="addr-suggest-group">1 · Eigene Favoriten &amp; Uelzener Praxen</div>`;
+        finalHtml += localHits.map((c, idx) => `<div class="addr-suggest-item" onclick="selectStopCandidateByIndex(${idx})"><strong>⭐ ${escapeHtml(c.address)}</strong><div style="font-size:.73rem;color:var(--muted);">${escapeHtml(c.source)}</div></div>`).join('');
+      }
+      if (remoteHits.length) {
+        finalHtml += `<div class="addr-suggest-group">2 · Overpass API (Praxen/Apotheken) &amp; Nominatim</div>`;
+        finalHtml += remoteHits.map((c, i) => {
+          const idx = localHits.length + i;
+          return `<div class="addr-suggest-item" onclick="selectStopCandidateByIndex(${idx})"><strong>${escapeHtml(c.address)}</strong><div style="font-size:.73rem;color:var(--muted);">${escapeHtml(c.source)}${c.detail ? ' · ' + escapeHtml(c.detail) : ''}</div></div>`;
         }).join('');
-        list.style.display = 'block';
-      }catch(_){}
+      } else if (showEmpty && !localHits.length) {
+        finalHtml += `<div class="addr-suggest-group">2 · Overpass API &amp; Nominatim</div><div class="addr-suggest-item" style="color:var(--muted);">Kein Live-Treffer gefunden.</div>`;
+      }
+
+      // Stufe 3: Manuelle Übernahme / Google Maps
+      finalHtml += `<div class="addr-suggest-group">3 · Manuelle Übernahme / Google Maps</div>`;
+      finalHtml += `<div class="addr-suggest-item" onclick="manualAddStopFromInput()"><strong>➕ „${escapeHtml(raw)}“ manuell übernehmen</strong><div style="font-size:.73rem;color:var(--muted);">Wird als Favorit beim Kunden gespeichert &amp; per Geocoding berechnet.</div></div>`;
+      finalHtml += `<div class="addr-suggest-item" onclick="openMapsForCurrentInput()"><strong>🗺️ „${escapeHtml(raw)}“ in Google Maps öffnen</strong><div style="font-size:.73rem;color:var(--muted);">Exakte Adresse dort prüfen und hier einfügen.</div></div>`;
+
+      list.innerHTML = finalHtml;
+      list.style.display = 'block';
     }
-    function selectStopCandidate(addr, lat, lng){
-      const tag = document.getElementById('stopTag').value;
+    function selectStopCandidateByIndex(idx){
+      const item = lastStopCandidates[idx];
+      if (!item) return;
+      selectStopCandidate(item.address, item.lat, item.lng, item.tag);
+    }
+    function selectStopCandidate(addr, lat, lng, forcedTag){
+      const tag = forcedTag || document.getElementById('stopTag').value;
       const clientKey = getActiveClientKey();
       currentStopsChain.push({ tag, place: addr, lat, lng });
       const arr = clientSavedStops[clientKey] || [];
       if (!arr.some(x => x.address === addr)) {
         arr.unshift({ tag, label: addr.split(',').slice(0,2).join(','), address: addr, lat, lng });
-        clientSavedStops[clientKey] = arr.slice(0, 6);
+        clientSavedStops[clientKey] = arr.slice(0, 8);
         saveJson(CLIENT_STOPS_KEY, clientSavedStops);
       }
       document.getElementById('stopPlaceInput').value = '';
@@ -536,6 +642,13 @@
       renderSavedClientStops();
       renderStopChain();
       previewMultiStopRoute();
+    }
+    async function manualAddStopFromInput(){
+      const raw = (document.getElementById('stopPlaceInput').value || '').trim();
+      if (!raw) return;
+      const addr = /uelzen|ebstorf|westerweyhe|holdenstedt|29525|29574/i.test(raw) ? raw : `${raw}, 29525 Uelzen`;
+      const pt = await geocodeSimple(addr);
+      selectStopCandidate(addr, pt ? pt.lat : null, pt ? pt.lng : null, document.getElementById('stopTag').value);
     }
     function openShoppingStopModal(){
       document.getElementById('stopOrigin').value = document.getElementById('entryStartAddr').value.trim() || getLastDestinationAddress();
@@ -548,7 +661,7 @@
     function closeShoppingStopModal(){ document.getElementById('shoppingStopModal').classList.remove('open'); }
     function removeStopFromChain(i){ currentStopsChain.splice(i,1); renderStopChain(); previewMultiStopRoute(); }
     function renderStopChain(){ document.getElementById('stopChainList').innerHTML = currentStopsChain.map((s,i)=>`<div class="stop-chip"><span>${i+1}. [#${escapeHtml(s.tag)}] ${escapeHtml(s.place)}</span><button type="button" class="btn-mini" onclick="removeStopFromChain(${i})">✖</button></div>`).join(''); }
-    function openMapsForCurrentInput(){ window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(document.getElementById('stopPlaceInput').value.trim()||'Lidl Uelzen')}`,'_blank','noopener'); }
+    function openMapsForCurrentInput(){ window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(document.getElementById('stopPlaceInput').value.trim()||'Uelzen')}`,'_blank','noopener'); }
     async function geocodeSimple(addr){
       if(!addr)return null;
       try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q=${encodeURIComponent(addr)}`);const d=await r.json();if(d&&d[0])return{lat:Number(d[0].lat),lng:Number(d[0].lon)};}catch(_){}
