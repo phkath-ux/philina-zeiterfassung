@@ -39,6 +39,10 @@
     .filter-chip.active, .staff-chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .preset-active { background:var(--primary) !important; color:#fff !important; border-color:var(--primary) !important; }
     .factor-active { border-color:var(--primary) !important; background:#faf2fb !important; box-shadow:0 0 0 2px rgba(91,24,92,.14); }
+    .role-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 12px; }
+    .role-btn { border:2px solid var(--border); background:#fcfafd; border-radius:14px; padding:14px 10px; text-align:center; cursor:pointer; color:var(--text); font-weight:800; }
+    .role-btn.active { border-color:var(--primary); background:var(--primary-soft); color:var(--primary); box-shadow:0 0 0 2px rgba(91,24,92,.15); }
+    .cluster-days-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-top:10px; }
     .lanes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:12px; margin-top:10px; align-items:start; }
     .lane-box { border:1.5px solid var(--border); border-radius:14px; padding:10px; background:#fcfafd; }
     .lane-title { font-size:.86rem; font-weight:800; color:var(--primary); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
@@ -103,8 +107,10 @@
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; } .modal-backdrop.open { display:flex; }
     .modal-card { width:100%; max-width:560px; max-height:92vh; overflow-y:auto; background:#fff; border-radius:18px; padding:18px; }
     .lock-overlay { position:fixed; inset:0; background:linear-gradient(160deg,#481049 0%,#240825 100%); z-index:120; display:flex; align-items:center; justify-content:center; padding:18px; }
-    .lock-card { width:100%; max-width:420px; background:#fff; border-radius:22px; padding:22px; }
+    .lock-card { width:100%; max-width:440px; background:#fff; border-radius:22px; padding:22px; }
     .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(6,1fr); padding:6px 2px; z-index:40; }
+    body.role-zhaki .admin-only { display:none !important; }
+    body.role-zhaki .bottom-nav { grid-template-columns:repeat(2,1fr); }
     .nav-btn { background:transparent; color:var(--muted); padding:6px 2px; font-size:.68rem; display:flex; flex-direction:column; align-items:center; gap:3px; } .nav-btn.active { color:var(--primary); background:var(--primary-soft); }
     .print-sheet { display:none; }
     @media print { body.print-single-client > :not(.print-sheet) { display:none !important; } body.print-single-client .print-sheet { display:block !important; padding:24px; } }
@@ -116,8 +122,14 @@
 <body>
   <div id="lockOverlay" class="lock-overlay">
     <div class="lock-card">
-      <h2 style="margin:0 0 8px;color:var(--primary);">🔐 PhiLina Login</h2>
-      <div id="setupPassFields" style="display:none;"><label for="setupPass1">🔑 Neues Passwort</label><input type="password" id="setupPass1" /><label for="setupPass2" style="margin-top:8px;">🔁 Wiederholen</label><input type="password" id="setupPass2" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="setupPassword()">✅ Speichern</button></div>
+      <h2 style="margin:0 0 6px;color:var(--primary);">🔐 PhiLina Login</h2>
+      <div style="font-size:.82rem;color:var(--muted);">1. Bitte zuerst die Rolle für dieses Gerät wählen:</div>
+      <div class="role-grid">
+        <button type="button" id="roleBtnPhilipp" class="role-btn active" onclick="selectLoginRole('philipp')">👨 Philipp<div style="font-size:.72rem;font-weight:600;color:var(--muted);margin-top:2px;">Admin · Vollzugriff</div></button>
+        <button type="button" id="roleBtnZhaki" class="role-btn" onclick="selectLoginRole('zhaki')">👩 Zhaki<div style="font-size:.72rem;font-weight:600;color:var(--muted);margin-top:2px;">Einsatz-Modus</div></button>
+      </div>
+      <div id="loginRoleHint" class="pill-tag" style="margin-bottom:10px;display:block;text-align:center;">Anmeldung als Philipp (Admin)</div>
+      <div id="setupPassFields" style="display:none;"><label for="setupPass1">🔑 Neues Passwort für diese Rolle</label><input type="password" id="setupPass1" /><label for="setupPass2" style="margin-top:8px;">🔁 Wiederholen</label><input type="password" id="setupPass2" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="setupPassword()">✅ Speichern &amp; starten</button></div>
       <div id="loginPassFields"><label for="loginPass">🔑 Passwort</label><input type="password" id="loginPass" onkeydown="if(event.key==='Enter') unlockWithPassword();" /><button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockWithPassword()">🔓 Entsperren</button><button type="button" id="btnBiometricLogin" class="btn-outline" style="width:100%;margin-top:8px;display:none;" onclick="unlockWithBiometrics()">🪪 Face ID / Fingerabdruck</button></div>
       <div id="lockMsg" class="warn-banner" style="display:none;"></div>
     </div>
@@ -209,9 +221,10 @@
   <header class="topbar">
     <div class="topbar-left"><div class="brand-icon">💜</div><div><h1 class="brand-title">PhiLina Zeiterfassung</h1><p class="brand-sub">Philipp Kath &amp; Zhaklina Pavlovska-Mitreva GbR</p></div></div>
     <div class="topbar-right">
+      <span id="activeRoleBadge" class="pill-tag">👨 Admin</span>
       <span id="demoBadgeTop" class="pill-tag pill-demo" style="display:none;">🧪 Demo</span>
-      <button type="button" class="cloud-pill" onclick="lockApp()">🔒</button>
-      <button type="button" class="cloud-pill" onclick="switchTab('sync')"><span id="cloudDot" class="cloud-dot"></span><span id="cloudLabel">Lokal</span></button>
+      <button type="button" class="cloud-pill" onclick="lockApp()" title="Sperren / Rolle wechseln">🔒</button>
+      <button type="button" class="cloud-pill admin-only" onclick="switchTab('sync')"><span id="cloudDot" class="cloud-dot"></span><span id="cloudLabel">Lokal</span></button>
     </div>
   </header>
 
@@ -239,11 +252,26 @@
       </div>
     </section>
 
-    <section id="tab-touren" class="tab-panel">
+    <section id="tab-touren" class="tab-panel admin-only">
       <div class="card">
-        <div class="card-header"><h2 class="card-title">🧭 Streckenoptimierte Tourenplanung (3 Spuren)</h2><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-mini" onclick="resetCustomTourOrder()">↺ Auto-Reihenfolge</button><button type="button" class="btn-primary" onclick="renderOptimizedTour(true)">⚡ Neu berechnen</button></div></div>
+        <div class="card-header">
+          <h2 class="card-title">🧭 Cluster-Tage &amp; Auto-Tourenplanung (3 Spuren)</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-mini" onclick="resetCustomTourOrder()">↺ Reset</button>
+            <button type="button" class="btn-blue" style="flex:0 0 auto;padding:8px 12px;" onclick="autoDistributeTour()">⚡ Auto-Verteilen (Shuttle &amp; Evelin)</button>
+            <button type="button" class="btn-primary" onclick="renderOptimizedTour(true)">🔄 Neu</button>
+          </div>
+        </div>
+        <div style="font-size:.78rem;color:var(--muted);">Feste Ortschafts-Tage (bei Datumsauswahl automatisch vorselektiert):</div>
+        <div class="cluster-days-row">
+          <div><label for="cdMon">Montag</label><select id="cdMon" onchange="saveClusterDays()"><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option><option value="Alle">Alle Orte</option></select></div>
+          <div><label for="cdTue">Dienstag</label><select id="cdTue" onchange="saveClusterDays()"><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option><option value="Alle">Alle Orte</option></select></div>
+          <div><label for="cdWed">Mittwoch</label><select id="cdWed" onchange="saveClusterDays()"><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option><option value="Alle">Alle Orte</option></select></div>
+          <div><label for="cdThu">Donnerstag</label><select id="cdThu" onchange="saveClusterDays()"><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option><option value="Alle">Alle Orte</option></select></div>
+          <div><label for="cdFri">Freitag</label><select id="cdFri" onchange="saveClusterDays()"><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option><option value="Alle">Alle Orte</option></select></div>
+        </div>
         <div class="grid-2">
-          <div><label for="tourDate">Tag</label><input type="date" id="tourDate" onchange="onTourDateOrClusterChange()" /></div>
+          <div><label for="tourDate">Tag</label><input type="date" id="tourDate" onchange="onTourDateChange()" /></div>
           <div><label for="tourCluster">Gebiet / Cluster</label><select id="tourCluster" onchange="onTourDateOrClusterChange()"><option value="Alle">Alle Orte (Gesamt-Tour)</option><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option></select></div>
           <div><label for="tourStartTime">Startzeit</label><input type="time" id="tourStartTime" value="08:30" onchange="renderOptimizedTour(true)" /></div>
           <div><label for="tourSlotMinutes">Einsatzdauer / Stopp (Min.)</label><input type="number" id="tourSlotMinutes" min="15" step="15" value="60" onchange="renderOptimizedTour(true)" /></div>
@@ -284,7 +312,7 @@
       </div>
     </section>
 
-    <section id="tab-kasse" class="tab-panel">
+    <section id="tab-kasse" class="tab-panel admin-only">
       <div class="card">
         <div class="card-header"><h2 class="card-title">🧮 Langfrist- &amp; Quartals-Rechner (Planung)</h2><span class="pill-tag">2027 PNOG</span></div>
         <div class="grid-2">
@@ -312,10 +340,10 @@
 
     <section id="tab-kunden" class="tab-panel">
       <div class="card">
-        <div class="card-header"><h2 class="card-title">👥 Kunden</h2><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-outline" onclick="resetDemoOnly()">🧪 Demo zurücksetzen</button><button type="button" class="btn-primary" onclick="openClientForm()">➕ Neu</button></div></div>
-        <div style="margin-bottom:8px;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="demoModeToggleClients" style="width:auto;" onchange="toggleDemoMode(this.checked)" /><span><strong>🧪 Demo-Modus aktiv</strong> (nur 10 Musterkunden – Cloud-Sync überschreibt sie nicht)</span></label></div>
+        <div class="card-header"><h2 class="card-title">👥 Kunden</h2><div class="admin-only" style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-outline" onclick="resetDemoOnly()">🧪 Demo zurücksetzen</button><button type="button" class="btn-primary" onclick="openClientForm()">➕ Neu</button></div></div>
+        <div class="admin-only" style="margin-bottom:8px;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="demoModeToggleClients" style="width:auto;" onchange="toggleDemoMode(this.checked)" /><span><strong>🧪 Demo-Modus aktiv</strong> (nur 10 Musterkunden – Cloud-Sync überschreibt sie nicht)</span></label></div>
         <input type="search" id="clientSearch" placeholder="🔍 Name, Ort, Kasse, Schlüssel …" oninput="renderClients()" />
-        <div id="clientFormWrap" style="display:none;margin-top:12px;border:1.5px solid var(--border);border-radius:14px;padding:12px;background:#fcfafd;">
+        <div id="clientFormWrap" class="admin-only" style="display:none;margin-top:12px;border:1.5px solid var(--border);border-radius:14px;padding:12px;background:#fcfafd;">
           <div class="card-header" style="margin-bottom:4px;"><strong id="clientFormTitle">Neuer Kunde</strong><button type="button" class="btn-mini" onclick="closeClientForm()">✖</button></div>
           <input type="hidden" id="editClientId" />
           <div class="grid-2">
@@ -351,7 +379,7 @@
       </div>
     </section>
 
-    <section id="tab-vertraege" class="tab-panel">
+    <section id="tab-vertraege" class="tab-panel admin-only">
       <div class="card">
         <div class="card-header"><h2 class="card-title">📄 Verträge (Archiv im Drive)</h2><span class="pill-tag">App-Signatur (kein QES)</span></div>
         <div class="grid-2">
@@ -373,7 +401,7 @@
       </div>
     </section>
 
-    <section id="tab-sync" class="tab-panel">
+    <section id="tab-sync" class="tab-panel admin-only">
       <div class="card">
         <div class="card-header"><h2 class="card-title">☁️ Sync &amp; App</h2><span id="queueBadge" class="pill-tag">📤 0</span></div>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;"><input type="checkbox" id="demoModeToggleSync" style="width:auto;" onchange="toggleDemoMode(this.checked)" /><span><strong>🧪 Demo-Modus</strong> (getrennter Speicher, nur 10 Musterkunden, kein Kalender-Schreiben)</span></label>
@@ -393,7 +421,7 @@
           <div><label for="schFri">Fr (Unterrichtsende)</label><input type="time" id="schFri" value="13:00" /></div>
         </div>
         <div class="row-2"><button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, connectAndSync)">🔄 Sync &amp; Plan speichern</button><button type="button" class="btn-outline" onclick="guardClick(this, () => flushQueue(true))">📤 Senden</button></div>
-        <div class="row-2"><button type="button" class="btn-outline" onclick="registerBiometrics()">🪪 Face ID / Fingerabdruck</button><button type="button" class="btn-outline" onclick="changePasswordPrompt()">🔑 Passwort</button></div>
+        <div class="row-2"><button type="button" class="btn-outline" onclick="registerBiometrics()">🪪 Face ID / Fingerabdruck (aktuelle Rolle)</button><button type="button" class="btn-outline" onclick="changePasswordPrompt()">🔑 Passwort (aktuelle Rolle)</button></div>
         <div id="syncMsg" class="ok-banner" style="display:none;"></div>
       </div>
     </section>
@@ -439,11 +467,11 @@
 
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="einsatz" onclick="switchTab('einsatz')"><span class="js-cal-badge sm"></span><span>Einsätze</span></button>
-    <button type="button" class="nav-btn" data-tab="touren" onclick="switchTab('touren')">🧭<span>Touren</span></button>
-    <button type="button" class="nav-btn" data-tab="kasse" onclick="switchTab('kasse')">🏥<span>Kasse</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="touren" onclick="switchTab('touren')">🧭<span>Touren</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="kasse" onclick="switchTab('kasse')">🏥<span>Kasse</span></button>
     <button type="button" class="nav-btn" data-tab="kunden" onclick="switchTab('kunden')">👥<span>Kunden</span></button>
-    <button type="button" class="nav-btn" data-tab="vertraege" onclick="switchTab('vertraege')">📄<span>Verträge</span></button>
-    <button type="button" class="nav-btn" data-tab="sync" onclick="switchTab('sync')">☁️<span>Sync</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="vertraege" onclick="switchTab('vertraege')">📄<span>Verträge</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="sync" onclick="switchTab('sync')">☁️<span>Sync</span></button>
   </nav>
 
   <script>
@@ -478,13 +506,17 @@
     ];
 
     const VP_BUDGETS_2027 = { 2:1100, 3:1650, 4:2375, 5:3000 };
-    const DEMO_FLAG_KEY = 'philina_demo_mode_v1', WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1', TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1', CLIENT_STOPS_KEY = 'philina_client_saved_stops_v1', TOUR_ASSIGN_KEY = 'philina_tour_assignments_v1', TOUR_PLAN_KEY = 'philina_tour_plan_v2', LAST_SYNC_KEY = 'philina_last_sync_iso';
+    const DEMO_FLAG_KEY = 'philina_demo_mode_v1', WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1', TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1', CLIENT_STOPS_KEY = 'philina_client_saved_stops_v1', TOUR_ASSIGN_KEY = 'philina_tour_assignments_v1', TOUR_PLAN_KEY = 'philina_tour_plan_v2', LAST_SYNC_KEY = 'philina_last_sync_iso', CLUSTER_DAYS_KEY = 'philina_cluster_days_v1', ACTIVE_ROLE_KEY = 'philina_active_role_v1';
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
+    let activeRole = localStorage.getItem(ACTIVE_ROLE_KEY) || 'philipp';
+    let clusterDays = loadJson(CLUSTER_DAYS_KEY, { 1:'Uelzen', 2:'Ebstorf', 3:'Uelzen', 4:'Holdenstedt', 5:'Westerweyhe' });
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {}), selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, [])), clientSavedStops = loadJson(CLIENT_STOPS_KEY, {}), tourStopAssignments = loadJson(TOUR_ASSIGN_KEY, {}), tourPlanStore = loadJson(TOUR_PLAN_KEY, {});
     let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '45_13_45b', draftStopEdits = {};
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
+    function roleHashKey(r) { return r === 'zhaki' ? 'philina_v2_auth_hash_zhaki' : KEYS.authHash; }
+    function roleBioKey(r) { return r === 'zhaki' ? 'philina_v2_bio_cred_id_zhaki' : KEYS.bioCredId; }
 
     let cfg = loadJson(KEYS.cfg, {
       gasUrl:'https://script.google.com/macros/s/AKfycbxhRMcpkFIi8PfZYwL2avODBnnEfqTMYYzb0pcleCCMT0V9WpaYCM6bnDTTyz-4CLxQ6w/exec',
@@ -532,6 +564,61 @@
     function fmtMin(m) { const x = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`; }
     function getScheduleEndForDate(isoDate) { const d = new Date(isoDate + 'T12:00:00'); const map = cfg.schoolEndByDay || { 1:'11:55', 2:'13:00', 3:'11:55', 4:'13:00', 5:'13:00' }; return map[d.getDay()] || '13:00'; }
     function renderCalBadges() { const iso = document.getElementById('tourDate')?.value || todayDate(); const d = new Date(iso + 'T12:00:00'); const wd = ['SO','MO','DI','MI','DO','FR','SA'][d.getDay()] || 'SA'; const day = String(d.getDate()); document.querySelectorAll('.js-cal-badge').forEach(el => { const isSm = el.classList.contains('sm'); el.className = `js-cal-badge cal-badge${isSm?' cal-badge-sm':''}`; el.innerHTML = `<span class="cal-badge-top">${wd}</span><span class="cal-badge-day">${day}</span>`; }); }
+
+    function applyRoleUi() {
+      const isZhaki = activeRole === 'zhaki';
+      document.body.classList.toggle('role-zhaki', isZhaki);
+      const badge = document.getElementById('activeRoleBadge');
+      if (badge) badge.textContent = isZhaki ? '👩 Zhaki (Einsatz)' : '👨 Admin';
+      if (isZhaki) {
+        currentFilter = 'Zhaki';
+        document.querySelectorAll('#calendarFilterRow .filter-chip').forEach(b=>b.classList.toggle('active',b.dataset.filter==='Zhaki'));
+        switchTab('einsatz');
+      }
+      renderClients();
+      renderCalendarEvents();
+    }
+
+    function selectLoginRole(r) {
+      activeRole = r === 'zhaki' ? 'zhaki' : 'philipp';
+      document.getElementById('roleBtnPhilipp').classList.toggle('active', activeRole === 'philipp');
+      document.getElementById('roleBtnZhaki').classList.toggle('active', activeRole === 'zhaki');
+      document.getElementById('loginRoleHint').textContent = activeRole === 'zhaki' ? 'Anmeldung als Zhaki (Einsatz-Modus)' : 'Anmeldung als Philipp (Admin)';
+      document.getElementById('lockMsg').style.display = 'none';
+      initLockScreen();
+    }
+
+    function saveClusterDays() {
+      clusterDays = {
+        1: document.getElementById('cdMon').value,
+        2: document.getElementById('cdTue').value,
+        3: document.getElementById('cdWed').value,
+        4: document.getElementById('cdThu').value,
+        5: document.getElementById('cdFri').value
+      };
+      saveJson(CLUSTER_DAYS_KEY, clusterDays);
+    }
+
+    function loadClusterDaysToUi() {
+      const m = clusterDays || {};
+      document.getElementById('cdMon').value = m[1] || 'Uelzen';
+      document.getElementById('cdTue').value = m[2] || 'Ebstorf';
+      document.getElementById('cdWed').value = m[3] || 'Uelzen';
+      document.getElementById('cdThu').value = m[4] || 'Holdenstedt';
+      document.getElementById('cdFri').value = m[5] || 'Westerweyhe';
+    }
+
+    function onTourDateChange() {
+      const iso = document.getElementById('tourDate').value || todayDate();
+      const dow = new Date(iso + 'T12:00:00').getDay();
+      if (dow >= 1 && dow <= 5 && clusterDays[dow]) {
+        const cl = clusterDays[dow];
+        document.getElementById('tourCluster').value = cl;
+        selectedTourIds = new Set(clients.filter(c => cl === 'Alle' || detectCluster(c) === cl).map(c => String(c.id)));
+        saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds));
+      }
+      onTourDateOrClusterChange();
+    }
 
     function saveRoundingCfg() { cfg.roundingStep = parseNum(document.getElementById('cfgRounding')?.value, 1); saveJson(KEYS.cfg, cfg); renderBudgetPlanner(); renderBudgetSimulator(); }
     function roundMinutesByCfg(mins) { const step = Math.max(1, parseNum(cfg.roundingStep, 1)); return step === 1 ? mins : Math.round(mins / step) * step; }
@@ -693,7 +780,7 @@
     async function previewMultiStopRoute(){const o=document.getElementById('stopOrigin').value.trim(),d=document.getElementById('stopDestination').value.trim(),rate=parseNum(cfg.kmPauschale,0.30),pts=[];const po=await geocodeSimple(o);if(po)pts.push(po);for(const s of currentStopsChain){if(s.lat&&s.lng)pts.push({lat:s.lat,lng:s.lng});else{const ps=await geocodeSimple(s.place);if(ps)pts.push(ps);}}const pd=await geocodeSimple(d);if(pd)pts.push(pd);let km=0;for(let i=1;i<pts.length;i++)km+=haversineKm(pts[i-1].lat,pts[i-1].lng,pts[i].lat,pts[i].lng)*1.25;km=Number(km.toFixed(2));const fee=Number((km*rate).toFixed(2));lastCalculatedRoute={distanceKm:km,travelFee:fee};showNotice('stopRoutePreview',`🗺️ Berechnet: ${km} km · Fahrtkosten: ${fmtEur(fee)} (${rate.toFixed(2).replace('.',',')} €/km)`,false);}
     async function saveMultiStopTrip(){await previewMultiStopRoute();const summary=currentStopsChain.map(s=>`[#${s.tag}] ${s.place}`).join(' → '),km=parseNum(lastCalculatedRoute?.distanceKm,0),fee=Number((km*parseNum(cfg.kmPauschale,0.30)).toFixed(2));document.getElementById('entryDistanceKm').value=km.toFixed(2);document.getElementById('entryTravelFee').value=fee.toFixed(2);document.getElementById('entryStopsBadge').dataset.summary=summary;showNotice('entryStopsBadge',summary?`🛒 ${summary} (${km} km · ${fmtEur(fee)})`:`📏 ${km} km · ${fmtEur(fee)}`,false);closeShoppingStopModal();}
 
-    /* ============== 3-SPUREN-TOURENPLANUNG (MIT "SO OK / SPEICHERN") ============== */
+    /* ============== CLUSTER-TAGE & AUTO-VERTEILUNG (SHUTTLE & EVELIN) ============== */
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
     function onTourDateOrClusterChange(){renderCalBadges();renderTourClientPicker();renderOptimizedTour(true);}
@@ -702,6 +789,43 @@
     function selectAllTourClients(all){const cluster=document.getElementById('tourCluster')?.value||'Alle',pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);pool.forEach(c=>{if(all)selectedTourIds.add(String(c.id));else selectedTourIds.delete(String(c.id));});saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderTourClientPicker();renderOptimizedTour(true);}
     function getTourDayKey(){return (document.getElementById('tourDate')?.value||todayDate())+'_'+(document.getElementById('tourCluster')?.value||'Alle');}
     function resetCustomTourOrder(){draftStopEdits={};delete tourPlanStore[getTourDayKey()];saveJson(TOUR_PLAN_KEY,tourPlanStore);renderOptimizedTour(true);}
+
+    function autoDistributeTour(){
+      const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60)),startMin=toMin(document.getElementById('tourStartTime')?.value||'08:30');
+      const pool=clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id)));
+      if(!pool.length)return;
+      const uelzen=pool.filter(c=>detectCluster(c)==='Uelzen');
+      const outside=pool.filter(c=>detectCluster(c)!=='Uelzen');
+      const plan=[];
+      let zCursor=startMin, pCursor=startMin;
+      let pLat=52.965, pLon=10.566;
+      uelzen.forEach((c,i)=>{
+        const legKm=Number(haversineKm(pLat,pLon,c.lat||52.965,c.lng||10.566).toFixed(1));
+        if(i%2===0){
+          plan.push({clientId:String(c.id),date:isoDate,startTime:fmtMin(zCursor),endTime:fmtMin(zCursor+slotMin),assigned:'Zhaki',cluster:'Uelzen',legKm,confirmed:true});
+          tourStopAssignments[String(c.id)]='Zhaki';
+          zCursor+=slotMin+10;
+        }else{
+          plan.push({clientId:String(c.id),date:isoDate,startTime:fmtMin(pCursor),endTime:fmtMin(pCursor+slotMin),assigned:'Philipp',cluster:'Uelzen',legKm,confirmed:true});
+          tourStopAssignments[String(c.id)]='Philipp';
+          pCursor+=slotMin+10;
+        }
+        pLat=c.lat||52.965;pLon=c.lng||10.566;
+      });
+      outside.sort((a,b)=>haversineKm(pLat,pLon,a.lat||52.965,a.lng||10.566)-haversineKm(pLat,pLon,b.lat||52.965,b.lng||10.566));
+      outside.forEach(c=>{
+        const cl=detectCluster(c),legKm=Number(haversineKm(pLat,pLon,c.lat||52.965,c.lng||10.566).toFixed(1));
+        plan.push({clientId:String(c.id),date:isoDate,startTime:fmtMin(pCursor),endTime:fmtMin(pCursor+slotMin),assigned:'Philipp',cluster:cl,legKm,confirmed:true});
+        tourStopAssignments[String(c.id)]='Philipp';
+        pCursor+=slotMin+20;
+        pLat=c.lat||52.965;pLon=c.lng||10.566;
+      });
+      draftStopEdits={};
+      tourPlanStore[getTourDayKey()]=plan;
+      saveJson(TOUR_ASSIGN_KEY,tourStopAssignments);
+      saveJson(TOUR_PLAN_KEY,tourPlanStore);
+      renderOptimizedTour(false);
+    }
 
     function buildAutoDayPlan(isoDate, cluster, defaultDriver, slotMin){
       const pool=clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id)));
@@ -804,7 +928,7 @@
     }
 
     function renderOptimizedTour(forceRebuild=false){
-      const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',pickupEnabled=!!document.getElementById('tourEvelinPickupToggle')?.checked,careMin=Math.max(30,parseNum(document.getElementById('tourPickupDuration')?.value,60)),sick=!!document.getElementById('evelinSickToggle')?.checked;
+      const isoDate=document.getElementById('tourDate').value||todayDate(),pickupEnabled=!!document.getElementById('tourEvelinPickupToggle')?.checked,careMin=Math.max(30,parseNum(document.getElementById('tourPickupDuration')?.value,60)),sick=!!document.getElementById('evelinSickToggle')?.checked;
       const d=new Date(isoDate+'T12:00:00'),isSchoolDay=d.getDay()>=1&&d.getDay()<=5&&!isNdsVacationOrHoliday(isoDate)&&!sick;
       const schoolEndStr=getScheduleEndForDate(isoDate),schoolEndMin=toMin(schoolEndStr),pickupStartMin=schoolEndMin,pickupEndMin=schoolEndMin+careMin;
       const status=document.getElementById('evelinStatusBanner');
@@ -978,21 +1102,73 @@
     function getLastDestinationAddress(){return entries.find(e=>String(e.endAddress||'').trim())?.endAddress||cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen';}
     function openRouteFromEntry(){const o=document.getElementById('entryStartAddr').value.trim()||getLastDestinationAddress(),d=document.getElementById('entryEndAddr').value.trim()||clients.find(c=>c.name===document.getElementById('entryClient').value)?.address||'';if(d)window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
 
+    /* ============== ROLLEN-LOGIN (VOR PASSWORT & BIOMETRIE) ============== */
     async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(str||'')));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}
-    function initLockScreen(){const h=localStorage.getItem(KEYS.authHash),bio=localStorage.getItem(KEYS.bioCredId);document.getElementById('setupPassFields').style.display=h?'none':'block';document.getElementById('loginPassFields').style.display=h?'block':'none';document.getElementById('btnBiometricLogin').style.display=(h&&bio&&window.PublicKeyCredential)?'inline-flex':'none';document.getElementById('lockOverlay').style.display='flex';}
-    async function setupPassword(){const p1=document.getElementById('setupPass1').value,p2=document.getElementById('setupPass2').value;if(p1.length<6||p1!==p2){showNotice('lockMsg','⚠️ Passwort prüfen.',true);return;}localStorage.setItem(KEYS.authHash,await sha256Hex(p1));document.getElementById('lockOverlay').style.display='none';mandatorySync(true);}
-    async function unlockWithPassword(){const p=document.getElementById('loginPass').value;if((await sha256Hex(p))!==localStorage.getItem(KEYS.authHash)){showNotice('lockMsg','⚠️ Falsches Passwort.',true);return;}document.getElementById('loginPass').value='';document.getElementById('lockOverlay').style.display='none';mandatorySync(true);}
-    async function registerBiometrics(){if(!window.PublicKeyCredential)return;try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'PhiLina'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'philina@gbr.local',displayName:'PhiLina GbR'},pubKeyCredParams:[{alg:-7,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});localStorage.setItem(KEYS.bioCredId,Array.from(new Uint8Array(cred.rawId)).map(b=>b.toString(16).padStart(2,'0')).join(''));showNotice('syncMsg','✅ Fingerabdruck / Face ID aktiv.',false);}catch(_){showNotice('syncMsg','⚠️ Biometrie nicht erlaubt.',true);}}
-    async function verifyBiometricPrompt(){const hex=localStorage.getItem(KEYS.bioCredId);if(!hex||!window.PublicKeyCredential)return false;try{const bytes=new Uint8Array(hex.match(/.{1,2}/g).map(h=>parseInt(h,16)));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:bytes,type:'public-key'}],userVerification:'required',timeout:60000}});return true;}catch(_){return false;}}
-    async function unlockWithBiometrics(){const ok=await verifyBiometricPrompt();if(!ok){showNotice('lockMsg','⚠️ Biometrie abgebrochen.',true);return;}document.getElementById('lockOverlay').style.display='none';mandatorySync(true);}
+    function initLockScreen(){
+      const h=localStorage.getItem(roleHashKey(activeRole)),bio=localStorage.getItem(roleBioKey(activeRole));
+      document.getElementById('roleBtnPhilipp').classList.toggle('active', activeRole === 'philipp');
+      document.getElementById('roleBtnZhaki').classList.toggle('active', activeRole === 'zhaki');
+      document.getElementById('loginRoleHint').textContent = activeRole === 'zhaki' ? 'Anmeldung als Zhaki (Einsatz-Modus)' : 'Anmeldung als Philipp (Admin)';
+      document.getElementById('setupPassFields').style.display=h?'none':'block';
+      document.getElementById('loginPassFields').style.display=h?'block':'none';
+      document.getElementById('btnBiometricLogin').style.display=(h&&bio&&window.PublicKeyCredential)?'inline-flex':'none';
+      document.getElementById('lockOverlay').style.display='flex';
+    }
+    async function setupPassword(){
+      const p1=document.getElementById('setupPass1').value,p2=document.getElementById('setupPass2').value;
+      if(p1.length<6||p1!==p2){showNotice('lockMsg','⚠️ Passwort prüfen (min. 6 Zeichen).',true);return;}
+      localStorage.setItem(roleHashKey(activeRole),await sha256Hex(p1));
+      localStorage.setItem(ACTIVE_ROLE_KEY,activeRole);
+      document.getElementById('setupPass1').value='';document.getElementById('setupPass2').value='';
+      document.getElementById('lockOverlay').style.display='none';
+      applyRoleUi();
+      mandatorySync(true);
+    }
+    async function unlockWithPassword(){
+      const p=document.getElementById('loginPass').value;
+      if((await sha256Hex(p))!==localStorage.getItem(roleHashKey(activeRole))){showNotice('lockMsg','⚠️ Falsches Passwort für diese Rolle.',true);return;}
+      document.getElementById('loginPass').value='';
+      localStorage.setItem(ACTIVE_ROLE_KEY,activeRole);
+      document.getElementById('lockOverlay').style.display='none';
+      applyRoleUi();
+      mandatorySync(true);
+    }
+    async function registerBiometrics(){
+      if(!window.PublicKeyCredential)return;
+      try{
+        const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'PhiLina'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:activeRole+'@philina.local',displayName:activeRole==='zhaki'?'Zhaki (Einsatz)':'Philipp (Admin)'},pubKeyCredParams:[{alg:-7,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+        localStorage.setItem(roleBioKey(activeRole),Array.from(new Uint8Array(cred.rawId)).map(b=>b.toString(16).padStart(2,'0')).join(''));
+        showNotice('syncMsg','✅ Fingerabdruck / Face ID für '+activeRole+' aktiv.',false);
+      }catch(_){showNotice('syncMsg','⚠️ Biometrie nicht erlaubt.',true);}
+    }
+    async function verifyBiometricPrompt(role){
+      const hex=localStorage.getItem(roleBioKey(role||activeRole));
+      if(!hex||!window.PublicKeyCredential)return false;
+      try{const bytes=new Uint8Array(hex.match(/.{1,2}/g).map(h=>parseInt(h,16)));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:bytes,type:'public-key'}],userVerification:'required',timeout:60000}});return true;}catch(_){return false;}
+    }
+    async function unlockWithBiometrics(){
+      const ok=await verifyBiometricPrompt(activeRole);
+      if(!ok){showNotice('lockMsg','⚠️ Biometrie abgebrochen.',true);return;}
+      localStorage.setItem(ACTIVE_ROLE_KEY,activeRole);
+      document.getElementById('lockOverlay').style.display='none';
+      applyRoleUi();
+      mandatorySync(true);
+    }
     function lockApp(){lockAllSignatures();initLockScreen();}
-    async function changePasswordPrompt(){const cur=prompt('Aktuelles Passwort:');if(cur===null||(await sha256Hex(cur))!==localStorage.getItem(KEYS.authHash))return;const next=prompt('Neues Passwort (min. 6):');if(!next||next.length<6)return;localStorage.setItem(KEYS.authHash,await sha256Hex(next));showNotice('syncMsg','✅ Geändert.',false);}
+    async function changePasswordPrompt(){
+      const cur=prompt('Aktuelles Passwort:');
+      if(cur===null||(await sha256Hex(cur))!==localStorage.getItem(roleHashKey(activeRole)))return;
+      const next=prompt('Neues Passwort (min. 6):');
+      if(!next||next.length<6)return;
+      localStorage.setItem(roleHashKey(activeRole),await sha256Hex(next));
+      showNotice('syncMsg','✅ Passwort geändert.',false);
+    }
 
-    function openDeleteAuthModal(id){const c=clients.find(x=>String(x.id)===String(id));if(!c)return;pendingDeleteClientId=String(id);document.getElementById('deleteAuthTargetText').innerHTML=`Kunde <strong>${escapeHtml(c.name)}</strong> wird dauerhaft entfernt. Bitte mit Fingerabdruck/Face ID oder Passwort bestätigen.`;document.getElementById('deleteAuthPass').value='';document.getElementById('deleteAuthMsg').style.display='none';const hasBio=!!(localStorage.getItem(KEYS.bioCredId)&&window.PublicKeyCredential);document.getElementById('btnDeleteBio').style.display=hasBio?'block':'none';document.getElementById('deleteAuthModal').classList.add('open');}
+    function openDeleteAuthModal(id){const c=clients.find(x=>String(x.id)===String(id));if(!c)return;pendingDeleteClientId=String(id);document.getElementById('deleteAuthTargetText').innerHTML=`Kunde <strong>${escapeHtml(c.name)}</strong> wird dauerhaft entfernt. Bitte mit Fingerabdruck/Face ID oder Passwort bestätigen.`;document.getElementById('deleteAuthPass').value='';document.getElementById('deleteAuthMsg').style.display='none';const hasBio=!!(localStorage.getItem(roleBioKey('philipp'))&&window.PublicKeyCredential);document.getElementById('btnDeleteBio').style.display=hasBio?'block':'none';document.getElementById('deleteAuthModal').classList.add('open');}
     function closeDeleteAuthModal(){pendingDeleteClientId=null;document.getElementById('deleteAuthModal').classList.remove('open');}
     async function executeClientDelete(){const id=pendingDeleteClientId;if(!id)return;const c=clients.find(x=>String(x.id)===String(id));if(!c){closeDeleteAuthModal();return;}clients=clients.filter(x=>String(x.id)!==String(id));saveJson(activeKey('clients'),clients);closeDeleteAuthModal();renderClients();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour(false);if(!demoMode){try{await postGas({action:'deleteClient',client:c});}catch(_){enqueueAction({action:'deleteClient',client:c});}}}
-    async function confirmDeleteWithBiometrics(){const ok=await verifyBiometricPrompt();if(!ok){showNotice('deleteAuthMsg','⚠️ Fingerabdruck / Face ID fehlgeschlagen.',true);return;}await executeClientDelete();}
-    async function confirmDeleteWithPassword(){const storedHash=localStorage.getItem(KEYS.authHash);const entered=document.getElementById('deleteAuthPass').value||'';if(!storedHash){showNotice('deleteAuthMsg','⚠️ Zuerst ein App-Passwort im Login einrichten.',true);return;}if((await sha256Hex(entered))!==storedHash){showNotice('deleteAuthMsg','⚠️ Falsches Passwort – Löschen abgebrochen.',true);return;}await executeClientDelete();}
+    async function confirmDeleteWithBiometrics(){const ok=await verifyBiometricPrompt('philipp');if(!ok){showNotice('deleteAuthMsg','⚠️ Fingerabdruck / Face ID fehlgeschlagen.',true);return;}await executeClientDelete();}
+    async function confirmDeleteWithPassword(){const storedHash=localStorage.getItem(roleHashKey('philipp'));const entered=document.getElementById('deleteAuthPass').value||'';if(!storedHash){showNotice('deleteAuthMsg','⚠️ Zuerst ein Admin-Passwort im Login einrichten.',true);return;}if((await sha256Hex(entered))!==storedHash){showNotice('deleteAuthMsg','⚠️ Falsches Passwort – Löschen abgebrochen.',true);return;}await executeClientDelete();}
 
     async function postGas(payload){const res=await fetch(cfg.gasUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:cfg.token},payload))});const d=await res.json();if(!d.ok)throw new Error(d.error);return d;}
     async function flushQueue(manual=false){updateQueueBadge();if(!pendingQueue.length||!navigator.onLine||!cfg.gasUrl)return;const rest=[];for(const item of pendingQueue){try{await postGas(item);}catch(_){rest.push(item);}}pendingQueue=rest;saveJson(KEYS.queue,pendingQueue);updateQueueBadge();renderSyncGateUi();if(manual)showNotice('syncMsg',rest.length?`⚠️ ${rest.length} offen.`:'✅ Leer.',!!rest.length);}
@@ -1063,6 +1239,7 @@
       ['entryClient','docClient','simClient'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;const prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev&&clients.some(x=>x.name===prev))sel.value=prev;});
       refreshEntryCallButton();
       rebuildDocSignerOptions(document.getElementById('docClient').value);
+      const isZhaki = activeRole === 'zhaki';
       const q=(document.getElementById('clientSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||[c.name,c.address,c.insuranceName,c.keyNumber,c.guardianName,c.relativeContact,c.email,c.guardianEmail,c.relativeEmail].some(v=>String(v||'').toLowerCase().includes(q)));
       document.getElementById('clientsList').innerHTML=list.map(c=>{
         const tel=String(c.phone||'').replace(/[^\d+]/g,'');
@@ -1072,9 +1249,7 @@
           ${(c.guardianName||c.relativeContact||c.email)?`<div style="font-size:.78rem;color:var(--muted);margin-top:2px;">${c.email?'E-Mail: '+escapeHtml(c.email)+' · ':''}${c.guardianName?'Betreuer: '+escapeHtml(c.guardianName):''}${(c.guardianName&&c.relativeContact)?' · ':''}${c.relativeContact?'Angehörige: '+escapeHtml(c.relativeContact):''}</div>`:''}
           <div class="client-actions-row">
             ${tel?`<a class="btn-mini" href="tel:${escapeHtml(tel)}">📞 Anrufen</a>`:''}
-            <button type="button" class="btn-mini" onclick="openEmailModal('${escapeHtml(c.id)}','leistungsnachweis')">✉️ E-Mail</button>
-            <button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button>
-            <button type="button" class="btn-mini danger" onclick="openDeleteAuthModal('${escapeHtml(c.id)}')">🔒 🗑️</button>
+            ${isZhaki?'':`<button type="button" class="btn-mini" onclick="openEmailModal('${escapeHtml(c.id)}','leistungsnachweis')">✉️ E-Mail</button><button type="button" class="btn-mini" onclick="openClientForm('${escapeHtml(c.id)}')">✏️ Bearbeiten</button><button type="button" class="btn-mini danger" onclick="openDeleteAuthModal('${escapeHtml(c.id)}')">🔒 🗑️</button>`}
           </div>
         </div>`;
       }).join('');
@@ -1103,17 +1278,29 @@
     function exportDocForExternalQes(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=document.getElementById('docDate').value||todayDate(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;max-width:720px;margin:24px auto;"><h2>PhiLina GbR – ${escapeHtml(t)}</h2><p><strong>Kunde:</strong> ${escapeHtml(c?c.name:'-')} · <strong>Datum:</strong> ${escapeHtml(fmtDateDE(dt))}</p><p><strong>Unterzeichner:</strong> ${escapeHtml(document.getElementById('docSignerName').value||'-')}</p><hr><pre style="white-space:pre-wrap;">${escapeHtml(document.getElementById('docBody').value)}</pre></body>`],{type:'text/html'}));a.download=`PhiLina_${t}_${dt}.html`;a.click();}
     function openKeyChecklist(){document.getElementById('keyChecklistBody').innerHTML=clients.filter(c=>c.keyNumber).map(c=>`<div class="key-check-row"><strong>🔑 Nr. ${escapeHtml(c.keyNumber)}</strong> · ${escapeHtml(c.name)}</div>`).join('');document.getElementById('keyModal').classList.add('open');}
     function closeKeyChecklist(){document.getElementById('keyModal').classList.remove('open');}
-    function switchTab(t){closeShiftDetail();document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active');if(t==='einsatz'){renderCalendarEvents();renderSyncGateUi();}if(t==='touren'){renderTourClientPicker();renderOptimizedTour(false);renderEvelinWeekSelectors();buildVeronikaMessage();}if(t==='kasse'){renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();}if(t==='vertraege')requestAnimationFrame(()=>{docSigPad.resize();docGbrPhilipp.resize();});}
+    function switchTab(t){
+      if(activeRole==='zhaki'&&['touren','kasse','vertraege','sync'].includes(t)) t='einsatz';
+      closeShiftDetail();
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      document.getElementById('tab-'+t).classList.add('active');
+      const btn=document.querySelector(`.nav-btn[data-tab="${t}"]`);if(btn)btn.classList.add('active');
+      if(t==='einsatz'){renderCalendarEvents();renderSyncGateUi();}
+      if(t==='touren'){renderTourClientPicker();renderOptimizedTour(false);renderEvelinWeekSelectors();buildVeronikaMessage();}
+      if(t==='kasse'){renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();}
+      if(t==='vertraege')requestAnimationFrame(()=>{docSigPad.resize();docGbrPhilipp.resize();});
+    }
 
     if (demoMode && !clients.length) resetDemoOnly();
     if (!selectedTourIds.size && clients.length) selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id)));
     syncDemoUi();
+    loadClusterDaysToUi();
     document.getElementById('budgetMonth').value=currentMonth();document.getElementById('tourDate').value=todayDate();document.getElementById('docDate').value=todayDate();document.getElementById('veronikaMonth').value=nextMonthKey();document.getElementById('mailMonth').value=currentMonth();
     document.getElementById('cfgGasUrl').value=cfg.gasUrl||'';document.getElementById('cfgToken').value=cfg.token||'PHILINA-2027-Uelzen';document.getElementById('cfgHomeAddr').value=cfg.homeAddr||'';document.getElementById('cfgKmRate').value=cfg.kmPauschale||0.30;document.getElementById('cfgRounding').value=String(cfg.roundingStep||1);
     const endMap = cfg.schoolEndByDay || {};
     document.getElementById('schMon').value=endMap[1]||'11:55';document.getElementById('schTue').value=endMap[2]||'13:00';document.getElementById('schWed').value=endMap[3]||'11:55';document.getElementById('schThu').value=endMap[4]||'13:00';document.getElementById('schFri').value=endMap[5]||'13:00';
     ['mailTo','mailSubject','mailBody'].forEach(id=>document.getElementById(id).addEventListener('input',refreshMailtoHref));
-    renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour(false);renderEvelinWeekSelectors();buildVeronikaMessage();applyDocTemplate();renderSyncGateUi();restoreWorkShiftIfAny();reopenActiveShift();initLockScreen();
+    renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour(false);renderEvelinWeekSelectors();buildVeronikaMessage();applyDocTemplate();renderSyncGateUi();restoreWorkShiftIfAny();reopenActiveShift();applyRoleUi();initLockScreen();
   </script>
 </body>
 </html>
