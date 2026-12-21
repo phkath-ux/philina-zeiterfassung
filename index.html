@@ -548,7 +548,6 @@
       }
     }
 
-    /* ============== PFLICHT-SYNC-GATE (AMBULANTE PFLEGE) ============== */
     function hasFreshSyncToday() {
       const iso = localStorage.getItem(LAST_SYNC_KEY) || '';
       return iso.startsWith(todayDate());
@@ -579,7 +578,6 @@
       startWorkShift(cat);
     }
 
-    /* ============== LANGFRIST- & QUARTALS-RECHNER ============== */
     function onSimFactorChange() {
       activeSimPreset = '';
       renderBudgetSimulator();
@@ -667,7 +665,6 @@
     async function copyMailDraft(){const txt=`An: ${document.getElementById('mailTo').value}\nBetreff: ${document.getElementById('mailSubject').value}\n\n${document.getElementById('mailBody').value}`;try{await navigator.clipboard.writeText(txt);showNotice('mailCopyMsg','✅ E-Mail-Entwurf kopiert.',false);}catch(_){showNotice('mailCopyMsg','⚠️ Bitte manuell kopieren.',true);}}
     async function sendEmailDirectViaGas(){const to=document.getElementById('mailTo').value.trim();const subject=document.getElementById('mailSubject').value.trim();const body=document.getElementById('mailBody').value.trim();if(!to){showNotice('mailCopyMsg','⚠️ Bitte eine E-Mail-Adresse eingeben.',true);return;}if(demoMode){showNotice('mailCopyMsg',`🧪 Demo-Modus: E-Mail an ${to} geprüft, aber NICHT versendet.`,false);return;}if(!cfg.gasUrl||!navigator.onLine){showNotice('mailCopyMsg','⚠️ Offline – bitte „Mail-App“ nutzen.',true);return;}try{await postGas({action:'sendClientEmail',email:{to,subject,body}});showNotice('mailCopyMsg',`✅ E-Mail an ${to} versendet.`,false);}catch(e){showNotice('mailCopyMsg','⚠️ Versandfehler: '+e.message,true);}}
 
-    /* ============== 3-STUFIGE STOPP-SUCHE ============== */
     function getActiveClientKey(){ return document.getElementById('entryClient')?.value || 'Allgemein'; }
     function escapeRegex(s){ return String(s||'').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     function renderSavedClientStops(){const key=getActiveClientKey(),saved=clientSavedStops[key]||[],box=document.getElementById('savedClientStopsBox');if(!box)return;if(!saved.length){box.innerHTML='';return;}box.innerHTML=`<div style="font-size:.76rem;color:var(--muted);margin-bottom:4px;">Gespeicherte Stopps für <strong>${escapeHtml(key)}</strong>:</div>`+saved.map((s,i)=>`<button type="button" class="btn-mini" style="margin:0 6px 6px 0;" onclick="pickSavedStop(${i})">⭐ ${escapeHtml(s.label)}</button>`).join('');}
@@ -689,7 +686,6 @@
     async function previewMultiStopRoute(){const o=document.getElementById('stopOrigin').value.trim(),d=document.getElementById('stopDestination').value.trim(),rate=parseNum(cfg.kmPauschale,0.30),pts=[];const po=await geocodeSimple(o);if(po)pts.push(po);for(const s of currentStopsChain){if(s.lat&&s.lng)pts.push({lat:s.lat,lng:s.lng});else{const ps=await geocodeSimple(s.place);if(ps)pts.push(ps);}}const pd=await geocodeSimple(d);if(pd)pts.push(pd);let km=0;for(let i=1;i<pts.length;i++)km+=haversineKm(pts[i-1].lat,pts[i-1].lng,pts[i].lat,pts[i].lng)*1.25;km=Number(km.toFixed(2));const fee=Number((km*rate).toFixed(2));lastCalculatedRoute={distanceKm:km,travelFee:fee};showNotice('stopRoutePreview',`🗺️ Berechnet: ${km} km · Fahrtkosten: ${fmtEur(fee)} (${rate.toFixed(2).replace('.',',')} €/km)`,false);}
     async function saveMultiStopTrip(){await previewMultiStopRoute();const summary=currentStopsChain.map(s=>`[#${s.tag}] ${s.place}`).join(' → '),km=parseNum(lastCalculatedRoute?.distanceKm,0),fee=Number((km*parseNum(cfg.kmPauschale,0.30)).toFixed(2));document.getElementById('entryDistanceKm').value=km.toFixed(2);document.getElementById('entryTravelFee').value=fee.toFixed(2);document.getElementById('entryStopsBadge').dataset.summary=summary;showNotice('entryStopsBadge',summary?`🛒 ${summary} (${km} km · ${fmtEur(fee)})`:`📏 ${km} km · ${fmtEur(fee)}`,false);closeShoppingStopModal();}
 
-    /* ============== TOURENPLANUNG ============== */
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
     function onTourDateOrClusterChange(){renderCalBadges();renderTourClientPicker();renderOptimizedTour();}
@@ -757,7 +753,6 @@
       await mandatorySync(false);
     }
 
-    /* ============== VERONIKA-PLAN ============== */
     function getWeeksInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const weeks=[];let cur=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);const dow=dt.getDay();if(dow>=1&&dow<=5)cur.push({iso:`${monthKey}-${String(d).padStart(2,'0')}`,label:`${['So','Mo','Di','Mi','Do','Fr','Sa'][dow]} ${String(d).padStart(2,'0')}. ${MONTH_NAMES_DE[m-1]}`});if(dow===5||d===last){if(cur.length){weeks.push({idx:weeks.length+1,key:`${monthKey}_w${weeks.length+1}`,days:cur});cur=[];}}}return weeks;}
     function getWeekendsInMonth(monthKey){const[y,m]=monthKey.split('-').map(Number);const last=new Date(y,m,0).getDate();const sats=[];for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d,12,0,0);if(dt.getDay()===6){const sun=new Date(y,m-1,d+1,12,0,0);const m1=MONTH_NAMES_DE[m-1],m2=MONTH_NAMES_DE[sun.getMonth()];sats.push({n:sats.length+1,text:m1===m2?`${String(d).padStart(2,'0')}.–${String(sun.getDate()).padStart(2,'0')}. ${m1}`:`${String(d).padStart(2,'0')}. ${m1}–${String(sun.getDate()).padStart(2,'0')}. ${m2}`});}}return sats;}
     function renderEvelinWeekSelectors(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const weeks=getWeeksInMonth(m);document.getElementById('veronikaWeeksContainer').innerHTML=weeks.map(w=>{const val=weeklyPicks[w.key]||'';const vacHint=val?isNdsVacationOrHoliday(val):'';const opts=`<option value="">– bitte Tag wählen –</option>`+w.days.map(d=>{const h=isNdsVacationOrHoliday(d.iso);return `<option value="${d.iso}" ${val===d.iso?'selected':''}>${d.label} (15:00–18:30)${h?' · '+h:''}</option>`;}).join('');return `<div class="week-row ${val?'':'missing'}"><div style="font-size:.84rem;"><strong>Woche ${w.idx}</strong> ${vacHint?`<span class="pill-tag pill-warn">${escapeHtml(vacHint)}</span>`:''}<div style="font-size:.76rem;color:var(--muted);">${w.days[0].label} – ${w.days[w.days.length-1].label}</div></div><select style="max-width:240px;" onchange="setWeeklyPick('${w.key}', this.value)">${opts}</select></div>`;}).join('');}
@@ -766,7 +761,6 @@
     async function copyVeronikaMessage(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const missing=getWeeksInMonth(m).filter(w=>!weeklyPicks[w.key]);if(missing.length&&!confirm(`Achtung: In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag (15:00–18:30). Trotzdem kopieren?`))return;try{await navigator.clipboard.writeText(document.getElementById('veronikaMsgText').value);showNotice('veronikaCopyMsg','✅ Text kopiert – einfach in WhatsApp einfügen.',false);}catch(_){showNotice('veronikaCopyMsg','⚠️ Bitte Text manuell markieren & kopieren.',true);}}
     async function syncEvelinWeeklyToCalendar(){const m=document.getElementById('veronikaMonth').value||nextMonthKey();const weeks=getWeeksInMonth(m);const missing=weeks.filter(w=>!weeklyPicks[w.key]);const dates=weeks.map(w=>weeklyPicks[w.key]).filter(Boolean);if(!dates.length){showNotice('veronikaCopyMsg','⚠️ Bitte zuerst mindestens einen Tag auswählen.',true);return;}if(missing.length&&!confirm(`In ${missing.map(w=>'Woche '+w.idx).join(', ')} fehlt noch ein Tag. Nur die ${dates.length} gewählten Tage übernehmen?`))return;if(demoMode){showNotice('veronikaCopyMsg',`🧪 Demo-Modus: ${dates.length} Tag(e) geprüft, aber NICHT an Google Kalender übertragen.`,false);return;}if(!cfg.gasUrl||!navigator.onLine){showNotice('veronikaCopyMsg','⚠️ Keine Internet-/Cloud-Verbindung.',true);return;}try{const res=await postGas({action:'syncEvelinWeeklyPicks',monthKey:m,dates});showNotice('veronikaCopyMsg',`✅ Evelin-Kalender aktualisiert: ${res.created} neu angelegt, ${res.skipped} bereits vorhanden.`,false);await mandatorySync(false);}catch(e){showNotice('veronikaCopyMsg','⚠️ Fehler beim Übertragen: '+e.message,true);}}
 
-    /* ============== VERTRÄGE & REST ============== */
     function rebuildDocSignerOptions(clientName){const sel=document.getElementById('docSignerRole'),c=clients.find(x=>x.name===clientName),opts=[];if(c){opts.push({label:`Kunde: ${c.name}`,val:c.name});if(String(c.guardianName||'').trim())opts.push({label:`Betreuer: ${c.guardianName.trim()}`,val:c.guardianName.trim()});if(String(c.relativeContact||'').trim())opts.push({label:`Angehörige/r: ${c.relativeContact.trim()}`,val:c.relativeContact.trim()});}opts.push({label:'Anderer Bevollmächtigter (frei)',val:'__CUSTOM__'});sel.innerHTML=opts.map(o=>`<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');const inp=document.getElementById('docSignerName');inp.value=(opts[0]&&opts[0].val!=='__CUSTOM__')?opts[0].val:'';}
     function onDocClientChange(){rebuildDocSignerOptions(document.getElementById('docClient').value);applyDocTemplate();}
     function onDocSignerRoleChange(){const v=document.getElementById('docSignerRole').value,inp=document.getElementById('docSignerName');if(v==='__CUSTOM__'){inp.value='';inp.focus();}else inp.value=v;applyDocTemplate();}
