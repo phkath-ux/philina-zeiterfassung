@@ -17,7 +17,7 @@
     .brand-sub { margin:2px 0 0; font-size:.76rem; opacity:.88; }
     .cloud-pill { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:7px 12px; font-size:.8rem; font-weight:700; cursor:pointer; }
     .cloud-dot { width:9px; height:9px; border-radius:50%; background:#f5b041; } .cloud-dot.ok { background:#2ecc71; }
-    .container { max-width:780px; margin:14px auto 0; padding:0 14px; display:grid; gap:14px; }
+    .container { max-width:1080px; margin:14px auto 0; padding:0 14px; display:grid; gap:14px; }
     .tab-panel { display:none; gap:14px; } .tab-panel.active { display:grid; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px; box-shadow:0 3px 12px rgba(72,16,73,.05); }
     .work-card { border:2px solid var(--primary); } .work-card.running { border-color:var(--green); background:#f3fcf6; } .work-card.paused { border-color:var(--amber); background:#fffaf2; }
@@ -38,15 +38,20 @@
     .filter-chip.active, .staff-chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .preset-active { background:var(--primary) !important; color:#fff !important; border-color:var(--primary) !important; }
     .factor-active { border-color:var(--primary) !important; background:#faf2fb !important; box-shadow:0 0 0 2px rgba(91,24,92,.14); }
-    .lanes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; }
-    .lane-box { border:1px solid var(--border); border-radius:12px; padding:10px; background:#fcfafd; }
-    .lane-title { font-size:.82rem; font-weight:800; color:var(--primary); margin-bottom:6px; }
-    .todo-item, .client-card, .key-check-row, .stop-chip, .route-step, .week-row { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:10px; background:#fcfafd; }
+    .lanes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:10px; align-items:start; }
+    .lane-box { border:1.5px solid var(--border); border-radius:14px; padding:10px; background:#fcfafd; }
+    .lane-title { font-size:.86rem; font-weight:800; color:var(--primary); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+    .lane-card { border:1.5px solid var(--border); border-radius:12px; padding:9px; background:#fff; margin-top:8px; }
+    .lane-card.warn { border-color:var(--amber); background:#fffaf2; }
+    .lane-card-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .lane-card-times { display:flex; gap:6px; align-items:center; margin-top:7px; flex-wrap:wrap; }
+    .lane-card-times input[type="time"] { width:auto; padding:4px 6px; font-size:.78rem; }
+    .lane-card-times select { width:auto; padding:4px 6px; font-size:.76rem; }
+    .todo-item, .client-card, .key-check-row, .stop-chip, .week-row { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:10px; background:#fcfafd; }
     .client-actions-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); }
     .week-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; margin-top:8px; background:#fff; }
     .week-row.missing { border-color:#e67e22; background:#fef9e7; }
-    .route-step.warn { border-color:#e67e22; background:#fef9e7; }
-    .route-step.pickup { border-color:#2563eb; background:#eff6ff; }
+    .pickup-bar { border:1.5px solid var(--blue); background:#eff6ff; border-radius:14px; padding:10px 12px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .pick-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:6px; margin-top:8px; }
     .pick-item { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#fff; font-size:.83rem; cursor:pointer; }
     .todo-item { cursor:pointer; }
@@ -68,7 +73,7 @@
     .btn-pause { background:var(--amber); color:#fff; padding:11px 14px; flex:1; } .btn-pause.paused { background:var(--blue); }
     .btn-danger { background:var(--rose-soft); color:var(--rose-text); border:1px solid var(--rose-border); padding:11px 14px; }
     .btn-outline { background:#fff; color:var(--primary); border:1.5px solid #d7c3de; padding:10px 14px; flex:1; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
-    .btn-mini { background:#fff; color:var(--primary); border:1px solid #d7c3de; padding:7px 11px; font-size:.8rem; border-radius:9px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+    .btn-mini { background:#fff; color:var(--primary); border:1px solid #d7c3de; padding:5px 9px; font-size:.76rem; border-radius:9px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
     .btn-mini.danger { background:var(--rose-soft); color:var(--rose-text); border-color:var(--rose-border); }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; }
     label { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
@@ -232,26 +237,26 @@
 
     <section id="tab-touren" class="tab-panel">
       <div class="card">
-        <div class="card-header"><h2 class="card-title">🧭 Streckenoptimierte Tourenplanung</h2><button type="button" class="btn-primary" onclick="renderOptimizedTour()">⚡ Neu berechnen</button></div>
+        <div class="card-header"><h2 class="card-title">🧭 Streckenoptimierte Tourenplanung (3 Spuren)</h2><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-mini" onclick="resetCustomTourOrder()">↺ Auto-Reihenfolge</button><button type="button" class="btn-primary" onclick="renderOptimizedTour(true)">⚡ Neu berechnen</button></div></div>
         <div class="grid-2">
           <div><label for="tourDate">Tag</label><input type="date" id="tourDate" onchange="onTourDateOrClusterChange()" /></div>
           <div><label for="tourCluster">Gebiet / Cluster</label><select id="tourCluster" onchange="onTourDateOrClusterChange()"><option value="Alle">Alle Orte (Gesamt-Tour)</option><option value="Uelzen">Uelzen</option><option value="Ebstorf">Ebstorf</option><option value="Westerweyhe">Westerweyhe</option><option value="Holdenstedt">Holdenstedt</option></select></div>
-          <div><label for="tourStartTime">Startzeit</label><input type="time" id="tourStartTime" value="08:30" onchange="renderOptimizedTour()" /></div>
-          <div><label for="tourSlotMinutes">Einsatzdauer / Stopp (Min.)</label><input type="number" id="tourSlotMinutes" min="15" step="15" value="60" onchange="renderOptimizedTour()" /></div>
-          <div><label for="tourDriver">Standard-Team / Fahrer</label><select id="tourDriver" onchange="renderOptimizedTour()"><option value="Philipp">🚗 Philipp (Führerschein – alle Orte)</option><option value="Zhaki">🚶 Zhaki (ohne Führerschein – nur Uelzen)</option><option value="Tandem">🤝 Tandem (Philipp &amp; Zhaki)</option></select></div>
-          <div><label for="tourPickupDuration">Evelin-Betreuungsfenster (Min.)</label><input type="number" id="tourPickupDuration" min="30" step="15" value="60" onchange="renderOptimizedTour()" /></div>
+          <div><label for="tourStartTime">Startzeit</label><input type="time" id="tourStartTime" value="08:30" onchange="renderOptimizedTour(true)" /></div>
+          <div><label for="tourSlotMinutes">Einsatzdauer / Stopp (Min.)</label><input type="number" id="tourSlotMinutes" min="15" step="15" value="60" onchange="renderOptimizedTour(true)" /></div>
+          <div><label for="tourDriver">Standard-Team / Fahrer</label><select id="tourDriver" onchange="renderOptimizedTour(true)"><option value="Philipp">🚗 Philipp (Führerschein – alle Orte)</option><option value="Zhaki">🚶 Zhaki (ohne Führerschein – nur Uelzen)</option><option value="Tandem">🤝 Tandem (Philipp &amp; Zhaki)</option></select></div>
+          <div><label for="tourPickupDuration">Evelin-Betreuungsfenster (Min.)</label><input type="number" id="tourPickupDuration" min="30" step="15" value="60" onchange="renderOptimizedTour(true)" /></div>
         </div>
         <div style="margin-top:10px;display:grid;gap:6px;">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="tourEvelinPickupToggle" checked style="width:auto;" onchange="renderOptimizedTour()" /><span>🎒 Evelin-Abholung &amp; Betreuung am Schultag einplanen (15 Min. Puffer vor Unterrichtsende; Mo/Mi ab 11:55, Di/Do/Fr ab 13:00)</span></label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="evelinSickToggle" style="width:auto;" onchange="renderOptimizedTour()" /><span>🤒 Evelin heute krank / zu Hause (Schulzeit übersteuern)</span></label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="tourEvelinPickupToggle" checked style="width:auto;" onchange="renderOptimizedTour(true)" /><span>🎒 Evelin-Abholung &amp; Betreuung am Schultag einplanen (15 Min. Puffer vor Unterrichtsende; Mo/Mi ab 11:55, Di/Do/Fr ab 13:00)</span></label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="evelinSickToggle" style="width:auto;" onchange="renderOptimizedTour(true)" /><span>🤒 Evelin heute krank / zu Hause (Schulzeit übersteuern)</span></label>
         </div>
         <div style="margin-top:12px;">
           <div class="card-header" style="margin-bottom:4px;"><label style="margin:0;">Kunden für diesen Tag auswählen</label><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="selectAllTourClients(true)">Alle</button><button type="button" class="btn-mini" onclick="selectAllTourClients(false)">Keine</button></div></div>
           <div id="tourClientPicker" class="pick-grid"></div>
         </div>
-        <div id="evelinStatusBanner" class="ok-banner" style="display:none;"></div>
+        <div id="evelinStatusBanner" class="pickup-bar" style="display:none;"></div>
         <div id="optimizedTourSummary" class="ok-banner" style="display:none;"></div>
-        <div id="optimizedTourList"></div>
+        <div id="optimizedTourLanes" class="lanes-grid"></div>
         <div class="row-2">
           <button type="button" class="btn-green" style="flex:1;" onclick="openOptimizedGoogleMapsRoute()">🗺️ Optimierte Tour in Google Maps öffnen</button>
           <button type="button" class="btn-primary" style="flex:1;" onclick="guardClick(this, applyOptimizedTourToCalendar)">📅 Tour in Einsätze / Kalender übernehmen</button>
@@ -468,9 +473,9 @@
     ];
 
     const VP_BUDGETS_2027 = { 2:1100, 3:1650, 4:2375, 5:3000 };
-    const DEMO_FLAG_KEY = 'philina_demo_mode_v1', WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1', TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1', CLIENT_STOPS_KEY = 'philina_client_saved_stops_v1', TOUR_ASSIGN_KEY = 'philina_tour_assignments_v1', LAST_SYNC_KEY = 'philina_last_sync_iso';
+    const DEMO_FLAG_KEY = 'philina_demo_mode_v1', WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1', TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1', CLIENT_STOPS_KEY = 'philina_client_saved_stops_v1', TOUR_ASSIGN_KEY = 'philina_tour_assignments_v1', TOUR_PLAN_KEY = 'philina_tour_plan_v2', LAST_SYNC_KEY = 'philina_last_sync_iso';
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
-    let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {}), selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, [])), clientSavedStops = loadJson(CLIENT_STOPS_KEY, {}), tourStopAssignments = loadJson(TOUR_ASSIGN_KEY, {});
+    let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {}), selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, [])), clientSavedStops = loadJson(CLIENT_STOPS_KEY, {}), tourStopAssignments = loadJson(TOUR_ASSIGN_KEY, {}), tourPlanStore = loadJson(TOUR_PLAN_KEY, {});
     let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '45_13_45b';
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
@@ -501,8 +506,8 @@
     ];
 
     function syncDemoUi() { const badge = document.getElementById('demoBadgeTop'); if (badge) badge.style.display = demoMode ? 'inline-flex' : 'none'; const c1 = document.getElementById('demoModeToggleClients'); if (c1) c1.checked = demoMode; const c2 = document.getElementById('demoModeToggleSync'); if (c2) c2.checked = demoMode; }
-    function toggleDemoMode(enabled) { demoMode = !!enabled; localStorage.setItem(DEMO_FLAG_KEY, demoMode ? '1' : '0'); clients = loadJson(activeKey('clients'), []); entries = loadJson(activeKey('entries'), []); trips = loadJson(activeKey('trips'), []); if (demoMode && !clients.length) resetDemoOnly(); syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderBudgetSimulator(); renderTourClientPicker(); renderOptimizedTour(); renderSyncGateUi(); }
-    function resetDemoOnly() { demoMode = true; localStorage.setItem(DEMO_FLAG_KEY, '1'); clients = DEMO_CLIENTS.slice(); const m = currentMonth(); entries = [{ id:'demo_e1', date:`${m}-05`, quarterKey:getQuarterKey(`${m}-05`), budgetBucket:'45b_Quartal', billingStatus:'Entwurf', startTime:'09:00', endTime:'10:00', durationMinutes:60, hoursDecimal:1, hourlyRate:35.50, distanceKm:4.2, travelFee:1.26, totalAmount:36.76, clientName:'Muster: Helene Richter', staff:'Philipp Kath', serviceType:'Alltagsbegleitung', stopsSummary:'[#Einkauf] Edeka Uelzen, Bahnhofstraße 1, 29525 Uelzen' }]; trips = []; selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id))); saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds)); saveJson('philina_demo_clients', clients); saveJson('philina_demo_entries', entries); saveJson('philina_demo_trips', trips); syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderBudgetSimulator(); renderTourClientPicker(); renderOptimizedTour(); renderSyncGateUi(); }
+    function toggleDemoMode(enabled) { demoMode = !!enabled; localStorage.setItem(DEMO_FLAG_KEY, demoMode ? '1' : '0'); clients = loadJson(activeKey('clients'), []); entries = loadJson(activeKey('entries'), []); trips = loadJson(activeKey('trips'), []); if (demoMode && !clients.length) resetDemoOnly(); syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderBudgetSimulator(); renderTourClientPicker(); renderOptimizedTour(false); renderSyncGateUi(); }
+    function resetDemoOnly() { demoMode = true; localStorage.setItem(DEMO_FLAG_KEY, '1'); clients = DEMO_CLIENTS.slice(); const m = currentMonth(); entries = [{ id:'demo_e1', date:`${m}-05`, quarterKey:getQuarterKey(`${m}-05`), budgetBucket:'45b_Quartal', billingStatus:'Entwurf', startTime:'09:00', endTime:'10:00', durationMinutes:60, hoursDecimal:1, hourlyRate:35.50, distanceKm:4.2, travelFee:1.26, totalAmount:36.76, clientName:'Muster: Helene Richter', staff:'Philipp Kath', serviceType:'Alltagsbegleitung', stopsSummary:'[#Einkauf] Edeka Uelzen, Bahnhofstraße 1, 29525 Uelzen' }]; trips = []; selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id))); saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds)); saveJson('philina_demo_clients', clients); saveJson('philina_demo_entries', entries); saveJson('philina_demo_trips', trips); syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderBudgetSimulator(); renderTourClientPicker(); renderOptimizedTour(true); renderSyncGateUi(); }
     function loadJson(k, fb) { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch (_) { return fb; } }
     function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
     function todayDate() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -578,10 +583,7 @@
       startWorkShift(cat);
     }
 
-    function onSimFactorChange() {
-      activeSimPreset = '';
-      renderBudgetSimulator();
-    }
+    function onSimFactorChange() { activeSimPreset = ''; renderBudgetSimulator(); }
     function applySimPreset(mins, horizon, mode, presetKey) {
       document.getElementById('simMinutes').value = String(mins);
       document.getElementById('simHorizon').value = String(horizon);
@@ -686,48 +688,160 @@
     async function previewMultiStopRoute(){const o=document.getElementById('stopOrigin').value.trim(),d=document.getElementById('stopDestination').value.trim(),rate=parseNum(cfg.kmPauschale,0.30),pts=[];const po=await geocodeSimple(o);if(po)pts.push(po);for(const s of currentStopsChain){if(s.lat&&s.lng)pts.push({lat:s.lat,lng:s.lng});else{const ps=await geocodeSimple(s.place);if(ps)pts.push(ps);}}const pd=await geocodeSimple(d);if(pd)pts.push(pd);let km=0;for(let i=1;i<pts.length;i++)km+=haversineKm(pts[i-1].lat,pts[i-1].lng,pts[i].lat,pts[i].lng)*1.25;km=Number(km.toFixed(2));const fee=Number((km*rate).toFixed(2));lastCalculatedRoute={distanceKm:km,travelFee:fee};showNotice('stopRoutePreview',`🗺️ Berechnet: ${km} km · Fahrtkosten: ${fmtEur(fee)} (${rate.toFixed(2).replace('.',',')} €/km)`,false);}
     async function saveMultiStopTrip(){await previewMultiStopRoute();const summary=currentStopsChain.map(s=>`[#${s.tag}] ${s.place}`).join(' → '),km=parseNum(lastCalculatedRoute?.distanceKm,0),fee=Number((km*parseNum(cfg.kmPauschale,0.30)).toFixed(2));document.getElementById('entryDistanceKm').value=km.toFixed(2);document.getElementById('entryTravelFee').value=fee.toFixed(2);document.getElementById('entryStopsBadge').dataset.summary=summary;showNotice('entryStopsBadge',summary?`🛒 ${summary} (${km} km · ${fmtEur(fee)})`:`📏 ${km} km · ${fmtEur(fee)}`,false);closeShoppingStopModal();}
 
+    /* ============== 3-SPUREN-TOURENPLANUNG (EDITIERBAR) ============== */
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-    function onTourDateOrClusterChange(){renderCalBadges();renderTourClientPicker();renderOptimizedTour();}
+    function onTourDateOrClusterChange(){renderCalBadges();renderTourClientPicker();renderOptimizedTour(true);}
     function renderTourClientPicker(){const cluster=document.getElementById('tourCluster')?.value||'Alle',pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster),box=document.getElementById('tourClientPicker');if(!box)return;if(!pool.length){box.innerHTML='<div style="font-size:.82rem;color:var(--muted);">Keine Kunden im Cluster.</div>';return;}box.innerHTML=pool.map(c=>{const id=String(c.id),checked=selectedTourIds.has(id)?'checked':'';return `<label class="pick-item"><input type="checkbox" style="width:auto;" ${checked} onchange="toggleTourClient('${escapeHtml(id)}', this.checked)" /><span><strong>${escapeHtml(c.name)}</strong> <span style="color:var(--muted);">(${escapeHtml(detectCluster(c))})</span></span></label>`;}).join('');}
-    function toggleTourClient(id,checked){if(checked)selectedTourIds.add(String(id));else selectedTourIds.delete(String(id));saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderOptimizedTour();}
-    function selectAllTourClients(all){const cluster=document.getElementById('tourCluster')?.value||'Alle',pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);pool.forEach(c=>{if(all)selectedTourIds.add(String(c.id));else selectedTourIds.delete(String(c.id));});saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderTourClientPicker();renderOptimizedTour();}
-    function setStopAssignment(clientId, val){ tourStopAssignments[String(clientId)] = val; saveJson(TOUR_ASSIGN_KEY, tourStopAssignments); renderOptimizedTour(); }
-    function renderOptimizedTour(){
-      const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',defaultDriver=document.getElementById('tourDriver')?.value||'Philipp',slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60)),pickupEnabled=!!document.getElementById('tourEvelinPickupToggle')?.checked,careMin=Math.max(30,parseNum(document.getElementById('tourPickupDuration')?.value,60)),sick=!!document.getElementById('evelinSickToggle')?.checked;
-      const d=new Date(isoDate+'T12:00:00'),isSchoolDay=d.getDay()>=1&&d.getDay()<=5&&!isNdsVacationOrHoliday(isoDate)&&!sick;
-      const schoolEndStr=getScheduleEndForDate(isoDate),schoolEndMin=toMin(schoolEndStr),bufferBeforeMin=15,pickupStartMin=schoolEndMin,pickupEndMin=schoolEndMin+careMin;
-      const status=document.getElementById('evelinStatusBanner');
-      status.className=(sick||isSchoolDay)?'warn-banner':'ok-banner';
-      status.textContent=sick?'🤒 Evelin krank/zu Hause: Mind. 1 Person zu Hause einplanen.':(isSchoolDay?`🎒 Schultag: Unterrichtsende ${schoolEndStr} Uhr · Abhol- & Betreuungsfenster ${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)} (15 Min. Puffer davor; 1 Person gebunden).`:`📅 ${isNdsVacationOrHoliday(isoDate)||'Kein Schultag'} – keine reguläre Schulzeit.`);
-      status.style.display='block';
-      const pool=clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id))),listEl=document.getElementById('optimizedTourList'),sumEl=document.getElementById('optimizedTourSummary');
-      if(!pool.length){currentOptimizedStops=[];lastComputedTourSteps=[];sumEl.style.display='none';listEl.innerHTML='<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';return;}
-      let curLat=52.965,curLon=10.566,cursorMin=toMin(document.getElementById('tourStartTime')?.value||'08:30'),pickupInserted=false;
-      const remaining=pool.slice(),steps=[];let totalKm=0;
+    function toggleTourClient(id,checked){if(checked)selectedTourIds.add(String(id));else selectedTourIds.delete(String(id));saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderOptimizedTour(true);}
+    function selectAllTourClients(all){const cluster=document.getElementById('tourCluster')?.value||'Alle',pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);pool.forEach(c=>{if(all)selectedTourIds.add(String(c.id));else selectedTourIds.delete(String(c.id));});saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderTourClientPicker();renderOptimizedTour(true);}
+    function getTourDayKey(){return (document.getElementById('tourDate')?.value||todayDate())+'_'+(document.getElementById('tourCluster')?.value||'Alle');}
+    function resetCustomTourOrder(){delete tourPlanStore[getTourDayKey()];saveJson(TOUR_PLAN_KEY,tourPlanStore);renderOptimizedTour(true);}
+
+    function buildAutoDayPlan(isoDate, cluster, defaultDriver, slotMin){
+      const pool=clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id)));
+      let curLat=52.965,curLon=10.566,cursorMin=toMin(document.getElementById('tourStartTime')?.value||'08:30');
+      const remaining=pool.slice(),list=[];
       while(remaining.length){
         remaining.sort((a,b)=>haversineKm(curLat,curLon,a.lat||52.965,a.lng||10.566)-haversineKm(curLat,curLon,b.lat||52.965,b.lng||10.566));
         const next=remaining.shift(),cl=detectCluster(next),needsCar=cl!=='Uelzen',travelMin=needsCar?20:10;
-        if(pickupEnabled&&isSchoolDay&&!pickupInserted&&(cursorMin+slotMin+bufferBeforeMin>schoolEndMin)){
-          const pStart=Math.max(cursorMin,pickupStartMin),pEnd=pStart+careMin;
-          steps.push({type:'pickup',date:isoDate,startTime:fmtMin(pStart),endTime:fmtMin(pEnd),title:'🎒 Evelin abholen & betreuen (Schule → Zuhause)',time:`${fmtMin(pStart)}–${fmtMin(pEnd)}`,note:'1 Person (Philipp oder Zhaki) gebunden'});
-          cursorMin=pEnd+15;curLat=52.965;curLon=10.566;pickupInserted=true;
-        }
         const legKm=Number(haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566).toFixed(1));
-        totalKm+=legKm;const sMin=cursorMin,eMin=sMin+slotMin;
+        const sMin=cursorMin,eMin=sMin+slotMin;
         const assigned=tourStopAssignments[String(next.id)]||defaultDriver;
-        const driverWarn=(assigned==='Zhaki'&&needsCar);
-        const evelinConflict=(pickupEnabled&&isSchoolDay&&(sMin<pickupEndMin&&eMin>pickupStartMin)&&assigned!=='Tandem');
-        steps.push({type:'client',date:isoDate,startTime:fmtMin(sMin),endTime:fmtMin(eMin),client:next,cluster:cl,legKm,s:fmtMin(sMin),e:fmtMin(eMin),assigned,driverWarn,evelinConflict});
+        list.push({clientId:String(next.id),date:isoDate,startTime:fmtMin(sMin),endTime:fmtMin(eMin),assigned,cluster:cl,legKm});
         curLat=next.lat||52.965;curLon=next.lng||10.566;cursorMin=eMin+travelMin;
       }
-      if(pickupEnabled&&isSchoolDay&&!pickupInserted)steps.push({type:'pickup',date:isoDate,startTime:fmtMin(pickupStartMin),endTime:fmtMin(pickupEndMin),title:'🎒 Evelin abholen & betreuen (Schule → Zuhause)',time:`${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)}`,note:'1 Person (Philipp oder Zhaki) gebunden'});
-      lastComputedTourSteps=steps.slice();currentOptimizedStops=steps.filter(x=>x.type==='client').map(x=>x.client.address).filter(Boolean);
-      const clientCount=steps.filter(x=>x.type==='client').length;
-      sumEl.textContent=`⚡ ${clientCount} Kunden · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;sumEl.style.display='block';
-      let idx=0;
-      listEl.innerHTML=steps.map(x=>{if(x.type==='pickup')return`<div class="route-step pickup"><strong>${escapeHtml(x.title)}</strong> <span class="pill-tag">${escapeHtml(x.time)}</span><div style="font-size:.82rem;color:var(--muted);">${escapeHtml(x.note)}</div></div>`;idx++;const warnCls=(x.driverWarn||x.evelinConflict)?'warn':'';return`<div class="route-step ${warnCls}"><div class="card-header" style="margin-bottom:4px;"><strong>${idx}. ${escapeHtml(x.client.name)}</strong><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><select style="width:auto;padding:4px 8px;font-size:.78rem;" onchange="setStopAssignment('${escapeHtml(x.client.id)}', this.value)"><option value="Philipp" ${x.assigned==='Philipp'?'selected':''}>👨 Philipp</option><option value="Zhaki" ${x.assigned==='Zhaki'?'selected':''}>👩 Zhaki</option><option value="Tandem" ${x.assigned==='Tandem'?'selected':''}>🤝 Tandem</option></select><span class="pill-tag">${escapeHtml(x.cluster)}</span>${x.driverWarn?'<span class="pill-tag pill-warn">⚠️ Kein Führerschein</span>':''}${x.evelinConflict?'<span class="pill-tag pill-warn">⚠️ Evelin-Zeit</span>':''}</div></div><div style="font-size:.82rem;color:var(--muted);">Ca. ${x.s}–${x.e} · ${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div></div>`;}).join('');
+      return list;
     }
+
+    function ensureDayPlan(forceRebuild){
+      const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',defaultDriver=document.getElementById('tourDriver')?.value||'Philipp',slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60));
+      const key=getTourDayKey(),poolIds=new Set(clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id))).map(c=>String(c.id)));
+      if(forceRebuild||!Array.isArray(tourPlanStore[key])){
+        tourPlanStore[key]=buildAutoDayPlan(isoDate,cluster,defaultDriver,slotMin);
+      }else{
+        let arr=tourPlanStore[key].filter(x=>poolIds.has(String(x.clientId)));
+        const existing=new Set(arr.map(x=>String(x.clientId)));
+        clients.filter(c=>poolIds.has(String(c.id))&&!existing.has(String(c.id))).forEach(c=>{
+          const cl=detectCluster(c);
+          arr.push({clientId:String(c.id),date:isoDate,startTime:'09:00',endTime:fmtMin(540+slotMin),assigned:tourStopAssignments[String(c.id)]||defaultDriver,cluster:cl,legKm:Number(haversineKm(52.965,10.566,c.lat||52.965,c.lng||10.566).toFixed(1))});
+        });
+        tourPlanStore[key]=arr;
+      }
+      saveJson(TOUR_PLAN_KEY,tourPlanStore);
+      return tourPlanStore[key];
+    }
+
+    function updateStopField(clientId, field, value){
+      const arr=ensureDayPlan(false),item=arr.find(x=>String(x.clientId)===String(clientId));
+      if(!item)return;
+      item[field]=value;
+      if(field==='assigned'){tourStopAssignments[String(clientId)]=value;saveJson(TOUR_ASSIGN_KEY,tourStopAssignments);}
+      saveJson(TOUR_PLAN_KEY,tourPlanStore);
+      renderOptimizedTour(false);
+    }
+
+    function moveStopInLane(clientId, dir){
+      const arr=ensureDayPlan(false),item=arr.find(x=>String(x.clientId)===String(clientId));
+      if(!item)return;
+      const laneItems=arr.filter(x=>x.assigned===item.assigned);
+      const pos=laneItems.findIndex(x=>String(x.clientId)===String(clientId));
+      const targetPos=pos+dir;
+      if(targetPos<0||targetPos>=laneItems.length)return;
+      const other=laneItems[targetPos];
+      const tStart=item.startTime,tEnd=item.endTime;
+      item.startTime=other.startTime;item.endTime=other.endTime;
+      other.startTime=tStart;other.endTime=tEnd;
+      const idxA=arr.indexOf(item),idxB=arr.indexOf(other);
+      arr[idxA]=other;arr[idxB]=item;
+      saveJson(TOUR_PLAN_KEY,tourPlanStore);
+      renderOptimizedTour(false);
+    }
+
+    function renderOptimizedTour(forceRebuild=false){
+      const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60)),pickupEnabled=!!document.getElementById('tourEvelinPickupToggle')?.checked,careMin=Math.max(30,parseNum(document.getElementById('tourPickupDuration')?.value,60)),sick=!!document.getElementById('evelinSickToggle')?.checked;
+      const d=new Date(isoDate+'T12:00:00'),isSchoolDay=d.getDay()>=1&&d.getDay()<=5&&!isNdsVacationOrHoliday(isoDate)&&!sick;
+      const schoolEndStr=getScheduleEndForDate(isoDate),schoolEndMin=toMin(schoolEndStr),pickupStartMin=schoolEndMin,pickupEndMin=schoolEndMin+careMin;
+      const status=document.getElementById('evelinStatusBanner');
+      status.className=(sick||isSchoolDay)?'warn-banner':'pickup-bar';
+      status.innerHTML=sick
+        ? '<div><strong>🤒 Evelin krank/zu Hause:</strong> Mind. 1 Person zu Hause einplanen.</div>'
+        : (isSchoolDay
+          ? `<div><strong>🎒 Evelin-Fenster (Schule → Zuhause):</strong> ${fmtMin(pickupStartMin)}–${fmtMin(pickupEndMin)} (Ende ${schoolEndStr}, 15 Min. Puffer davor · 1 Person gebunden)</div><span class="pill-tag">Konflikt-Check aktiv</span>`
+          : `<div><strong>📅 ${escapeHtml(isNdsVacationOrHoliday(isoDate)||'Kein Schultag')}</strong> – keine reguläre Schulzeit.</div>`);
+      status.style.display='flex';
+
+      const rawPlan=ensureDayPlan(forceRebuild);
+      const clientMap=new Map(clients.map(c=>[String(c.id),c]));
+      const enriched=[];
+      let totalKm=0;
+
+      const lanes=['Philipp','Zhaki','Tandem'];
+      const laneBuckets={Philipp:[],Zhaki:[],Tandem:[]};
+
+      rawPlan.forEach(item=>{
+        const c=clientMap.get(String(item.clientId));
+        if(!c)return;
+        const cl=detectCluster(c),needsCar=cl!=='Uelzen';
+        const sMin=toMin(item.startTime),eMin=toMin(item.endTime);
+        const driverWarn=(item.assigned==='Zhaki'&&needsCar);
+        const evelinConflict=(pickupEnabled&&isSchoolDay&&(sMin<pickupEndMin&&eMin>pickupStartMin)&&item.assigned!=='Tandem');
+        const step={clientId:String(c.id),date:isoDate,client:c,cluster:cl,legKm:parseNum(item.legKm,0),startTime:item.startTime,endTime:item.endTime,assigned:item.assigned||'Philipp',driverWarn,evelinConflict,overlapWarn:false};
+        enriched.push(step);
+        totalKm+=step.legKm;
+        if(!laneBuckets[step.assigned])laneBuckets[step.assigned]=[];
+        laneBuckets[step.assigned].push(step);
+      });
+
+      lanes.forEach(l=>{
+        const arr=laneBuckets[l]||[];
+        arr.sort((a,b)=>toMin(a.startTime)-toMin(b.startTime));
+        for(let i=1;i<arr.length;i++){
+          if(toMin(arr[i].startTime)<toMin(arr[i-1].endTime)){
+            arr[i].overlapWarn=true;arr[i-1].overlapWarn=true;
+          }
+        }
+      });
+
+      lastComputedTourSteps=enriched.map(x=>({type:'client',date:x.date,startTime:x.startTime,endTime:x.endTime,client:x.client,cluster:x.cluster,legKm:x.legKm,assigned:x.assigned}));
+      currentOptimizedStops=enriched.map(x=>x.client.address).filter(Boolean);
+
+      const sumEl=document.getElementById('optimizedTourSummary');
+      if(!enriched.length){sumEl.style.display='none';document.getElementById('optimizedTourLanes').innerHTML='<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';return;}
+      sumEl.textContent=`⚡ ${enriched.length} Stopps (Philipp: ${laneBuckets.Philipp.length} · Zhaki: ${laneBuckets.Zhaki.length} · Tandem: ${laneBuckets.Tandem.length}) · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;
+      sumEl.style.display='block';
+
+      const titles={Philipp:'👨 Spur Philipp',Zhaki:'👩 Spur Zhaki',Tandem:'🤝 Spur Tandem'};
+      document.getElementById('optimizedTourLanes').innerHTML=lanes.map(l=>{
+        const items=laneBuckets[l]||[];
+        const cards=items.length?items.map((x,idx)=>{
+          const warn=(x.driverWarn||x.evelinConflict||x.overlapWarn);
+          const badges=[
+            `<span class="pill-tag">${escapeHtml(x.cluster)}</span>`,
+            x.overlapWarn?'<span class="pill-tag pill-warn">⏱ Überschneidung</span>':'',
+            x.evelinConflict?'<span class="pill-tag pill-warn">🎒 Evelin</span>':'',
+            x.driverWarn?'<span class="pill-tag pill-warn">🚗 Mitfahrt?</span>':''
+          ].filter(Boolean).join('');
+          return `<div class="lane-card ${warn?'warn':''}">
+            <div class="lane-card-top"><strong>${idx+1}. ${escapeHtml(x.client.name)}</strong><div style="display:flex;gap:4px;"><button type="button" class="btn-mini" onclick="moveStopInLane('${escapeHtml(x.clientId)}',-1)">↑</button><button type="button" class="btn-mini" onclick="moveStopInLane('${escapeHtml(x.clientId)}',1)">↓</button></div></div>
+            <div style="font-size:.76rem;color:var(--muted);margin-top:2px;">${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div>
+            <div class="lane-card-times">
+              <input type="time" value="${escapeHtml(x.startTime)}" onchange="updateStopField('${escapeHtml(x.clientId)}','startTime',this.value)" />
+              <span>–</span>
+              <input type="time" value="${escapeHtml(x.endTime)}" onchange="updateStopField('${escapeHtml(x.clientId)}','endTime',this.value)" />
+              <select onchange="updateStopField('${escapeHtml(x.clientId)}','assigned',this.value)">
+                <option value="Philipp" ${x.assigned==='Philipp'?'selected':''}>Philipp</option>
+                <option value="Zhaki" ${x.assigned==='Zhaki'?'selected':''}>Zhaki</option>
+                <option value="Tandem" ${x.assigned==='Tandem'?'selected':''}>Tandem</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">${badges}</div>
+          </div>`;
+        }).join(''):'<div style="font-size:.8rem;color:var(--muted);">Keine Stopps in dieser Spur.</div>';
+        return `<div class="lane-box"><div class="lane-title"><span>${titles[l]}</span><span class="pill-tag">${items.length}</span></div>${cards}</div>`;
+      }).join('');
+    }
+
     function openOptimizedGoogleMapsRoute(){if(!currentOptimizedStops.length)return;const o=cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen',d=currentOptimizedStops[currentOptimizedStops.length-1],wps=currentOptimizedStops.slice(0,-1);window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}${wps.length?'&waypoints='+encodeURIComponent(wps.join('|')):''}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
     async function applyOptimizedTourToCalendar(){
       const clientSteps=(lastComputedTourSteps||[]).filter(x=>x.type==='client');
@@ -804,7 +918,7 @@
 
     function openDeleteAuthModal(id){const c=clients.find(x=>String(x.id)===String(id));if(!c)return;pendingDeleteClientId=String(id);document.getElementById('deleteAuthTargetText').innerHTML=`Kunde <strong>${escapeHtml(c.name)}</strong> wird dauerhaft entfernt. Bitte mit Fingerabdruck/Face ID oder Passwort bestätigen.`;document.getElementById('deleteAuthPass').value='';document.getElementById('deleteAuthMsg').style.display='none';const hasBio=!!(localStorage.getItem(KEYS.bioCredId)&&window.PublicKeyCredential);document.getElementById('btnDeleteBio').style.display=hasBio?'block':'none';document.getElementById('deleteAuthModal').classList.add('open');}
     function closeDeleteAuthModal(){pendingDeleteClientId=null;document.getElementById('deleteAuthModal').classList.remove('open');}
-    async function executeClientDelete(){const id=pendingDeleteClientId;if(!id)return;const c=clients.find(x=>String(x.id)===String(id));if(!c){closeDeleteAuthModal();return;}clients=clients.filter(x=>String(x.id)!==String(id));saveJson(activeKey('clients'),clients);closeDeleteAuthModal();renderClients();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour();if(!demoMode){try{await postGas({action:'deleteClient',client:c});}catch(_){enqueueAction({action:'deleteClient',client:c});}}}
+    async function executeClientDelete(){const id=pendingDeleteClientId;if(!id)return;const c=clients.find(x=>String(x.id)===String(id));if(!c){closeDeleteAuthModal();return;}clients=clients.filter(x=>String(x.id)!==String(id));saveJson(activeKey('clients'),clients);closeDeleteAuthModal();renderClients();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour(false);if(!demoMode){try{await postGas({action:'deleteClient',client:c});}catch(_){enqueueAction({action:'deleteClient',client:c});}}}
     async function confirmDeleteWithBiometrics(){const ok=await verifyBiometricPrompt();if(!ok){showNotice('deleteAuthMsg','⚠️ Fingerabdruck / Face ID fehlgeschlagen.',true);return;}await executeClientDelete();}
     async function confirmDeleteWithPassword(){const storedHash=localStorage.getItem(KEYS.authHash);const entered=document.getElementById('deleteAuthPass').value||'';if(!storedHash){showNotice('deleteAuthMsg','⚠️ Zuerst ein App-Passwort im Login einrichten.',true);return;}if((await sha256Hex(entered))!==storedHash){showNotice('deleteAuthMsg','⚠️ Falsches Passwort – Löschen abgebrochen.',true);return;}await executeClientDelete();}
 
@@ -813,7 +927,7 @@
     function checkAndShowTourChanges(list){if(!Array.isArray(list)||!list.length)return;const acked=new Set(loadJson(KEYS.ackTour,[])),unseen=list.filter(c=>c.id&&!acked.has(String(c.id)));if(!unseen.length)return;pendingAckIds=unseen.map(c=>String(c.id));document.getElementById('tourChangeBody').innerHTML=unseen.map(c=>`<div style="border-bottom:1px solid var(--border);padding:8px 0;"><strong>${escapeHtml(c.changeType)}: ${escapeHtml(c.title)}</strong><div>${escapeHtml(c.details)}</div></div>`).join('');document.getElementById('tourChangeModal').classList.add('open');}
     function acknowledgeTourChanges(){const acked=new Set(loadJson(KEYS.ackTour,[]));pendingAckIds.forEach(id=>acked.add(id));saveJson(KEYS.ackTour,Array.from(acked).slice(-120));pendingAckIds=[];document.getElementById('tourChangeModal').classList.remove('open');}
 
-    async function connectAndSync(){cfg.gasUrl=document.getElementById('cfgGasUrl').value.trim();cfg.token=document.getElementById('cfgToken').value.trim()||'PHILINA-2027-Uelzen';cfg.homeAddr=document.getElementById('cfgHomeAddr').value.trim();cfg.kmPauschale=parseNum(document.getElementById('cfgKmRate').value,0.30);cfg.roundingStep=parseNum(document.getElementById('cfgRounding')?.value,1);cfg.schoolEndByDay={1:document.getElementById('schMon').value||'11:55',2:document.getElementById('schTue').value||'13:00',3:document.getElementById('schWed').value||'11:55',4:document.getElementById('schThu').value||'13:00',5:document.getElementById('schFri').value||'13:00'};if(!parseNum(cfg.entlastungsbetragQuartal,0))cfg.entlastungsbetragQuartal=393;saveJson(KEYS.cfg,cfg);if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');renderSyncGateUi();renderTourClientPicker();renderOptimizedTour();buildVeronikaMessage();return;}try{const res=await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);const d=await res.json();if(!d.ok)throw new Error(d.error);if(!demoMode){if(Array.isArray(d.clients)&&d.clients.length){clients=d.clients;saveJson(activeKey('clients'),clients);}if(Array.isArray(d.entries)){entries=d.entries;saveJson(activeKey('entries'),entries);}if(Array.isArray(d.trips)){trips=d.trips;saveJson(activeKey('trips'),trips);}}if(Array.isArray(d.calendarEvents)){calendarEvents=d.calendarEvents;renderCalendarEvents();}localStorage.setItem(LAST_SYNC_KEY,new Date().toISOString());renderClients();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();if(Array.isArray(d.tourChanges))checkAndShowTourChanges(d.tourChanges);setCloudUi(true,demoMode?'Demo / Cal OK':'Cloud OK');renderSyncGateUi();}catch(_){setCloudUi(false,'Offline');renderSyncGateUi();}}
+    async function connectAndSync(){cfg.gasUrl=document.getElementById('cfgGasUrl').value.trim();cfg.token=document.getElementById('cfgToken').value.trim()||'PHILINA-2027-Uelzen';cfg.homeAddr=document.getElementById('cfgHomeAddr').value.trim();cfg.kmPauschale=parseNum(document.getElementById('cfgKmRate').value,0.30);cfg.roundingStep=parseNum(document.getElementById('cfgRounding')?.value,1);cfg.schoolEndByDay={1:document.getElementById('schMon').value||'11:55',2:document.getElementById('schTue').value||'13:00',3:document.getElementById('schWed').value||'11:55',4:document.getElementById('schThu').value||'13:00',5:document.getElementById('schFri').value||'13:00'};if(!parseNum(cfg.entlastungsbetragQuartal,0))cfg.entlastungsbetragQuartal=393;saveJson(KEYS.cfg,cfg);if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');renderSyncGateUi();renderTourClientPicker();renderOptimizedTour(false);buildVeronikaMessage();return;}try{const res=await fetch(`${cfg.gasUrl}?token=${encodeURIComponent(cfg.token)}&action=pullAll`);const d=await res.json();if(!d.ok)throw new Error(d.error);if(!demoMode){if(Array.isArray(d.clients)&&d.clients.length){clients=d.clients;saveJson(activeKey('clients'),clients);}if(Array.isArray(d.entries)){entries=d.entries;saveJson(activeKey('entries'),entries);}if(Array.isArray(d.trips)){trips=d.trips;saveJson(activeKey('trips'),trips);}}if(Array.isArray(d.calendarEvents)){calendarEvents=d.calendarEvents;renderCalendarEvents();}localStorage.setItem(LAST_SYNC_KEY,new Date().toISOString());renderClients();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour(false);renderEvelinWeekSelectors();buildVeronikaMessage();if(Array.isArray(d.tourChanges))checkAndShowTourChanges(d.tourChanges);setCloudUi(true,demoMode?'Demo / Cal OK':'Cloud OK');renderSyncGateUi();}catch(_){setCloudUi(false,'Offline');renderSyncGateUi();}}
     async function mandatorySync(markDemoFresh=false){if(demoMode){if(markDemoFresh)localStorage.setItem(LAST_SYNC_KEY,new Date().toISOString());setCloudUi(true,'Demo / Cal OK');renderSyncGateUi();return;}if(!cfg.gasUrl||!navigator.onLine){setCloudUi(false,'Offline');renderSyncGateUi();return;}try{await Promise.race([(async()=>{await flushQueue(false);await connectAndSync();})(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))]);}catch(_){renderSyncGateUi();}}
 
     function persistWorkShift(){if(!workRunning){localStorage.removeItem(KEYS.activeWorkShift);renderWorkShiftUI();return;}saveJson(KEYS.activeWorkShift,{running:true,paused:workPaused,category:workCategory,startMs:workStartMs,pauseStartMs:workPauseStartMs,pausedTotalMs:workPausedTotalMs,id:workId});renderWorkShiftUI();}
@@ -872,7 +986,7 @@
 
     function openClientForm(editId){const wrap=document.getElementById('clientFormWrap');wrap.style.display='block';document.getElementById('addrCheckBanner').style.display='none';document.getElementById('addrSuggestList').style.display='none';if(editId){const c=clients.find(x=>String(x.id)===String(editId));if(!c)return;document.getElementById('clientFormTitle').textContent='Kunde bearbeiten';document.getElementById('editClientId').value=c.id;document.getElementById('newClientName').value=c.name||'';document.getElementById('newClientPG').value=String(c.careGrade??2);document.getElementById('newClientAddr').value=c.address||'';document.getElementById('newClientAddr').dataset.lat=String(c.lat??52.965);document.getElementById('newClientAddr').dataset.lng=String(c.lng??10.566);document.getElementById('newClientPhone').value=c.phone||'';document.getElementById('newClientEmail').value=c.email||'';document.getElementById('newClientGuardian').value=c.guardianName||'';document.getElementById('newClientGuardianEmail').value=c.guardianEmail||'';document.getElementById('newClientRelative').value=c.relativeContact||'';document.getElementById('newClientRelativeEmail').value=c.relativeEmail||'';document.getElementById('newClientInsurance').value=c.insuranceName||'';document.getElementById('newClientKeyNumber').value=c.keyNumber||'';document.getElementById('newClientKeyStatus').value=c.keyStatus||'Im Büro';document.getElementById('newClientRate').value=String(c.hourlyRate??35.50);document.getElementById('newClientCarryover2026').value=String(c.carryover2026Eur??0);document.getElementById('newClientExt45b').value=String(c.externalSpent45bEur??0);document.getElementById('newClientExtVp').value=String(c.externalSpentVpEur??0);}else{document.getElementById('clientFormTitle').textContent='Neuer Kunde';document.getElementById('editClientId').value='';['newClientName','newClientAddr','newClientPhone','newClientEmail','newClientGuardian','newClientGuardianEmail','newClientRelative','newClientRelativeEmail','newClientInsurance','newClientKeyNumber'].forEach(id=>document.getElementById(id).value='');document.getElementById('newClientAddr').dataset.lat='52.965';document.getElementById('newClientAddr').dataset.lng='10.566';document.getElementById('newClientPG').value='2';document.getElementById('newClientKeyStatus').value='Im Büro';document.getElementById('newClientRate').value='35.50';document.getElementById('newClientCarryover2026').value='0';document.getElementById('newClientExt45b').value='0';document.getElementById('newClientExtVp').value='0';}wrap.scrollIntoView({behavior:'smooth',block:'nearest'});}
     function closeClientForm(){document.getElementById('clientFormWrap').style.display='none';}
-    async function saveClientForm(){const name=document.getElementById('newClientName').value.trim();if(!name)return;const existingId=document.getElementById('editClientId').value,old=existingId?clients.find(x=>String(x.id)===String(existingId)):null;const addrEl=document.getElementById('newClientAddr');const client=Object.assign({},old||{},{id:existingId||('c_'+Date.now()),name,careGrade:parseNum(document.getElementById('newClientPG').value,2),address:addrEl.value.trim(),lat:parseNum(addrEl.dataset.lat,old?.lat??52.965),lng:parseNum(addrEl.dataset.lng,old?.lng??10.566),phone:document.getElementById('newClientPhone').value.trim(),email:document.getElementById('newClientEmail').value.trim(),guardianName:document.getElementById('newClientGuardian').value.trim(),guardianEmail:document.getElementById('newClientGuardianEmail').value.trim(),relativeContact:document.getElementById('newClientRelative').value.trim(),relativeEmail:document.getElementById('newClientRelativeEmail').value.trim(),insuranceName:document.getElementById('newClientInsurance').value.trim(),keyNumber:document.getElementById('newClientKeyNumber').value.trim(),keyStatus:document.getElementById('newClientKeyStatus').value.trim()||'Im Büro',hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50),carryover2026Eur:parseNum(document.getElementById('newClientCarryover2026').value,0),externalSpent45bEur:parseNum(document.getElementById('newClientExt45b').value,0),externalSpentVpEur:parseNum(document.getElementById('newClientExtVp').value,0)});if(existingId)clients=clients.map(x=>String(x.id)===String(existingId)?client:x);else clients.unshift(client);saveJson(activeKey('clients'),clients);renderClients();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour();closeClientForm();if(!demoMode){try{await postGas({action:'syncClient',client});}catch(_){enqueueAction({action:'syncClient',client});}}}
+    async function saveClientForm(){const name=document.getElementById('newClientName').value.trim();if(!name)return;const existingId=document.getElementById('editClientId').value,old=existingId?clients.find(x=>String(x.id)===String(existingId)):null;const addrEl=document.getElementById('newClientAddr');const client=Object.assign({},old||{},{id:existingId||('c_'+Date.now()),name,careGrade:parseNum(document.getElementById('newClientPG').value,2),address:addrEl.value.trim(),lat:parseNum(addrEl.dataset.lat,old?.lat??52.965),lng:parseNum(addrEl.dataset.lng,old?.lng??10.566),phone:document.getElementById('newClientPhone').value.trim(),email:document.getElementById('newClientEmail').value.trim(),guardianName:document.getElementById('newClientGuardian').value.trim(),guardianEmail:document.getElementById('newClientGuardianEmail').value.trim(),relativeContact:document.getElementById('newClientRelative').value.trim(),relativeEmail:document.getElementById('newClientRelativeEmail').value.trim(),insuranceName:document.getElementById('newClientInsurance').value.trim(),keyNumber:document.getElementById('newClientKeyNumber').value.trim(),keyStatus:document.getElementById('newClientKeyStatus').value.trim()||'Im Büro',hourlyRate:parseNum(document.getElementById('newClientRate').value,35.50),carryover2026Eur:parseNum(document.getElementById('newClientCarryover2026').value,0),externalSpent45bEur:parseNum(document.getElementById('newClientExt45b').value,0),externalSpentVpEur:parseNum(document.getElementById('newClientExtVp').value,0)});if(existingId)clients=clients.map(x=>String(x.id)===String(existingId)?client:x);else clients.unshift(client);saveJson(activeKey('clients'),clients);renderClients();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour(false);closeClientForm();if(!demoMode){try{await postGas({action:'syncClient',client});}catch(_){enqueueAction({action:'syncClient',client});}}}
     function renderClients(){
       ['entryClient','docClient','simClient'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;const prev=sel.value;sel.innerHTML='<option value="">– wählen –</option>';clients.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});if(prev&&clients.some(x=>x.name===prev))sel.value=prev;});
       refreshEntryCallButton();
@@ -917,7 +1031,7 @@
     function exportDocForExternalQes(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=document.getElementById('docDate').value||todayDate(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;max-width:720px;margin:24px auto;"><h2>PhiLina GbR – ${escapeHtml(t)}</h2><p><strong>Kunde:</strong> ${escapeHtml(c?c.name:'-')} · <strong>Datum:</strong> ${escapeHtml(fmtDateDE(dt))}</p><p><strong>Unterzeichner:</strong> ${escapeHtml(document.getElementById('docSignerName').value||'-')}</p><hr><pre style="white-space:pre-wrap;">${escapeHtml(document.getElementById('docBody').value)}</pre></body>`],{type:'text/html'}));a.download=`PhiLina_${t}_${dt}.html`;a.click();}
     function openKeyChecklist(){document.getElementById('keyChecklistBody').innerHTML=clients.filter(c=>c.keyNumber).map(c=>`<div class="key-check-row"><strong>🔑 Nr. ${escapeHtml(c.keyNumber)}</strong> · ${escapeHtml(c.name)}</div>`).join('');document.getElementById('keyModal').classList.add('open');}
     function closeKeyChecklist(){document.getElementById('keyModal').classList.remove('open');}
-    function switchTab(t){closeShiftDetail();document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active');if(t==='einsatz'){renderCalendarEvents();renderSyncGateUi();}if(t==='touren'){renderTourClientPicker();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();}if(t==='kasse'){renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();}if(t==='vertraege')requestAnimationFrame(()=>{docSigPad.resize();docGbrPhilipp.resize();});}
+    function switchTab(t){closeShiftDetail();document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active');if(t==='einsatz'){renderCalendarEvents();renderSyncGateUi();}if(t==='touren'){renderTourClientPicker();renderOptimizedTour(false);renderEvelinWeekSelectors();buildVeronikaMessage();}if(t==='kasse'){renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();}if(t==='vertraege')requestAnimationFrame(()=>{docSigPad.resize();docGbrPhilipp.resize();});}
 
     if (demoMode && !clients.length) resetDemoOnly();
     if (!selectedTourIds.size && clients.length) selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id)));
@@ -927,7 +1041,7 @@
     const endMap = cfg.schoolEndByDay || {};
     document.getElementById('schMon').value=endMap[1]||'11:55';document.getElementById('schTue').value=endMap[2]||'13:00';document.getElementById('schWed').value=endMap[3]||'11:55';document.getElementById('schThu').value=endMap[4]||'13:00';document.getElementById('schFri').value=endMap[5]||'13:00';
     ['mailTo','mailSubject','mailBody'].forEach(id=>document.getElementById(id).addEventListener('input',refreshMailtoHref));
-    renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour();renderEvelinWeekSelectors();buildVeronikaMessage();applyDocTemplate();renderSyncGateUi();restoreWorkShiftIfAny();reopenActiveShift();initLockScreen();
+    renderCalBadges();updateQueueBadge();renderClients();renderCalendarEvents();renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();renderTourClientPicker();renderOptimizedTour(false);renderEvelinWeekSelectors();buildVeronikaMessage();applyDocTemplate();renderSyncGateUi();restoreWorkShiftIfAny();reopenActiveShift();initLockScreen();
   </script>
 </body>
 </html>
