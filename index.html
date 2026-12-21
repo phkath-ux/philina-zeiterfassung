@@ -36,6 +36,8 @@
     .filter-row, .chip-row, .row-2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .filter-chip, .staff-chip { padding:8px 13px; border-radius:12px; border:1.5px solid #d4bedc; background:#fff; color:var(--primary); font-size:.84rem; font-weight:700; cursor:pointer; }
     .filter-chip.active, .staff-chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .preset-active { background:var(--primary) !important; color:#fff !important; border-color:var(--primary) !important; }
+    .factor-active { border-color:var(--primary) !important; background:#faf2fb !important; box-shadow:0 0 0 2px rgba(91,24,92,.14); }
     .lanes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; }
     .lane-box { border:1px solid var(--border); border-radius:12px; padding:10px; background:#fcfafd; }
     .lane-title { font-size:.82rem; font-weight:800; color:var(--primary); margin-bottom:6px; }
@@ -276,13 +278,15 @@
       <div class="card">
         <div class="card-header"><h2 class="card-title">🧮 Langfrist- &amp; Quartals-Rechner (Planung)</h2><span class="pill-tag">2027 PNOG</span></div>
         <div class="grid-2">
-          <div><label for="simClient">Kunde</label><select id="simClient" onchange="renderBudgetSimulator()"><option value="">– bitte wählen –</option></select></div>
-          <div><label for="simHorizon">Zeitraum / Rhythmus</label><select id="simHorizon" onchange="renderBudgetSimulator()"><option value="4">Monat (4 Wochen)</option><option value="13" selected>Quartal (13 Wochen)</option><option value="6">Quartal alle 2 Wo. (6 Einsätze)</option><option value="12">Quartal (12 Einsätze)</option></select></div>
-          <div><label for="simMinutes">Einsatzdauer (Min.)</label><input type="number" id="simMinutes" min="15" step="5" value="45" oninput="renderBudgetSimulator()" /></div>
+          <div><label for="simClient">Kunde</label><select id="simClient" class="factor-active" onchange="renderBudgetSimulator()"><option value="">– bitte wählen –</option></select></div>
+          <div><label for="simHorizon">Zeitraum / Rhythmus</label><select id="simHorizon" class="factor-active" onchange="onSimFactorChange()"><option value="4">Monat (4 Wochen)</option><option value="13" selected>Quartal (13 Wochen)</option><option value="6">Quartal alle 2 Wo. (6 Einsätze)</option><option value="12">Quartal (12 Einsätze)</option></select></div>
+          <div><label for="simMinutes">Einsatzdauer (Min.)</label><input type="number" id="simMinutes" min="15" step="5" value="45" oninput="onSimFactorChange()" /></div>
           <div><label for="simKm">Ø Strecke pro Einsatz (km)</label><input type="number" id="simKm" min="0" step="0.5" value="5" oninput="renderBudgetSimulator()" /></div>
-          <div><label for="simBucketMode">Topf-Nutzung</label><select id="simBucketMode" onchange="renderBudgetSimulator()"><option value="45b">Nur § 45b Quartal (393 €)</option><option value="split">Auto-Split (§ 45b → Alt 2026 → VP)</option><option value="vp">Nur Verhinderungspflege</option></select></div>
+          <div><label for="simBucketMode">Topf-Nutzung</label><select id="simBucketMode" class="factor-active" onchange="onSimFactorChange()"><option value="45b">Nur § 45b Quartal (393 €)</option><option value="split">Auto-Split (§ 45b → Alt 2026 → VP)</option><option value="vp">Nur Verhinderungspflege</option></select></div>
+          <div><label for="simWeekday">Fester Wochentag (Quartals-Zähler)</label><select id="simWeekday" onchange="renderBudgetSimulator()"><option value="-1">Faustwert (13 Wochen)</option><option value="1">Montag</option><option value="2">Dienstag</option><option value="3">Mittwoch</option><option value="4">Donnerstag</option><option value="5">Freitag</option><option value="6">Samstag</option></select></div>
+          <div><label for="simQuarter">Quartal (für Wochentag-Zähler)</label><select id="simQuarter" onchange="renderBudgetSimulator()"><option value="2026-Q4">2026 Q4 (Okt–Dez)</option><option value="2027-Q1" selected>2027 Q1 (Jan–Mär)</option><option value="2027-Q2">2027 Q2 (Apr–Jun)</option><option value="2027-Q3">2027 Q3 (Jul–Sep)</option><option value="2027-Q4">2027 Q4 (Okt–Dez)</option></select></div>
         </div>
-        <div id="simClientMeta" class="pill-tag" style="margin-top:10px;display:inline-block;">PG –</div>
+        <div id="simClientMeta" class="pill-tag" style="margin-top:10px;display:block;white-space:normal;line-height:1.4;">PG –</div>
         <div class="row-2" id="simPresetButtons"></div>
         <div id="simResultBox" class="ok-banner" style="margin-top:10px;">Wähle einen Kunden für die Live-Berechnung.</div>
       </div>
@@ -439,6 +443,19 @@
     function getQuarterKey(isoDate) { const s=String(isoDate||todayDate()); const m=Number(s.slice(5,7)||1); return `${s.slice(0,4)}-Q${Math.floor((m-1)/3)+1}`; }
     function getQuarterMonths(monthKey) { const [y,m]=String(monthKey||currentMonth()).split('-').map(Number); const q=Math.floor(((m||1)-1)/3); const start=q*3+1; return [0,1,2].map(i=>`${y}-${String(start+i).padStart(2,'0')}`); }
 
+    function countWeekdaysInQuarter(quarterKey, weekday) {
+      const m = String(quarterKey || '').match(/^(\d{4})-Q([1-4])$/);
+      if (!m) return 13;
+      const year = Number(m[1]), q = Number(m[2]), startMonth = (q - 1) * 3;
+      const start = new Date(year, startMonth, 1, 12, 0, 0);
+      const end = new Date(year, startMonth + 3, 0, 12, 0, 0);
+      let count = 0;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        if (d.getDay() === weekday) count++;
+      }
+      return count;
+    }
+
     const NDS_HOLIDAYS = new Set(['2026-01-01','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26','2027-01-01','2027-03-26','2027-03-29','2027-05-01','2027-05-06','2027-05-17','2027-10-03','2027-10-31','2027-12-25','2027-12-26']);
     const NDS_SCHOOL_VACATIONS = [['2026-10-12','2026-10-24'],['2026-12-23','2027-01-09'],['2027-02-01','2027-02-02'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-18'],['2027-07-08','2027-08-18'],['2027-10-16','2027-10-30']];
     function isNdsVacationOrHoliday(isoDate) { if (NDS_HOLIDAYS.has(isoDate)) return 'Feiertag (NDS)'; const d = new Date(isoDate + 'T12:00:00'); if (d.getDay()===0||d.getDay()===6) return 'Wochenende'; for (const [s,e] of NDS_SCHOOL_VACATIONS) if (isoDate>=s&&isoDate<=e) return 'Schulferien (NDS)'; return ''; }
@@ -454,7 +471,7 @@
     const DEMO_FLAG_KEY = 'philina_demo_mode_v1', WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1', TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1', CLIENT_STOPS_KEY = 'philina_client_saved_stops_v1', TOUR_ASSIGN_KEY = 'philina_tour_assignments_v1', LAST_SYNC_KEY = 'philina_last_sync_iso';
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {}), selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, [])), clientSavedStops = loadJson(CLIENT_STOPS_KEY, {}), tourStopAssignments = loadJson(TOUR_ASSIGN_KEY, {});
-    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [];
+    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '45_13_45b';
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
@@ -563,10 +580,15 @@
     }
 
     /* ============== LANGFRIST- & QUARTALS-RECHNER ============== */
-    function applySimPreset(mins, horizon, mode) {
+    function onSimFactorChange() {
+      activeSimPreset = '';
+      renderBudgetSimulator();
+    }
+    function applySimPreset(mins, horizon, mode, presetKey) {
       document.getElementById('simMinutes').value = String(mins);
       document.getElementById('simHorizon').value = String(horizon);
       document.getElementById('simBucketMode').value = mode;
+      activeSimPreset = presetKey || `${mins}_${horizon}_${mode}`;
       renderBudgetSimulator();
     }
     function renderBudgetSimulator() {
@@ -584,8 +606,14 @@
       const kmRate = parseNum(cfg.kmPauschale, 0.30);
       const mins = Math.max(15, parseNum(document.getElementById('simMinutes')?.value, 45));
       const km = Math.max(0, parseNum(document.getElementById('simKm')?.value, 5));
-      const visits = Math.max(1, parseNum(document.getElementById('simHorizon')?.value, 13));
+      const horizonVal = Math.max(1, parseNum(document.getElementById('simHorizon')?.value, 13));
       const mode = document.getElementById('simBucketMode')?.value || '45b';
+      const wd = parseNum(document.getElementById('simWeekday')?.value, -1);
+      const qKeySim = document.getElementById('simQuarter')?.value || '2027-Q1';
+      const exactWdCount = wd >= 0 ? countWeekdaysInQuarter(qKeySim, wd) : 0;
+      const visits = wd >= 0 ? Math.max(1, exactWdCount) : horizonVal;
+      const wdLabel = wd >= 0 ? `${['So','Mo','Di','Mi','Do','Fr','Sa'][wd]} im ${qKeySim} (${exactWdCount}×)` : `${visits} Einsätze`;
+
       const costPerVisit = Number((((mins / 60) * rate) + (km * kmRate)).toFixed(2));
       const cost45 = Number((((45 / 60) * rate) + (km * kmRate)).toFixed(2));
       const cost60 = Number((rate + (km * kmRate)).toFixed(2));
@@ -597,12 +625,13 @@
       if (presets) {
         const max45 = cost45 > 0 ? Math.floor(Math.max(0, b.q45bRem) / cost45) : 0;
         const max60Split = cost60 > 0 ? Math.floor((Math.max(0, b.q45bRem) + Math.max(0, b.carryRem) + Math.max(0, b.vpRem)) / cost60) : 0;
-        presets.innerHTML = `
-          <button type="button" class="btn-mini" onclick="applySimPreset(45,13,'45b')">45 Min./Wo. (13× · max. ${max45}×)</button>
-          <button type="button" class="btn-mini" onclick="applySimPreset(60,6,'45b')">60 Min. alle 2 Wo. (${fmtEur(cost60)}/Einsatz)</button>
-          <button type="button" class="btn-mini" onclick="applySimPreset(90,4,'45b')">90 Min./Monat (${fmtEur(cost90)}/Einsatz)</button>
-          <button type="button" class="btn-mini" onclick="applySimPreset(60,13,'split')">60 Min. Split (max. ${max60Split}×)</button>
-        `;
+        const pDefs = [
+          { key:'45_13_45b', mins:45, hor:13, mode:'45b', label:`45 Min./Wo. (13× · max. ${max45}×)` },
+          { key:'60_6_45b',  mins:60, hor:6,  mode:'45b', label:`60 Min. alle 2 Wo. (${fmtEur(cost60)}/Einsatz)` },
+          { key:'90_4_45b',  mins:90, hor:4,  mode:'45b', label:`90 Min./Monat (${fmtEur(cost90)}/Einsatz)` },
+          { key:'60_13_split',mins:60, hor:13, mode:'split', label:`60 Min. Split (max. ${max60Split}×)` }
+        ];
+        presets.innerHTML = pDefs.map(p => `<button type="button" class="btn-mini ${activeSimPreset===p.key?'preset-active':''}" onclick="applySimPreset(${p.mins},${p.hor},'${p.mode}','${p.key}')">${escapeHtml(p.label)}</button>`).join('');
       }
 
       const totalNeed = Number((costPerVisit * visits).toFixed(2));
@@ -617,11 +646,11 @@
 
       if (diff >= 0) {
         box.className = 'ok-banner';
-        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${visits} Einsätze = <strong>${fmtEur(totalNeed)}</strong><br>✅ Vollständig gedeckt · Rest: <strong>${fmtEur(diff)}</strong> (max. ${maxVisits} Einsätze möglich)${pg1Hint}${carryHint}`;
+        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>✅ Vollständig gedeckt · Rest: <strong>${fmtEur(diff)}</strong> (max. ${maxVisits} Einsätze möglich)${pg1Hint}${carryHint}`;
       } else {
         const missing = Math.max(0, visits - maxVisits);
         box.className = 'warn-banner';
-        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${visits} Einsätze = <strong>${fmtEur(totalNeed)}</strong><br>⚠️ Budget reicht für <strong>${maxVisits} von ${visits}</strong> Einsätzen (${missing} ungedeckt · Fehlbetrag: <strong>${fmtEur(Math.abs(diff))}</strong>).${pg1Hint}${carryHint}`;
+        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>⚠️ Budget reicht für <strong>${maxVisits} von ${visits}</strong> Einsätzen (${missing} ungedeckt · Fehlbetrag: <strong>${fmtEur(Math.abs(diff))}</strong>).${pg1Hint}${carryHint}`;
       }
     }
 
