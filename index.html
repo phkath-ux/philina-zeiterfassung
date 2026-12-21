@@ -27,6 +27,7 @@
     .pill-tag { background:var(--primary-soft); color:var(--primary); border-radius:999px; padding:4px 10px; font-size:.75rem; font-weight:700; }
     .pill-demo { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
     .pill-warn { background:var(--amber-soft); color:var(--amber-text); border:1px solid #f5cba7; }
+    .pill-ok { background:#e8f8ef; color:#145a32; border:1px solid #a9dfbf; }
     .cal-badge { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; width:26px; height:28px; border-radius:6px; border:1px solid #d4bedc; background:#fff; overflow:hidden; line-height:1; flex:0 0 auto; }
     .cal-badge-top { width:100%; background:var(--primary); color:#fff; font-size:.52rem; font-weight:800; padding:1.5px 0; text-align:center; text-transform:uppercase; }
     .cal-badge-day { font-size:.78rem; font-weight:900; color:var(--text); padding:2px 0; }
@@ -38,15 +39,16 @@
     .filter-chip.active, .staff-chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .preset-active { background:var(--primary) !important; color:#fff !important; border-color:var(--primary) !important; }
     .factor-active { border-color:var(--primary) !important; background:#faf2fb !important; box-shadow:0 0 0 2px rgba(91,24,92,.14); }
-    .lanes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:10px; align-items:start; }
+    .lanes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:12px; margin-top:10px; align-items:start; }
     .lane-box { border:1.5px solid var(--border); border-radius:14px; padding:10px; background:#fcfafd; }
-    .lane-title { font-size:.86rem; font-weight:800; color:var(--primary); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+    .lane-title { font-size:.86rem; font-weight:800; color:var(--primary); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
     .lane-card { border:1.5px solid var(--border); border-radius:12px; padding:9px; background:#fff; margin-top:8px; }
     .lane-card.warn { border-color:var(--amber); background:#fffaf2; }
+    .lane-card.dirty { border-color:var(--blue); background:#f5f9ff; }
     .lane-card-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
-    .lane-card-times { display:flex; gap:6px; align-items:center; margin-top:7px; flex-wrap:wrap; }
-    .lane-card-times input[type="time"] { width:auto; padding:4px 6px; font-size:.78rem; }
-    .lane-card-times select { width:auto; padding:4px 6px; font-size:.76rem; }
+    .lane-card-times { display:flex; gap:5px; align-items:center; margin-top:7px; flex-wrap:wrap; }
+    .lane-card-times input[type="time"] { width:auto; padding:4px 5px; font-size:.76rem; }
+    .lane-card-times select { width:auto; padding:4px 5px; font-size:.75rem; }
     .todo-item, .client-card, .key-check-row, .stop-chip, .week-row { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:10px; background:#fcfafd; }
     .client-actions-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); }
     .week-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; margin-top:8px; background:#fff; }
@@ -74,6 +76,8 @@
     .btn-danger { background:var(--rose-soft); color:var(--rose-text); border:1px solid var(--rose-border); padding:11px 14px; }
     .btn-outline { background:#fff; color:var(--primary); border:1.5px solid #d7c3de; padding:10px 14px; flex:1; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
     .btn-mini { background:#fff; color:var(--primary); border:1px solid #d7c3de; padding:5px 9px; font-size:.76rem; border-radius:9px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+    .btn-mini.ok { background:#e8f8ef; color:#145a32; border-color:#a9dfbf; }
+    .btn-mini.save { background:var(--primary); color:#fff; border-color:var(--primary); }
     .btn-mini.danger { background:var(--rose-soft); color:var(--rose-text); border-color:var(--rose-border); }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; }
     label { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
@@ -256,6 +260,7 @@
         </div>
         <div id="evelinStatusBanner" class="pickup-bar" style="display:none;"></div>
         <div id="optimizedTourSummary" class="ok-banner" style="display:none;"></div>
+        <div id="tourConflictSummary" class="warn-banner" style="display:none;"></div>
         <div id="optimizedTourLanes" class="lanes-grid"></div>
         <div class="row-2">
           <button type="button" class="btn-green" style="flex:1;" onclick="openOptimizedGoogleMapsRoute()">🗺️ Optimierte Tour in Google Maps öffnen</button>
@@ -476,7 +481,7 @@
     const DEMO_FLAG_KEY = 'philina_demo_mode_v1', WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1', TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1', CLIENT_STOPS_KEY = 'philina_client_saved_stops_v1', TOUR_ASSIGN_KEY = 'philina_tour_assignments_v1', TOUR_PLAN_KEY = 'philina_tour_plan_v2', LAST_SYNC_KEY = 'philina_last_sync_iso';
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {}), selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, [])), clientSavedStops = loadJson(CLIENT_STOPS_KEY, {}), tourStopAssignments = loadJson(TOUR_ASSIGN_KEY, {}), tourPlanStore = loadJson(TOUR_PLAN_KEY, {});
-    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '45_13_45b';
+    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '45_13_45b', draftStopEdits = {};
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
@@ -688,7 +693,7 @@
     async function previewMultiStopRoute(){const o=document.getElementById('stopOrigin').value.trim(),d=document.getElementById('stopDestination').value.trim(),rate=parseNum(cfg.kmPauschale,0.30),pts=[];const po=await geocodeSimple(o);if(po)pts.push(po);for(const s of currentStopsChain){if(s.lat&&s.lng)pts.push({lat:s.lat,lng:s.lng});else{const ps=await geocodeSimple(s.place);if(ps)pts.push(ps);}}const pd=await geocodeSimple(d);if(pd)pts.push(pd);let km=0;for(let i=1;i<pts.length;i++)km+=haversineKm(pts[i-1].lat,pts[i-1].lng,pts[i].lat,pts[i].lng)*1.25;km=Number(km.toFixed(2));const fee=Number((km*rate).toFixed(2));lastCalculatedRoute={distanceKm:km,travelFee:fee};showNotice('stopRoutePreview',`🗺️ Berechnet: ${km} km · Fahrtkosten: ${fmtEur(fee)} (${rate.toFixed(2).replace('.',',')} €/km)`,false);}
     async function saveMultiStopTrip(){await previewMultiStopRoute();const summary=currentStopsChain.map(s=>`[#${s.tag}] ${s.place}`).join(' → '),km=parseNum(lastCalculatedRoute?.distanceKm,0),fee=Number((km*parseNum(cfg.kmPauschale,0.30)).toFixed(2));document.getElementById('entryDistanceKm').value=km.toFixed(2);document.getElementById('entryTravelFee').value=fee.toFixed(2);document.getElementById('entryStopsBadge').dataset.summary=summary;showNotice('entryStopsBadge',summary?`🛒 ${summary} (${km} km · ${fmtEur(fee)})`:`📏 ${km} km · ${fmtEur(fee)}`,false);closeShoppingStopModal();}
 
-    /* ============== 3-SPUREN-TOURENPLANUNG (EDITIERBAR) ============== */
+    /* ============== 3-SPUREN-TOURENPLANUNG (MIT "SO OK / SPEICHERN") ============== */
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
     function onTourDateOrClusterChange(){renderCalBadges();renderTourClientPicker();renderOptimizedTour(true);}
@@ -696,7 +701,7 @@
     function toggleTourClient(id,checked){if(checked)selectedTourIds.add(String(id));else selectedTourIds.delete(String(id));saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderOptimizedTour(true);}
     function selectAllTourClients(all){const cluster=document.getElementById('tourCluster')?.value||'Alle',pool=clients.filter(c=>cluster==='Alle'||detectCluster(c)===cluster);pool.forEach(c=>{if(all)selectedTourIds.add(String(c.id));else selectedTourIds.delete(String(c.id));});saveJson(TOUR_PICKS_KEY,Array.from(selectedTourIds));renderTourClientPicker();renderOptimizedTour(true);}
     function getTourDayKey(){return (document.getElementById('tourDate')?.value||todayDate())+'_'+(document.getElementById('tourCluster')?.value||'Alle');}
-    function resetCustomTourOrder(){delete tourPlanStore[getTourDayKey()];saveJson(TOUR_PLAN_KEY,tourPlanStore);renderOptimizedTour(true);}
+    function resetCustomTourOrder(){draftStopEdits={};delete tourPlanStore[getTourDayKey()];saveJson(TOUR_PLAN_KEY,tourPlanStore);renderOptimizedTour(true);}
 
     function buildAutoDayPlan(isoDate, cluster, defaultDriver, slotMin){
       const pool=clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id)));
@@ -708,7 +713,7 @@
         const legKm=Number(haversineKm(curLat,curLon,next.lat||52.965,next.lng||10.566).toFixed(1));
         const sMin=cursorMin,eMin=sMin+slotMin;
         const assigned=tourStopAssignments[String(next.id)]||defaultDriver;
-        list.push({clientId:String(next.id),date:isoDate,startTime:fmtMin(sMin),endTime:fmtMin(eMin),assigned,cluster:cl,legKm});
+        list.push({clientId:String(next.id),date:isoDate,startTime:fmtMin(sMin),endTime:fmtMin(eMin),assigned,cluster:cl,legKm,confirmed:true});
         curLat=next.lat||52.965;curLon=next.lng||10.566;cursorMin=eMin+travelMin;
       }
       return list;
@@ -718,13 +723,14 @@
       const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',defaultDriver=document.getElementById('tourDriver')?.value||'Philipp',slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60));
       const key=getTourDayKey(),poolIds=new Set(clients.filter(c=>(cluster==='Alle'||detectCluster(c)===cluster)&&selectedTourIds.has(String(c.id))).map(c=>String(c.id)));
       if(forceRebuild||!Array.isArray(tourPlanStore[key])){
+        draftStopEdits={};
         tourPlanStore[key]=buildAutoDayPlan(isoDate,cluster,defaultDriver,slotMin);
       }else{
         let arr=tourPlanStore[key].filter(x=>poolIds.has(String(x.clientId)));
         const existing=new Set(arr.map(x=>String(x.clientId)));
         clients.filter(c=>poolIds.has(String(c.id))&&!existing.has(String(c.id))).forEach(c=>{
           const cl=detectCluster(c);
-          arr.push({clientId:String(c.id),date:isoDate,startTime:'09:00',endTime:fmtMin(540+slotMin),assigned:tourStopAssignments[String(c.id)]||defaultDriver,cluster:cl,legKm:Number(haversineKm(52.965,10.566,c.lat||52.965,c.lng||10.566).toFixed(1))});
+          arr.push({clientId:String(c.id),date:isoDate,startTime:'09:00',endTime:fmtMin(540+slotMin),assigned:tourStopAssignments[String(c.id)]||defaultDriver,cluster:cl,legKm:Number(haversineKm(52.965,10.566,c.lat||52.965,c.lng||10.566).toFixed(1)),confirmed:true});
         });
         tourPlanStore[key]=arr;
       }
@@ -732,11 +738,47 @@
       return tourPlanStore[key];
     }
 
-    function updateStopField(clientId, field, value){
+    function stageStopDraft(clientId, field, value){
       const arr=ensureDayPlan(false),item=arr.find(x=>String(x.clientId)===String(clientId));
       if(!item)return;
-      item[field]=value;
-      if(field==='assigned'){tourStopAssignments[String(clientId)]=value;saveJson(TOUR_ASSIGN_KEY,tourStopAssignments);}
+      const key=String(clientId);
+      const prev=draftStopEdits[key]||{startTime:item.startTime,endTime:item.endTime,assigned:item.assigned};
+      prev[field]=value;
+      draftStopEdits[key]=prev;
+      renderOptimizedTour(false);
+    }
+
+    function confirmStopEdit(clientId){
+      const arr=ensureDayPlan(false),item=arr.find(x=>String(x.clientId)===String(clientId));
+      if(!item)return;
+      const key=String(clientId),draft=draftStopEdits[key];
+      if(draft){
+        if(draft.startTime)item.startTime=draft.startTime;
+        if(draft.endTime)item.endTime=draft.endTime;
+        if(draft.assigned){item.assigned=draft.assigned;tourStopAssignments[key]=draft.assigned;saveJson(TOUR_ASSIGN_KEY,tourStopAssignments);}
+        delete draftStopEdits[key];
+      }
+      item.confirmed=true;
+      saveJson(TOUR_PLAN_KEY,tourPlanStore);
+      renderOptimizedTour(false);
+    }
+
+    function refillLaneTimes(lane){
+      const arr=ensureDayPlan(false);
+      const slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60));
+      const laneItems=arr.filter(x=>(draftStopEdits[String(x.clientId)]?.assigned||x.assigned)===lane);
+      if(!laneItems.length)return;
+      let cursor=toMin(draftStopEdits[String(laneItems[0].clientId)]?.startTime||laneItems[0].startTime||document.getElementById('tourStartTime')?.value||'08:30');
+      laneItems.forEach(item=>{
+        const key=String(item.clientId);
+        const needsCar=item.cluster!=='Uelzen';
+        const travelMin=needsCar?20:10;
+        item.startTime=fmtMin(cursor);
+        item.endTime=fmtMin(cursor+slotMin);
+        item.confirmed=true;
+        delete draftStopEdits[key];
+        cursor=cursor+slotMin+travelMin;
+      });
       saveJson(TOUR_PLAN_KEY,tourPlanStore);
       renderOptimizedTour(false);
     }
@@ -744,7 +786,8 @@
     function moveStopInLane(clientId, dir){
       const arr=ensureDayPlan(false),item=arr.find(x=>String(x.clientId)===String(clientId));
       if(!item)return;
-      const laneItems=arr.filter(x=>x.assigned===item.assigned);
+      const lane=draftStopEdits[String(clientId)]?.assigned||item.assigned;
+      const laneItems=arr.filter(x=>(draftStopEdits[String(x.clientId)]?.assigned||x.assigned)===lane);
       const pos=laneItems.findIndex(x=>String(x.clientId)===String(clientId));
       const targetPos=pos+dir;
       if(targetPos<0||targetPos>=laneItems.length)return;
@@ -752,6 +795,8 @@
       const tStart=item.startTime,tEnd=item.endTime;
       item.startTime=other.startTime;item.endTime=other.endTime;
       other.startTime=tStart;other.endTime=tEnd;
+      item.confirmed=true;other.confirmed=true;
+      delete draftStopEdits[String(clientId)];delete draftStopEdits[String(other.clientId)];
       const idxA=arr.indexOf(item),idxB=arr.indexOf(other);
       arr[idxA]=other;arr[idxB]=item;
       saveJson(TOUR_PLAN_KEY,tourPlanStore);
@@ -759,7 +804,7 @@
     }
 
     function renderOptimizedTour(forceRebuild=false){
-      const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',slotMin=Math.max(15,parseNum(document.getElementById('tourSlotMinutes')?.value,60)),pickupEnabled=!!document.getElementById('tourEvelinPickupToggle')?.checked,careMin=Math.max(30,parseNum(document.getElementById('tourPickupDuration')?.value,60)),sick=!!document.getElementById('evelinSickToggle')?.checked;
+      const isoDate=document.getElementById('tourDate').value||todayDate(),cluster=document.getElementById('tourCluster').value||'Alle',pickupEnabled=!!document.getElementById('tourEvelinPickupToggle')?.checked,careMin=Math.max(30,parseNum(document.getElementById('tourPickupDuration')?.value,60)),sick=!!document.getElementById('evelinSickToggle')?.checked;
       const d=new Date(isoDate+'T12:00:00'),isSchoolDay=d.getDay()>=1&&d.getDay()<=5&&!isNdsVacationOrHoliday(isoDate)&&!sick;
       const schoolEndStr=getScheduleEndForDate(isoDate),schoolEndMin=toMin(schoolEndStr),pickupStartMin=schoolEndMin,pickupEndMin=schoolEndMin+careMin;
       const status=document.getElementById('evelinStatusBanner');
@@ -774,7 +819,7 @@
       const rawPlan=ensureDayPlan(forceRebuild);
       const clientMap=new Map(clients.map(c=>[String(c.id),c]));
       const enriched=[];
-      let totalKm=0;
+      let totalKm=0, evelinConflicts=0, overlapConflicts=0, driverWarns=0, dirtyCount=0;
 
       const lanes=['Philipp','Zhaki','Tandem'];
       const laneBuckets={Philipp:[],Zhaki:[],Tandem:[]};
@@ -782,15 +827,24 @@
       rawPlan.forEach(item=>{
         const c=clientMap.get(String(item.clientId));
         if(!c)return;
+        const key=String(c.id);
+        const draft=draftStopEdits[key];
+        const isDirty=!!draft;
+        if(isDirty)dirtyCount++;
+        const startTime=draft?.startTime||item.startTime;
+        const endTime=draft?.endTime||item.endTime;
+        const assigned=draft?.assigned||item.assigned||'Philipp';
         const cl=detectCluster(c),needsCar=cl!=='Uelzen';
-        const sMin=toMin(item.startTime),eMin=toMin(item.endTime);
-        const driverWarn=(item.assigned==='Zhaki'&&needsCar);
-        const evelinConflict=(pickupEnabled&&isSchoolDay&&(sMin<pickupEndMin&&eMin>pickupStartMin)&&item.assigned!=='Tandem');
-        const step={clientId:String(c.id),date:isoDate,client:c,cluster:cl,legKm:parseNum(item.legKm,0),startTime:item.startTime,endTime:item.endTime,assigned:item.assigned||'Philipp',driverWarn,evelinConflict,overlapWarn:false};
+        const sMin=toMin(startTime),eMin=toMin(endTime);
+        const driverWarn=(assigned==='Zhaki'&&needsCar);
+        const evelinConflict=(pickupEnabled&&isSchoolDay&&(sMin<pickupEndMin&&eMin>pickupStartMin)&&assigned!=='Tandem');
+        if(driverWarn)driverWarns++;
+        if(evelinConflict)evelinConflicts++;
+        const step={clientId:key,date:isoDate,client:c,cluster:cl,legKm:parseNum(item.legKm,0),startTime,endTime,assigned,confirmed:item.confirmed!==false&&!isDirty,isDirty,driverWarn,evelinConflict,overlapWarn:false};
         enriched.push(step);
         totalKm+=step.legKm;
-        if(!laneBuckets[step.assigned])laneBuckets[step.assigned]=[];
-        laneBuckets[step.assigned].push(step);
+        if(!laneBuckets[assigned])laneBuckets[assigned]=[];
+        laneBuckets[assigned].push(step);
       });
 
       lanes.forEach(l=>{
@@ -801,15 +855,28 @@
             arr[i].overlapWarn=true;arr[i-1].overlapWarn=true;
           }
         }
+        overlapConflicts+=arr.filter(x=>x.overlapWarn).length;
       });
 
       lastComputedTourSteps=enriched.map(x=>({type:'client',date:x.date,startTime:x.startTime,endTime:x.endTime,client:x.client,cluster:x.cluster,legKm:x.legKm,assigned:x.assigned}));
       currentOptimizedStops=enriched.map(x=>x.client.address).filter(Boolean);
 
       const sumEl=document.getElementById('optimizedTourSummary');
-      if(!enriched.length){sumEl.style.display='none';document.getElementById('optimizedTourLanes').innerHTML='<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';return;}
-      sumEl.textContent=`⚡ ${enriched.length} Stopps (Philipp: ${laneBuckets.Philipp.length} · Zhaki: ${laneBuckets.Zhaki.length} · Tandem: ${laneBuckets.Tandem.length}) · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;
+      const confEl=document.getElementById('tourConflictSummary');
+      if(!enriched.length){sumEl.style.display='none';confEl.style.display='none';document.getElementById('optimizedTourLanes').innerHTML='<p style="color:var(--muted);">Keine Kunden für diesen Tag ausgewählt.</p>';return;}
+      const totalCount=laneBuckets.Philipp.length+laneBuckets.Zhaki.length+laneBuckets.Tandem.length;
+      sumEl.textContent=`⚡ ${totalCount} Stopps (Philipp: ${laneBuckets.Philipp.length} · Zhaki: ${laneBuckets.Zhaki.length} · Tandem: ${laneBuckets.Tandem.length}) · ~${totalKm.toFixed(1)} km · Pauschale: ${fmtEur(totalKm*parseNum(cfg.kmPauschale,0.30))}`;
       sumEl.style.display='block';
+
+      if(evelinConflicts||overlapConflicts||driverWarns||dirtyCount){
+        confEl.className=(evelinConflicts||overlapConflicts)?'warn-banner':'ok-banner';
+        confEl.innerHTML=`Konflikte &amp; Status: <strong>${evelinConflicts}× Evelin</strong> · <strong>${overlapConflicts}× Überschneidung</strong> · <strong>${driverWarns}× Mitfahrt/Führerschein</strong>${dirtyCount?` · <span class="pill-tag pill-warn">${dirtyCount}× unbestätigt (bitte ✓ OK)</span>`:''}`;
+        confEl.style.display='block';
+      }else{
+        confEl.className='ok-banner';
+        confEl.innerHTML='✅ Keine Konflikte – alle Zeiten bestätigt.';
+        confEl.style.display='block';
+      }
 
       const titles={Philipp:'👨 Spur Philipp',Zhaki:'👩 Spur Zhaki',Tandem:'🤝 Spur Tandem'};
       document.getElementById('optimizedTourLanes').innerHTML=lanes.map(l=>{
@@ -818,32 +885,37 @@
           const warn=(x.driverWarn||x.evelinConflict||x.overlapWarn);
           const badges=[
             `<span class="pill-tag">${escapeHtml(x.cluster)}</span>`,
+            x.isDirty?'<span class="pill-tag pill-warn">✎ Geändert</span>':(x.confirmed?'<span class="pill-tag pill-ok">✓ OK</span>':''),
             x.overlapWarn?'<span class="pill-tag pill-warn">⏱ Überschneidung</span>':'',
             x.evelinConflict?'<span class="pill-tag pill-warn">🎒 Evelin</span>':'',
             x.driverWarn?'<span class="pill-tag pill-warn">🚗 Mitfahrt?</span>':''
           ].filter(Boolean).join('');
-          return `<div class="lane-card ${warn?'warn':''}">
+          return `<div class="lane-card ${warn?'warn':''} ${x.isDirty?'dirty':''}">
             <div class="lane-card-top"><strong>${idx+1}. ${escapeHtml(x.client.name)}</strong><div style="display:flex;gap:4px;"><button type="button" class="btn-mini" onclick="moveStopInLane('${escapeHtml(x.clientId)}',-1)">↑</button><button type="button" class="btn-mini" onclick="moveStopInLane('${escapeHtml(x.clientId)}',1)">↓</button></div></div>
             <div style="font-size:.76rem;color:var(--muted);margin-top:2px;">${escapeHtml(x.client.address||'')} · ~${x.legKm} km</div>
             <div class="lane-card-times">
-              <input type="time" value="${escapeHtml(x.startTime)}" onchange="updateStopField('${escapeHtml(x.clientId)}','startTime',this.value)" />
+              <input type="time" value="${escapeHtml(x.startTime)}" onchange="stageStopDraft('${escapeHtml(x.clientId)}','startTime',this.value)" />
               <span>–</span>
-              <input type="time" value="${escapeHtml(x.endTime)}" onchange="updateStopField('${escapeHtml(x.clientId)}','endTime',this.value)" />
-              <select onchange="updateStopField('${escapeHtml(x.clientId)}','assigned',this.value)">
+              <input type="time" value="${escapeHtml(x.endTime)}" onchange="stageStopDraft('${escapeHtml(x.clientId)}','endTime',this.value)" />
+              <select onchange="stageStopDraft('${escapeHtml(x.clientId)}','assigned',this.value)">
                 <option value="Philipp" ${x.assigned==='Philipp'?'selected':''}>Philipp</option>
                 <option value="Zhaki" ${x.assigned==='Zhaki'?'selected':''}>Zhaki</option>
                 <option value="Tandem" ${x.assigned==='Tandem'?'selected':''}>Tandem</option>
               </select>
+              <button type="button" class="btn-mini ${x.isDirty?'save':'ok'}" onclick="confirmStopEdit('${escapeHtml(x.clientId)}')">${x.isDirty?'💾 Speichern':'✓ OK'}</button>
             </div>
             <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">${badges}</div>
           </div>`;
         }).join(''):'<div style="font-size:.8rem;color:var(--muted);">Keine Stopps in dieser Spur.</div>';
-        return `<div class="lane-box"><div class="lane-title"><span>${titles[l]}</span><span class="pill-tag">${items.length}</span></div>${cards}</div>`;
+        return `<div class="lane-box"><div class="lane-title"><span>${titles[l]}</span><div style="display:flex;gap:6px;align-items:center;">${items.length?`<button type="button" class="btn-mini" onclick="refillLaneTimes('${l}')">⏱ Spur auffüllen</button>`:''}<span class="pill-tag">${items.length}</span></div></div>${cards}</div>`;
       }).join('');
     }
 
     function openOptimizedGoogleMapsRoute(){if(!currentOptimizedStops.length)return;const o=cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen',d=currentOptimizedStops[currentOptimizedStops.length-1],wps=currentOptimizedStops.slice(0,-1);window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}${wps.length?'&waypoints='+encodeURIComponent(wps.join('|')):''}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
     async function applyOptimizedTourToCalendar(){
+      if(Object.keys(draftStopEdits).length){
+        Object.keys(draftStopEdits).forEach(id=>confirmStopEdit(id));
+      }
       const clientSteps=(lastComputedTourSteps||[]).filter(x=>x.type==='client');
       if(!clientSteps.length){showNotice('tourApplyMsg','⚠️ Keine Kunden-Stopps in der Tour zum Übernehmen.',true);return;}
       let addedLocal=0;
