@@ -314,17 +314,26 @@
 
     <section id="tab-kasse" class="tab-panel admin-only">
       <div class="card">
-        <div class="card-header"><h2 class="card-title">🧮 Langfrist- &amp; Quartals-Rechner (Planung)</h2><span class="pill-tag">2027 PNOG</span></div>
+        <div class="card-header">
+          <h2 class="card-title">🧮 Langfrist- &amp; Quartals-Rechner (60-Min.-Standard)</h2>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn-mini" onclick="toggleSimDetails()">⚙️ Details</button>
+            <span class="pill-tag">2027 PNOG</span>
+          </div>
+        </div>
         <div class="grid-2">
           <div><label for="simClient">Kunde</label><select id="simClient" class="factor-active" onchange="renderBudgetSimulator()"><option value="">– bitte wählen –</option></select></div>
-          <div><label for="simHorizon">Zeitraum / Rhythmus</label><select id="simHorizon" class="factor-active" onchange="onSimFactorChange()"><option value="4">Monat (4 Wochen)</option><option value="13" selected>Quartal (13 Wochen)</option><option value="6">Quartal alle 2 Wo. (6 Einsätze)</option><option value="12">Quartal (12 Einsätze)</option></select></div>
-          <div><label for="simMinutes">Einsatzdauer (Min.)</label><input type="number" id="simMinutes" min="15" step="5" value="45" oninput="onSimFactorChange()" /></div>
+          <div><label for="simMinutes">Einsatzdauer (Min.)</label><input type="number" id="simMinutes" min="15" step="5" value="60" oninput="onSimFactorChange()" /></div>
+          <div><label for="simTeamMode">Team-Modus</label><select id="simTeamMode" class="factor-active" onchange="onSimFactorChange()"><option value="single">Einzel (1× Zeit, 1× Fahrt)</option><option value="tandem">Tandem (2× Zeit, 1× Fahrt)</option></select></div>
+          <div><label for="simBucketMode">Topf-Nutzung</label><select id="simBucketMode" class="factor-active" onchange="onSimFactorChange()"><option value="split" selected>Auto-Split (§ 45b → Alt 2026 → VP)</option><option value="45b">Nur § 45b Quartal (393 €)</option><option value="vp">Nur Verhinderungspflege</option></select></div>
+        </div>
+        <div id="simDetailsWrap" class="grid-2" style="display:none;">
+          <div><label for="simHorizon">Zeitraum / Rhythmus</label><select id="simHorizon" onchange="onSimFactorChange()"><option value="4">Monat (4 Wochen)</option><option value="13" selected>Quartal (13 Wochen)</option><option value="6">Quartal alle 2 Wo. (6 Einsätze)</option><option value="12">Quartal (12 Einsätze)</option></select></div>
           <div><label for="simKm">Ø Strecke pro Einsatz (km)</label><input type="number" id="simKm" min="0" step="0.5" value="5" oninput="renderBudgetSimulator()" /></div>
-          <div><label for="simBucketMode">Topf-Nutzung</label><select id="simBucketMode" class="factor-active" onchange="onSimFactorChange()"><option value="45b">Nur § 45b Quartal (393 €)</option><option value="split">Auto-Split (§ 45b → Alt 2026 → VP)</option><option value="vp">Nur Verhinderungspflege</option></select></div>
           <div><label for="simWeekday">Fester Wochentag (Quartals-Zähler)</label><select id="simWeekday" onchange="renderBudgetSimulator()"><option value="-1">Faustwert (13 Wochen)</option><option value="1">Montag</option><option value="2">Dienstag</option><option value="3">Mittwoch</option><option value="4">Donnerstag</option><option value="5">Freitag</option><option value="6">Samstag</option></select></div>
           <div><label for="simQuarter">Quartal (für Wochentag-Zähler)</label><select id="simQuarter" onchange="renderBudgetSimulator()"><option value="2026-Q4">2026 Q4 (Okt–Dez)</option><option value="2027-Q1" selected>2027 Q1 (Jan–Mär)</option><option value="2027-Q2">2027 Q2 (Apr–Jun)</option><option value="2027-Q3">2027 Q3 (Jul–Sep)</option><option value="2027-Q4">2027 Q4 (Okt–Dez)</option></select></div>
         </div>
-        <div id="simClientMeta" class="pill-tag" style="margin-top:10px;display:block;white-space:normal;line-height:1.4;">PG –</div>
+        <div id="simClientMeta" class="pill-tag" style="margin-top:10px;display:block;white-space:normal;line-height:1.4;">Bitte einen Kunden wählen.</div>
         <div class="row-2" id="simPresetButtons"></div>
         <div id="simResultBox" class="ok-banner" style="margin-top:10px;">Wähle einen Kunden für die Live-Berechnung.</div>
       </div>
@@ -511,7 +520,7 @@
     let activeRole = localStorage.getItem(ACTIVE_ROLE_KEY) || 'philipp';
     let clusterDays = loadJson(CLUSTER_DAYS_KEY, { 1:'Uelzen', 2:'Ebstorf', 3:'Uelzen', 4:'Holdenstedt', 5:'Westerweyhe' });
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {}), selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, [])), clientSavedStops = loadJson(CLIENT_STOPS_KEY, {}), tourStopAssignments = loadJson(TOUR_ASSIGN_KEY, {}), tourPlanStore = loadJson(TOUR_PLAN_KEY, {});
-    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '45_13_45b', draftStopEdits = {};
+    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '60_13_split_single', draftStopEdits = {};
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
@@ -544,7 +553,7 @@
 
     function syncDemoUi() { const badge = document.getElementById('demoBadgeTop'); if (badge) badge.style.display = demoMode ? 'inline-flex' : 'none'; const c1 = document.getElementById('demoModeToggleClients'); if (c1) c1.checked = demoMode; const c2 = document.getElementById('demoModeToggleSync'); if (c2) c2.checked = demoMode; }
     function toggleDemoMode(enabled) { demoMode = !!enabled; localStorage.setItem(DEMO_FLAG_KEY, demoMode ? '1' : '0'); clients = loadJson(activeKey('clients'), []); entries = loadJson(activeKey('entries'), []); trips = loadJson(activeKey('trips'), []); if (demoMode && !clients.length) resetDemoOnly(); syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderBudgetSimulator(); renderTourClientPicker(); renderOptimizedTour(false); renderSyncGateUi(); }
-    function resetDemoOnly() { demoMode = true; localStorage.setItem(DEMO_FLAG_KEY, '1'); clients = DEMO_CLIENTS.slice(); const m = currentMonth(); entries = [{ id:'demo_e1', date:`${m}-05`, quarterKey:getQuarterKey(`${m}-05`), budgetBucket:'45b_Quartal', billingStatus:'Entwurf', startTime:'09:00', endTime:'10:00', durationMinutes:60, hoursDecimal:1, hourlyRate:35.50, distanceKm:4.2, travelFee:1.26, totalAmount:36.76, clientName:'Muster: Helene Richter', staff:'Philipp Kath', serviceType:'Alltagsbegleitung', stopsSummary:'[#Einkauf] Edeka Uelzen, Bahnhofstraße 1, 29525 Uelzen' }]; trips = []; selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id))); saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds)); saveJson('philina_demo_clients', clients); saveJson('philina_demo_entries', entries); saveJson('philina_demo_trips', trips); syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderBudgetSimulator(); renderTourClientPicker(); renderOptimizedTour(true); renderSyncGateUi(); }
+    function resetDemoOnly() { demoMode = true; localStorage.setItem(DEMO_FLAG_KEY, '1'); clients = DEMO_CLIENTS.slice(); const m = currentMonth(); entries = [{ id:'demo_e1', date:`${m}-05`, quarterKey:getQuarterKey(`${m}-05`), budgetBucket:'45b_Quartal', billingStatus:'Entwurf', startTime:'09:00', endTime:'10:00', durationMinutes:60, hoursDecimal:1, hourlyRate:35.50, tandemFactor:1, distanceKm:4.2, travelFee:1.26, totalAmount:36.76, clientName:'Muster: Helene Richter', staff:'Philipp Kath', serviceType:'Alltagsbegleitung', stopsSummary:'[#Einkauf] Edeka Uelzen, Bahnhofstraße 1, 29525 Uelzen' }]; trips = []; selectedTourIds = new Set(clients.slice(0, 4).map(c => String(c.id))); saveJson(TOUR_PICKS_KEY, Array.from(selectedTourIds)); saveJson('philina_demo_clients', clients); saveJson('philina_demo_entries', entries); saveJson('philina_demo_trips', trips); syncDemoUi(); renderClients(); renderBudgetPlanner(); renderGlobalHistory(); renderBudgetSimulator(); renderTourClientPicker(); renderOptimizedTour(true); renderSyncGateUi(); }
     function loadJson(k, fb) { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch (_) { return fb; } }
     function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
     function todayDate() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -675,12 +684,19 @@
       startWorkShift(cat);
     }
 
+    /* ============== LANGFRIST- & QUARTALS-RECHNER (60-MIN.-STANDARD + TANDEM) ============== */
+    function toggleSimDetails() {
+      const el = document.getElementById('simDetailsWrap');
+      if (!el) return;
+      el.style.display = el.style.display === 'none' ? 'grid' : 'none';
+    }
     function onSimFactorChange() { activeSimPreset = ''; renderBudgetSimulator(); }
-    function applySimPreset(mins, horizon, mode, presetKey) {
+    function applySimPreset(mins, horizon, mode, teamMode, presetKey) {
       document.getElementById('simMinutes').value = String(mins);
       document.getElementById('simHorizon').value = String(horizon);
       document.getElementById('simBucketMode').value = mode;
-      activeSimPreset = presetKey || `${mins}_${horizon}_${mode}`;
+      document.getElementById('simTeamMode').value = teamMode || 'single';
+      activeSimPreset = presetKey || `${mins}_${horizon}_${mode}_${teamMode}`;
       renderBudgetSimulator();
     }
     function renderBudgetSimulator() {
@@ -689,41 +705,50 @@
       const presets = document.getElementById('simPresetButtons');
       if (!box) return;
       const selName = document.getElementById('simClient')?.value || '';
-      const c = clients.find(x => x.name === selName) || clients[0];
-      if (!c) { box.className = 'warn-banner'; box.textContent = 'Keine Kunden vorhanden.'; return; }
+      const c = clients.find(x => x.name === selName) || null;
+      if (!c) {
+        if (meta) meta.textContent = 'Bitte einen Kunden wählen.';
+        if (presets) presets.innerHTML = '';
+        box.className = 'warn-banner';
+        box.textContent = 'Wähle oben einen Kunden aus, um Budget, 60-Min.-Blöcke und Tandem-Kosten live zu berechnen.';
+        return;
+      }
       const m = document.getElementById('budgetMonth')?.value || currentMonth();
       const b = calcClientBudget(c, m);
       const pg = parseNum(c.careGrade, 0);
       const rate = parseNum(c.hourlyRate, 35.50);
       const kmRate = parseNum(cfg.kmPauschale, 0.30);
-      const mins = Math.max(15, parseNum(document.getElementById('simMinutes')?.value, 45));
+      const mins = Math.max(15, parseNum(document.getElementById('simMinutes')?.value, 60));
       const km = Math.max(0, parseNum(document.getElementById('simKm')?.value, 5));
+      const teamMode = document.getElementById('simTeamMode')?.value || 'single';
+      const factor = teamMode === 'tandem' ? 2 : 1;
       const horizonVal = Math.max(1, parseNum(document.getElementById('simHorizon')?.value, 13));
-      const mode = document.getElementById('simBucketMode')?.value || '45b';
+      const mode = document.getElementById('simBucketMode')?.value || 'split';
       const wd = parseNum(document.getElementById('simWeekday')?.value, -1);
       const qKeySim = document.getElementById('simQuarter')?.value || '2027-Q1';
       const exactWdCount = wd >= 0 ? countWeekdaysInQuarter(qKeySim, wd) : 0;
       const visits = wd >= 0 ? Math.max(1, exactWdCount) : horizonVal;
       const wdLabel = wd >= 0 ? `${['So','Mo','Di','Mi','Do','Fr','Sa'][wd]} im ${qKeySim} (${exactWdCount}×)` : `${visits} Einsätze`;
 
-      const costPerVisit = Number((((mins / 60) * rate) + (km * kmRate)).toFixed(2));
-      const cost45 = Number((((45 / 60) * rate) + (km * kmRate)).toFixed(2));
-      const cost60 = Number((rate + (km * kmRate)).toFixed(2));
-      const cost90 = Number((((90 / 60) * rate) + (km * kmRate)).toFixed(2));
+      const costPerVisit = Number((((mins / 60) * rate * factor) + (km * kmRate)).toFixed(2));
+      const cost60Single = Number((rate + (km * kmRate)).toFixed(2));
+      const cost60Tandem = Number(((rate * 2) + (km * kmRate)).toFixed(2));
+      const cost45Single = Number((((45 / 60) * rate) + (km * kmRate)).toFixed(2));
 
       if (meta) {
         meta.textContent = `PG ${pg || 'Privat'} · ${rate.toFixed(2).replace('.',',')} €/Std. · § 45b Quartal: ${fmtEur(b.q45bCap)} · Alt 2026: ${fmtEur(b.carryCap)} · VP 2027: ${fmtEur(b.vpCap)}`;
       }
       if (presets) {
-        const max45 = cost45 > 0 ? Math.floor(Math.max(0, b.q45bRem) / cost45) : 0;
-        const max60Split = cost60 > 0 ? Math.floor((Math.max(0, b.q45bRem) + Math.max(0, b.carryRem) + Math.max(0, b.vpRem)) / cost60) : 0;
+        const availableSplit = Math.max(0, b.q45bRem) + Math.max(0, b.carryRem) + Math.max(0, b.vpRem);
+        const max60Single = cost60Single > 0 ? Math.floor(availableSplit / cost60Single) : 0;
+        const max60Tandem = cost60Tandem > 0 ? Math.floor(availableSplit / cost60Tandem) : 0;
+        const max45Single = cost45Single > 0 ? Math.floor(availableSplit / cost45Single) : 0;
         const pDefs = [
-          { key:'45_13_45b', mins:45, hor:13, mode:'45b', label:`45 Min./Wo. (13× · max. ${max45}×)` },
-          { key:'60_6_45b',  mins:60, hor:6,  mode:'45b', label:`60 Min. alle 2 Wo. (${fmtEur(cost60)}/Einsatz)` },
-          { key:'90_4_45b',  mins:90, hor:4,  mode:'45b', label:`90 Min./Monat (${fmtEur(cost90)}/Einsatz)` },
-          { key:'60_13_split',mins:60, hor:13, mode:'split', label:`60 Min. Split (max. ${max60Split}×)` }
+          { key:'60_13_split_single', mins:60, hor:13, mode:'split', team:'single', label:`60 Min. Einzel (max. ${max60Single}×)` },
+          { key:'60_13_split_tandem', mins:60, hor:13, mode:'split', team:'tandem', label:`60 Min. Tandem (max. ${max60Tandem}×)` },
+          { key:'45_13_split_single', mins:45, hor:13, mode:'split', team:'single', label:`45 Min. Spar-Takt (max. ${max45Single}×)` }
         ];
-        presets.innerHTML = pDefs.map(p => `<button type="button" class="btn-mini ${activeSimPreset===p.key?'preset-active':''}" onclick="applySimPreset(${p.mins},${p.hor},'${p.mode}','${p.key}')">${escapeHtml(p.label)}</button>`).join('');
+        presets.innerHTML = pDefs.map(p => `<button type="button" class="btn-mini ${activeSimPreset===p.key?'preset-active':''}" onclick="applySimPreset(${p.mins},${p.hor},'${p.mode}','${p.team}','${p.key}')">${escapeHtml(p.label)}</button>`).join('');
       }
 
       const totalNeed = Number((costPerVisit * visits).toFixed(2));
@@ -733,16 +758,17 @@
       else { available = Math.max(0, b.q45bRem) + Math.max(0, b.carryRem) + Math.max(0, b.vpRem); label = 'Auto-Split (§ 45b + Alt 2026 + VP)'; }
       const maxVisits = costPerVisit > 0 ? Math.floor(available / costPerVisit) : 0;
       const diff = Number((available - totalNeed).toFixed(2));
-      const pg1Hint = pg === 1 ? '<br>ℹ️ Hinweis PG 1: §-45b-Quartalsbudget gilt regulär ab PG 2 (Bestandsfälle/Einzelfall prüfen).' : '';
-      const carryHint = (m >= '2027-04' && b.carryRem > 0) ? '<br>⏳ Hinweis Altguthaben 2026: Frist 30.06.2027 im Blick behalten.' : '';
+      const pg1Hint = pg === 1 ? '<br>ℹ️ Hinweis PG 1: §-45b-Quartalsbudget gilt regulär ab PG 2.' : '';
+      const carryHint = (m >= '2027-04' && b.carryRem > 0) ? '<br>⏳ Hinweis Altguthaben 2026: Frist 30.06.2027.' : '';
+      const teamTxt = teamMode === 'tandem' ? 'Tandem (2× Zeit, 1× Fahrt)' : 'Einzel';
 
       if (diff >= 0) {
         box.className = 'ok-banner';
-        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>✅ Vollständig gedeckt · Rest: <strong>${fmtEur(diff)}</strong> (max. ${maxVisits} Einsätze möglich)${pg1Hint}${carryHint}`;
+        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${teamTxt} · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>✅ Gedeckt · Rest: <strong>${fmtEur(diff)}</strong> (max. ${maxVisits} Einsätze)${pg1Hint}${carryHint}`;
       } else {
         const missing = Math.max(0, visits - maxVisits);
         box.className = 'warn-banner';
-        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>⚠️ Budget reicht für <strong>${maxVisits} von ${visits}</strong> Einsätzen (${missing} ungedeckt · Fehlbetrag: <strong>${fmtEur(Math.abs(diff))}</strong>).${pg1Hint}${carryHint}`;
+        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${teamTxt} · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>⚠️ Reicht für <strong>${maxVisits} von ${visits}</strong> Einsätzen (${missing} offen · Fehlbetrag: <strong>${fmtEur(Math.abs(diff))}</strong>).${pg1Hint}${carryHint}`;
       }
     }
 
@@ -780,7 +806,6 @@
     async function previewMultiStopRoute(){const o=document.getElementById('stopOrigin').value.trim(),d=document.getElementById('stopDestination').value.trim(),rate=parseNum(cfg.kmPauschale,0.30),pts=[];const po=await geocodeSimple(o);if(po)pts.push(po);for(const s of currentStopsChain){if(s.lat&&s.lng)pts.push({lat:s.lat,lng:s.lng});else{const ps=await geocodeSimple(s.place);if(ps)pts.push(ps);}}const pd=await geocodeSimple(d);if(pd)pts.push(pd);let km=0;for(let i=1;i<pts.length;i++)km+=haversineKm(pts[i-1].lat,pts[i-1].lng,pts[i].lat,pts[i].lng)*1.25;km=Number(km.toFixed(2));const fee=Number((km*rate).toFixed(2));lastCalculatedRoute={distanceKm:km,travelFee:fee};showNotice('stopRoutePreview',`🗺️ Berechnet: ${km} km · Fahrtkosten: ${fmtEur(fee)} (${rate.toFixed(2).replace('.',',')} €/km)`,false);}
     async function saveMultiStopTrip(){await previewMultiStopRoute();const summary=currentStopsChain.map(s=>`[#${s.tag}] ${s.place}`).join(' → '),km=parseNum(lastCalculatedRoute?.distanceKm,0),fee=Number((km*parseNum(cfg.kmPauschale,0.30)).toFixed(2));document.getElementById('entryDistanceKm').value=km.toFixed(2);document.getElementById('entryTravelFee').value=fee.toFixed(2);document.getElementById('entryStopsBadge').dataset.summary=summary;showNotice('entryStopsBadge',summary?`🛒 ${summary} (${km} km · ${fmtEur(fee)})`:`📏 ${km} km · ${fmtEur(fee)}`,false);closeShoppingStopModal();}
 
-    /* ============== CLUSTER-TAGE & AUTO-VERTEILUNG (SHUTTLE & EVELIN) ============== */
     function detectCluster(c){if(c.cluster)return c.cluster;const a=String(c.address||'').toLowerCase();if(a.includes('ebstorf'))return'Ebstorf';if(a.includes('westerweyhe'))return'Westerweyhe';if(a.includes('holdenstedt'))return'Holdenstedt';return'Uelzen';}
     function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
     function onTourDateOrClusterChange(){renderCalBadges();renderTourClientPicker();renderOptimizedTour(true);}
@@ -1102,7 +1127,6 @@
     function getLastDestinationAddress(){return entries.find(e=>String(e.endAddress||'').trim())?.endAddress||cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen';}
     function openRouteFromEntry(){const o=document.getElementById('entryStartAddr').value.trim()||getLastDestinationAddress(),d=document.getElementById('entryEndAddr').value.trim()||clients.find(c=>c.name===document.getElementById('entryClient').value)?.address||'';if(d)window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
 
-    /* ============== ROLLEN-LOGIN (VOR PASSWORT & BIOMETRIE) ============== */
     async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(str||'')));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}
     function initLockScreen(){
       const h=localStorage.getItem(roleHashKey(activeRole)),bio=localStorage.getItem(roleBioKey(activeRole));
@@ -1222,9 +1246,10 @@
       if(rawMin<=0){showNotice('entryMsg','⚠️ Bitte eine Dauer > 0 Min. erfassen (Timer oder Von/Bis).',true);return;}
       const netMin=roundMinutesByCfg(rawMin);
       const rate=parseNum(document.getElementById('entryRate').value,35.50),distKm=parseNum(document.getElementById('entryDistanceKm').value,0),travelFee=parseNum(document.getElementById('entryTravelFee').value,distKm*parseNum(cfg.kmPauschale,0.30));
+      const tandemFactor=activeStaff.toLowerCase().includes('tandem')?2:1;
       const dateVal=document.getElementById('entryDate').value||todayDate(),budgetBucket=document.getElementById('entryBudgetBucket').value||'45b_Quartal',billingStatus=document.getElementById('entryBillingStatus').value||'Entwurf';
       const stopsSummary=currentStopsChain.map(s=>`[#${s.tag}] ${s.place}`).join(' → ')||document.getElementById('entryStopsBadge').dataset.summary||'';
-      const entry={id:currentEntryId||('e_'+Date.now()),date:dateVal,quarterKey:getQuarterKey(dateVal),budgetBucket,billingStatus,startTime:document.getElementById('entryStart').value,endTime:document.getElementById('entryEnd').value,durationMinutes:netMin,hoursDecimal:Number((netMin/60).toFixed(2)),startAddress:document.getElementById('entryStartAddr').value.trim(),endAddress:document.getElementById('entryEndAddr').value.trim(),stopsSummary,distanceKm:distKm,travelFee:Number(travelFee.toFixed(2)),totalAmount:Number(((netMin/60)*rate+travelFee).toFixed(2)),clientName,staff:activeStaff,serviceType:document.getElementById('entryService').value.trim(),signatureDataUrl:sigPad.getUrl(),gbrSignerMode,gbrSignaturePhilippDataUrl:gbrSignerMode!=='Zhaki'?gbrSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrSignerMode!=='Philipp'?gbrSigZhaki.getUrl():''};
+      const entry={id:currentEntryId||('e_'+Date.now()),date:dateVal,quarterKey:getQuarterKey(dateVal),budgetBucket,billingStatus,startTime:document.getElementById('entryStart').value,endTime:document.getElementById('entryEnd').value,durationMinutes:netMin,hoursDecimal:Number((netMin/60).toFixed(2)),tandemFactor,startAddress:document.getElementById('entryStartAddr').value.trim(),endAddress:document.getElementById('entryEndAddr').value.trim(),stopsSummary,distanceKm:distKm,travelFee:Number(travelFee.toFixed(2)),totalAmount:Number(((netMin/60)*rate*tandemFactor+travelFee).toFixed(2)),clientName,staff:activeStaff,serviceType:document.getElementById('entryService').value.trim(),signatureDataUrl:sigPad.getUrl(),gbrSignerMode,gbrSignaturePhilippDataUrl:gbrSignerMode!=='Zhaki'?gbrSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrSignerMode!=='Philipp'?gbrSigZhaki.getUrl():''};
       entries.unshift(entry);saveJson(activeKey('entries'),entries);
       if(currentEvent?.id){doneEventIds=Array.from(new Set([...doneEventIds,String(currentEvent.id)]));saveJson(KEYS.doneIds,doneEventIds);}
       sigPad.clear();gbrSigPhilipp.clear();gbrSigZhaki.clear();lockAllSignatures();
