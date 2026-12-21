@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#5b185c" />
   <link rel="manifest" href="manifest.json" />
-  <title>PhiLina Zeiterfassung</title>
+  <title>PhiLina Zeiterfassung (AZUA)</title>
   <style>
     :root { --primary:#5b185c; --primary-dark:#3f0e40; --primary-soft:#f5ebf6; --bg:#f8f5f9; --card:#fff; --text:#221624; --muted:#6c5d70; --border:#e6d8eb; --green:#229954; --rose-soft:#f8d7da; --rose-border:#e4b2b7; --rose-text:#7a2e35; --amber:#e67e22; --amber-soft:#fef5e7; --amber-text:#7e5109; --blue:#2563eb; }
     * { box-sizing:border-box; }
@@ -219,7 +219,7 @@
   </div>
 
   <header class="topbar">
-    <div class="topbar-left"><div class="brand-icon">💜</div><div><h1 class="brand-title">PhiLina Zeiterfassung</h1><p class="brand-sub">Philipp Kath &amp; Zhaklina Pavlovska-Mitreva GbR</p></div></div>
+    <div class="topbar-left"><div class="brand-icon">💜</div><div><h1 class="brand-title">PhiLina Zeiterfassung</h1><p class="brand-sub">Philipp Kath &amp; Zhaklina Pavlovska-Mitreva GbR · AZUA</p></div></div>
     <div class="topbar-right">
       <span id="activeRoleBadge" class="pill-tag">👨 Admin</span>
       <span id="demoBadgeTop" class="pill-tag pill-demo" style="display:none;">🧪 Demo</span>
@@ -315,17 +315,17 @@
     <section id="tab-kasse" class="tab-panel admin-only">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">🧮 Langfrist- &amp; Quartals-Rechner (60-Min.-Standard)</h2>
+          <h2 class="card-title">🧮 AZUA-Rechner (60-Min.-Standard)</h2>
           <div style="display:flex;gap:6px;align-items:center;">
             <button type="button" class="btn-mini" onclick="toggleSimDetails()">⚙️ Details</button>
-            <span class="pill-tag">2027 PNOG</span>
+            <span class="pill-tag">2027 AZUA</span>
           </div>
         </div>
         <div class="grid-2">
           <div><label for="simClient">Kunde</label><select id="simClient" class="factor-active" onchange="renderBudgetSimulator()"><option value="">– bitte wählen –</option></select></div>
           <div><label for="simMinutes">Einsatzdauer (Min.)</label><input type="number" id="simMinutes" min="15" step="5" value="60" oninput="onSimFactorChange()" /></div>
           <div><label for="simTeamMode">Team-Modus</label><select id="simTeamMode" class="factor-active" onchange="onSimFactorChange()"><option value="single">Einzel (1× Zeit, 1× Fahrt)</option><option value="tandem">Tandem (2× Zeit, 1× Fahrt)</option></select></div>
-          <div><label for="simBucketMode">Topf-Nutzung</label><select id="simBucketMode" class="factor-active" onchange="onSimFactorChange()"><option value="split" selected>Auto-Split (§ 45b → Alt 2026 → VP)</option><option value="45b">Nur § 45b Quartal (393 €)</option><option value="vp">Nur Verhinderungspflege</option></select></div>
+          <div><label for="simBucketMode">AZUA-Topf</label><select id="simBucketMode" class="factor-active" onchange="onSimFactorChange()"><option value="azua_split" selected>AZUA-Split (§ 45b + § 45a Umwandlung + Alt 2026)</option><option value="45b">Nur § 45b Quartal (393 €)</option><option value="45a">Nur § 45a Umwandlung (40 % Sachl./Mon.)</option><option value="vp">Verhinderungspflege (nur Erstattung prüfen)</option></select></div>
         </div>
         <div id="simDetailsWrap" class="grid-2" style="display:none;">
           <div><label for="simHorizon">Zeitraum / Rhythmus</label><select id="simHorizon" onchange="onSimFactorChange()"><option value="4">Monat (4 Wochen)</option><option value="13" selected>Quartal (13 Wochen)</option><option value="6">Quartal alle 2 Wo. (6 Einsätze)</option><option value="12">Quartal (12 Einsätze)</option></select></div>
@@ -339,8 +339,8 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h2 class="card-title">🏥 Pflegekasse 2027 &amp; Einsatzhistorie</h2><input type="month" id="budgetMonth" style="width:auto;" onchange="renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();" /></div>
-        <div style="font-size:.78rem;color:var(--muted);">PNOG-Logik: § 45b Quartalsbudget = <strong>393,00 €</strong> (PG 2–5) · Altguthaben 2026 nutzbar bis <strong>30.06.2027</strong> · Verhinderungspflege/Überbrückung separat.</div>
+        <div class="card-header"><h2 class="card-title">🏥 Pflegekasse 2027 (AZUA-Budgets)</h2><input type="month" id="budgetMonth" style="width:auto;" onchange="renderBudgetPlanner();renderGlobalHistory();renderBudgetSimulator();" /></div>
+        <div style="font-size:.78rem;color:var(--muted);">AZUA-Logik (Nds.): <strong>§ 45b</strong> = 393,00 €/Quartal (PG 2–5) · <strong>§ 45a Umwandlung</strong> = bis 40 % Sachleistung/Monat (PG 2: 318,40 € · PG 3: 598,80 € · PG 4: 743,60 € · PG 5: 919,60 €) · Altguthaben 2026 nutzbar bis <strong>30.06.2027</strong>.</div>
         <input type="search" id="budgetSearch" placeholder="🔍 Suchen …" oninput="renderBudgetPlanner()" style="margin-top:8px;" />
         <div id="kasseClientList"></div>
       </div>
@@ -380,7 +380,7 @@
             <div><label for="newClientRate">€/Std.</label><input type="number" id="newClientRate" step="0.50" value="35.50" /></div>
             <div><label for="newClientCarryover2026">Altguthaben 2026 (€, bis 30.06.27)</label><input type="number" id="newClientCarryover2026" step="0.01" value="0" /></div>
             <div><label for="newClientExt45b">Extern verbraucht § 45b Quartal (€)</label><input type="number" id="newClientExt45b" step="0.01" value="0" /></div>
-            <div><label for="newClientExtVp">Extern verbraucht Verhinderungspflege (€)</label><input type="number" id="newClientExtVp" step="0.01" value="0" /></div>
+            <div><label for="newClientExtVp">Extern verbraucht VP/Ersatz (€)</label><input type="number" id="newClientExtVp" step="0.01" value="0" /></div>
           </div>
           <div class="row-2"><button type="button" class="btn-green" onclick="guardClick(this, saveClientForm)">💾 Speichern</button><button type="button" class="btn-outline" onclick="closeClientForm()">Abbrechen</button></div>
         </div>
@@ -450,7 +450,7 @@
         <div class="chip-row" id="staffChips"><button type="button" class="staff-chip active" data-staff="Philipp Kath" onclick="selectStaff(this)">👨 Philipp</button><button type="button" class="staff-chip" data-staff="Zhaklina Pavlovska-Mitreva" onclick="selectStaff(this)">👩 Zhaki</button><button type="button" class="staff-chip" data-staff="Tandem (Philipp & Zhaklina)" onclick="selectStaff(this)">🤝 Tandem</button></div>
         <div class="grid-2">
           <div><label for="entryClient">Kunde (Pflicht)</label><select id="entryClient" onchange="refreshEntryCallButton()"><option value="">– wählen –</option></select></div>
-          <div><label for="entryBudgetBucket">Budget-Topf (2027)</label><select id="entryBudgetBucket"><option value="45b_Quartal">§ 45b Quartalsbudget (393 €)</option><option value="Altguthaben_2026">Altguthaben 2026 (bis 30.06.27)</option><option value="Verhinderungspflege">Verhinderungspflege / Ersatz</option><option value="Privat">Privat / Selbstzahler</option></select></div>
+          <div><label for="entryBudgetBucket">AZUA-Budget-Topf (2027)</label><select id="entryBudgetBucket"><option value="45b_Quartal">§ 45b Quartalsbudget (393 €)</option><option value="45a_Umwandlung">§ 45a Umwandlung (40 % Sachleistung)</option><option value="Altguthaben_2026">Altguthaben 2026 (bis 30.06.27)</option><option value="Verhinderungspflege">Verhinderungspflege (nur Erstattung prüfen)</option><option value="Privat">Privat / Selbstzahler</option></select></div>
           <div><label for="entryBillingStatus">Abrechnungsstatus</label><select id="entryBillingStatus"><option value="Entwurf">Entwurf</option><option value="Geprüft">Geprüft</option><option value="Abgerechnet">Abgerechnet</option></select></div>
           <div><label for="entryDate">Datum</label><input type="date" id="entryDate" onchange="recalcMinutesFromTimes()" /></div>
           <div><label for="entryStart">Von</label><input type="time" id="entryStart" onchange="recalcMinutesFromTimes()" /></div>
@@ -515,12 +515,13 @@
     ];
 
     const VP_BUDGETS_2027 = { 2:1100, 3:1650, 4:2375, 5:3000 };
+    const UMWANDLUNG_45A_MONTHLY = { 2:318.40, 3:598.80, 4:743.60, 5:919.60 };
     const DEMO_FLAG_KEY = 'philina_demo_mode_v1', WEEKLY_PICKS_KEY = 'philina_evelin_weekly_picks_v1', TOUR_PICKS_KEY = 'philina_tour_selected_clients_v1', CLIENT_STOPS_KEY = 'philina_client_saved_stops_v1', TOUR_ASSIGN_KEY = 'philina_tour_assignments_v1', TOUR_PLAN_KEY = 'philina_tour_plan_v2', LAST_SYNC_KEY = 'philina_last_sync_iso', CLUSTER_DAYS_KEY = 'philina_cluster_days_v1', ACTIVE_ROLE_KEY = 'philina_active_role_v1';
     let demoMode = localStorage.getItem(DEMO_FLAG_KEY) !== '0';
     let activeRole = localStorage.getItem(ACTIVE_ROLE_KEY) || 'philipp';
     let clusterDays = loadJson(CLUSTER_DAYS_KEY, { 1:'Uelzen', 2:'Ebstorf', 3:'Uelzen', 4:'Holdenstedt', 5:'Westerweyhe' });
     let weeklyPicks = loadJson(WEEKLY_PICKS_KEY, {}), selectedTourIds = new Set(loadJson(TOUR_PICKS_KEY, [])), clientSavedStops = loadJson(CLIENT_STOPS_KEY, {}), tourStopAssignments = loadJson(TOUR_ASSIGN_KEY, {}), tourPlanStore = loadJson(TOUR_PLAN_KEY, {});
-    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '60_13_split_single', draftStopEdits = {};
+    let lastComputedTourSteps = [], pendingDeleteClientId = null, addrLookupTimer = null, stopSearchTimer = null, activeMailClient = null, lastStopCandidates = [], activeSimPreset = '60_13_azua_single', draftStopEdits = {};
 
     function activeKey(base) { return demoMode ? ('philina_demo_' + base) : ('philina_v2_' + base); }
     const KEYS = { cfg:'philina_v2_cfg', doneIds:'philina_v2_done_events', activeShift:'philina_v2_active_shift', activeWorkShift:'philina_v2_active_work_shift', queue:'philina_v2_pending_queue', authHash:'philina_v2_auth_hash', bioCredId:'philina_v2_bio_cred_id', ackTour:'philina_v2_ack_tour_changes' };
@@ -598,13 +599,7 @@
     }
 
     function saveClusterDays() {
-      clusterDays = {
-        1: document.getElementById('cdMon').value,
-        2: document.getElementById('cdTue').value,
-        3: document.getElementById('cdWed').value,
-        4: document.getElementById('cdThu').value,
-        5: document.getElementById('cdFri').value
-      };
+      clusterDays = { 1:document.getElementById('cdMon').value, 2:document.getElementById('cdTue').value, 3:document.getElementById('cdWed').value, 4:document.getElementById('cdThu').value, 5:document.getElementById('cdFri').value };
       saveJson(CLUSTER_DAYS_KEY, clusterDays);
     }
 
@@ -654,10 +649,7 @@
       }
     }
 
-    function hasFreshSyncToday() {
-      const iso = localStorage.getItem(LAST_SYNC_KEY) || '';
-      return iso.startsWith(todayDate());
-    }
+    function hasFreshSyncToday() { return (localStorage.getItem(LAST_SYNC_KEY) || '').startsWith(todayDate()); }
     function renderSyncGateUi() {
       const box = document.getElementById('syncGateStatus');
       if (!box) return;
@@ -665,14 +657,10 @@
       const fresh = hasFreshSyncToday();
       const qLen = pendingQueue.length;
       if (fresh && qLen === 0) {
-        box.className = 'ok-banner';
-        box.style.marginTop = '0';
-        box.style.marginBottom = '10px';
+        box.className = 'ok-banner'; box.style.marginTop = '0'; box.style.marginBottom = '10px';
         box.innerHTML = `✅ Pflicht-Sync erledigt (${last.slice(11,16) || 'heute'}${demoMode ? ' · Demo' : ''}).`;
       } else {
-        box.className = 'warn-banner';
-        box.style.marginTop = '0';
-        box.style.marginBottom = '10px';
+        box.className = 'warn-banner'; box.style.marginTop = '0'; box.style.marginBottom = '10px';
         box.innerHTML = `⚠️ Pflicht-Sync vor Arbeitsbeginn ausstehend${qLen ? ` (${qLen} offen)` : ''}. <button type="button" class="btn-mini" style="margin-left:6px;" onclick="guardClick(this, () => mandatorySync(true))">🔄 Jetzt synchronisieren</button>`;
       }
     }
@@ -684,7 +672,7 @@
       startWorkShift(cat);
     }
 
-    /* ============== LANGFRIST- & QUARTALS-RECHNER (60-MIN.-STANDARD + TANDEM) ============== */
+    /* ============== AZUA-RECHNER (60-MIN.-STANDARD + § 45a UMWANDLUNG + TANDEM) ============== */
     function toggleSimDetails() {
       const el = document.getElementById('simDetailsWrap');
       if (!el) return;
@@ -710,7 +698,7 @@
         if (meta) meta.textContent = 'Bitte einen Kunden wählen.';
         if (presets) presets.innerHTML = '';
         box.className = 'warn-banner';
-        box.textContent = 'Wähle oben einen Kunden aus, um Budget, 60-Min.-Blöcke und Tandem-Kosten live zu berechnen.';
+        box.textContent = 'Wähle oben einen Kunden aus, um AZUA-Budgets (§ 45b + § 45a Umwandlung) und Tandem-Kosten zu berechnen.';
         return;
       }
       const m = document.getElementById('budgetMonth')?.value || currentMonth();
@@ -723,7 +711,7 @@
       const teamMode = document.getElementById('simTeamMode')?.value || 'single';
       const factor = teamMode === 'tandem' ? 2 : 1;
       const horizonVal = Math.max(1, parseNum(document.getElementById('simHorizon')?.value, 13));
-      const mode = document.getElementById('simBucketMode')?.value || 'split';
+      const mode = document.getElementById('simBucketMode')?.value || 'azua_split';
       const wd = parseNum(document.getElementById('simWeekday')?.value, -1);
       const qKeySim = document.getElementById('simQuarter')?.value || '2027-Q1';
       const exactWdCount = wd >= 0 ? countWeekdaysInQuarter(qKeySim, wd) : 0;
@@ -736,17 +724,17 @@
       const cost45Single = Number((((45 / 60) * rate) + (km * kmRate)).toFixed(2));
 
       if (meta) {
-        meta.textContent = `PG ${pg || 'Privat'} · ${rate.toFixed(2).replace('.',',')} €/Std. · § 45b Quartal: ${fmtEur(b.q45bCap)} · Alt 2026: ${fmtEur(b.carryCap)} · VP 2027: ${fmtEur(b.vpCap)}`;
+        meta.textContent = `PG ${pg || 'Privat'} · ${rate.toFixed(2).replace('.',',')} €/Std. · § 45b Quartal: ${fmtEur(b.q45bCap)} · § 45a/Mon.: ${fmtEur(b.u45aCap)} · Alt 2026: ${fmtEur(b.carryCap)}`;
       }
+      const availableAzuaQ = Math.max(0, b.q45bRem) + (Math.max(0, b.u45aCap) * 3 - b.spent45a) + Math.max(0, b.carryRem);
       if (presets) {
-        const availableSplit = Math.max(0, b.q45bRem) + Math.max(0, b.carryRem) + Math.max(0, b.vpRem);
-        const max60Single = cost60Single > 0 ? Math.floor(availableSplit / cost60Single) : 0;
-        const max60Tandem = cost60Tandem > 0 ? Math.floor(availableSplit / cost60Tandem) : 0;
-        const max45Single = cost45Single > 0 ? Math.floor(availableSplit / cost45Single) : 0;
+        const max60Single = cost60Single > 0 ? Math.floor(Math.max(0, availableAzuaQ) / cost60Single) : 0;
+        const max60Tandem = cost60Tandem > 0 ? Math.floor(Math.max(0, availableAzuaQ) / cost60Tandem) : 0;
+        const max45Single = cost45Single > 0 ? Math.floor(Math.max(0, availableAzuaQ) / cost45Single) : 0;
         const pDefs = [
-          { key:'60_13_split_single', mins:60, hor:13, mode:'split', team:'single', label:`60 Min. Einzel (max. ${max60Single}×)` },
-          { key:'60_13_split_tandem', mins:60, hor:13, mode:'split', team:'tandem', label:`60 Min. Tandem (max. ${max60Tandem}×)` },
-          { key:'45_13_split_single', mins:45, hor:13, mode:'split', team:'single', label:`45 Min. Spar-Takt (max. ${max45Single}×)` }
+          { key:'60_13_azua_single', mins:60, hor:13, mode:'azua_split', team:'single', label:`60 Min. Einzel (max. ${max60Single}×)` },
+          { key:'60_13_azua_tandem', mins:60, hor:13, mode:'azua_split', team:'tandem', label:`60 Min. Tandem (max. ${max60Tandem}×)` },
+          { key:'45_13_azua_single', mins:45, hor:13, mode:'azua_split', team:'single', label:`45 Min. Spar-Takt (max. ${max45Single}×)` }
         ];
         presets.innerHTML = pDefs.map(p => `<button type="button" class="btn-mini ${activeSimPreset===p.key?'preset-active':''}" onclick="applySimPreset(${p.mins},${p.hor},'${p.mode}','${p.team}','${p.key}')">${escapeHtml(p.label)}</button>`).join('');
       }
@@ -754,21 +742,22 @@
       const totalNeed = Number((costPerVisit * visits).toFixed(2));
       let available = 0, label = '';
       if (mode === '45b') { available = Math.max(0, b.q45bRem); label = '§ 45b Quartal (Rest)'; }
-      else if (mode === 'vp') { available = Math.max(0, b.vpRem); label = 'Verhinderungspflege (Rest)'; }
-      else { available = Math.max(0, b.q45bRem) + Math.max(0, b.carryRem) + Math.max(0, b.vpRem); label = 'Auto-Split (§ 45b + Alt 2026 + VP)'; }
+      else if (mode === '45a') { available = Math.max(0, b.u45aRem); label = '§ 45a Umwandlung (Rest Monat)'; }
+      else if (mode === 'vp') { available = Math.max(0, b.vpRem); label = 'Verhinderungspflege (nur Erstattung prüfen)'; }
+      else { available = Math.max(0, availableAzuaQ); label = 'AZUA-Split (§ 45b + § 45a + Alt 2026)'; }
       const maxVisits = costPerVisit > 0 ? Math.floor(available / costPerVisit) : 0;
       const diff = Number((available - totalNeed).toFixed(2));
-      const pg1Hint = pg === 1 ? '<br>ℹ️ Hinweis PG 1: §-45b-Quartalsbudget gilt regulär ab PG 2.' : '';
-      const carryHint = (m >= '2027-04' && b.carryRem > 0) ? '<br>⏳ Hinweis Altguthaben 2026: Frist 30.06.2027.' : '';
+      const pg1Hint = pg === 1 ? '<br>ℹ️ Hinweis PG 1: §-45b-Quartalsbudget gilt regulär ab PG 2; kein §-45a-Umwandlungsanspruch.' : '';
+      const vpHint = mode === 'vp' ? '<br>⚠️ Hinweis AZUA: Nur als Kostenerstattung / Ersatzbetreuung prüfen – keine direkte Pflege-Sachleistung.' : '';
       const teamTxt = teamMode === 'tandem' ? 'Tandem (2× Zeit, 1× Fahrt)' : 'Einzel';
 
       if (diff >= 0) {
         box.className = 'ok-banner';
-        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${teamTxt} · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>✅ Gedeckt · Rest: <strong>${fmtEur(diff)}</strong> (max. ${maxVisits} Einsätze)${pg1Hint}${carryHint}`;
+        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${teamTxt} · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>✅ Gedeckt · Rest: <strong>${fmtEur(diff)}</strong> (max. ${maxVisits} Einsätze)${pg1Hint}${vpHint}`;
       } else {
         const missing = Math.max(0, visits - maxVisits);
         box.className = 'warn-banner';
-        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${teamTxt} · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>⚠️ Reicht für <strong>${maxVisits} von ${visits}</strong> Einsätzen (${missing} offen · Fehlbetrag: <strong>${fmtEur(Math.abs(diff))}</strong>).${pg1Hint}${carryHint}`;
+        box.innerHTML = `<strong>${escapeHtml(c.name)} (PG ${pg})</strong> · ${teamTxt} · ${label}: <strong>${fmtEur(available)}</strong><br>1 Einsatz (${mins} Min. + ${km} km) = <strong>${fmtEur(costPerVisit)}</strong> · ${escapeHtml(wdLabel)} = <strong>${fmtEur(totalNeed)}</strong><br>⚠️ Reicht für <strong>${maxVisits} von ${visits}</strong> Einsätzen (${missing} offen · Fehlbetrag: <strong>${fmtEur(Math.abs(diff))}</strong>).${pg1Hint}${vpHint}`;
       }
     }
 
@@ -780,7 +769,7 @@
     function openEmailModal(clientId, defaultTemplate){const c=clients.find(x=>String(x.id)===String(clientId));if(!c)return;activeMailClient=c;const sel=document.getElementById('mailRecipientRole');const opts=[];if(c.email||(!c.guardianEmail&&!c.relativeEmail))opts.push({label:`Kunde (${c.name})`,email:c.email||''});if(c.guardianName||c.guardianEmail)opts.push({label:`Betreuer (${c.guardianName||'–'})`,email:c.guardianEmail||''});if(c.relativeContact||c.relativeEmail)opts.push({label:`Angehörige (${c.relativeContact||'–'})`,email:c.relativeEmail||''});if(!opts.length)opts.push({label:'Freier Empfänger',email:''});sel.innerHTML=opts.map((o,i)=>`<option value="${i}" data-email="${escapeHtml(o.email)}">${escapeHtml(o.label)}</option>`).join('');document.getElementById('mailMonth').value=document.getElementById('budgetMonth')?.value||currentMonth();document.getElementById('mailTemplate').value=defaultTemplate||'leistungsnachweis';document.getElementById('mailCopyMsg').style.display='none';onMailRecipientChange();applyMailTemplate();document.getElementById('emailModal').classList.add('open');}
     function closeEmailModal(){document.getElementById('emailModal').classList.remove('open');}
     function onMailRecipientChange(){const sel=document.getElementById('mailRecipientRole');const opt=sel.options[sel.selectedIndex];document.getElementById('mailTo').value=opt?.dataset?.email||'';refreshMailtoHref();}
-    function applyMailTemplate(){const c=activeMailClient;if(!c)return;const tpl=document.getElementById('mailTemplate').value||'leistungsnachweis';const monthKey=document.getElementById('mailMonth').value||currentMonth();const monthLabel=fmtMonthYearDE(monthKey);const roleLabel=document.getElementById('mailRecipientRole').selectedOptions[0]?.text||'';const greeting=roleLabel.includes('Betreuer')||roleLabel.includes('Angehörige')?'Sehr geehrte Damen und Herren,':`Hallo ${c.name},`;if(tpl==='leistungsnachweis'){document.getElementById('mailSubject').value=`PhiLina GbR – Leistungsnachweis ${monthLabel} (${c.name})`;document.getElementById('mailBody').value=`${greeting}\n\nhiermit übersende ich Ihnen den gewünschten Leistungsnachweis für ${monthLabel} (Kunde: ${c.name}).\n\nHinweis (PNOG 2027): Quartalsbudgets (§ 45b) und ggf. Restguthaben aus 2026 (bis 30.06.2027) werden separat ausgewiesen.\n\nViele Grüße\nPhilipp Kath & Zhaklina Pavlovska-Mitreva\nPhiLina GbR – Alltags- & Seniorenservice Uelzen`;}else if(tpl==='termine'){document.getElementById('mailSubject').value=`PhiLina GbR – Terminübersicht ${monthLabel} (${c.name})`;document.getElementById('mailBody').value=`${greeting}\n\nanbei erhalten Sie die geplante Terminübersicht für ${monthLabel} (${c.name}).\n\nViele Grüße\nPhiLina GbR`;}else if(tpl==='schluessel'){document.getElementById('mailSubject').value=`PhiLina GbR – Schlüsselübergabe (${c.name})`;document.getElementById('mailBody').value=`${greeting}\n\nhiermit bestätigen wir die Schlüsselübergabe (Schlüssel-Nr.: ${c.keyNumber||'–'}, Status: ${c.keyStatus||'Im Büro'}) für ${c.name}.\n\nViele Grüße\nPhiLina GbR`;}refreshMailtoHref();}
+    function applyMailTemplate(){const c=activeMailClient;if(!c)return;const tpl=document.getElementById('mailTemplate').value||'leistungsnachweis';const monthKey=document.getElementById('mailMonth').value||currentMonth();const monthLabel=fmtMonthYearDE(monthKey);const roleLabel=document.getElementById('mailRecipientRole').selectedOptions[0]?.text||'';const greeting=roleLabel.includes('Betreuer')||roleLabel.includes('Angehörige')?'Sehr geehrte Damen und Herren,':`Hallo ${c.name},`;if(tpl==='leistungsnachweis'){document.getElementById('mailSubject').value=`PhiLina GbR – Leistungsnachweis ${monthLabel} (${c.name})`;document.getElementById('mailBody').value=`${greeting}\n\nhiermit übersende ich Ihnen den gewünschten Leistungsnachweis für ${monthLabel} (Kunde: ${c.name}).\n\nHinweis (AZUA / PNOG 2027): § 45b Quartalsbudget, § 45a Umwandlungsanspruch und ggf. Restguthaben aus 2026 (bis 30.06.2027) werden separat ausgewiesen.\n\nViele Grüße\nPhilipp Kath & Zhaklina Pavlovska-Mitreva\nPhiLina GbR – Alltags- & Seniorenservice Uelzen`;}else if(tpl==='termine'){document.getElementById('mailSubject').value=`PhiLina GbR – Terminübersicht ${monthLabel} (${c.name})`;document.getElementById('mailBody').value=`${greeting}\n\nanbei erhalten Sie die geplante Terminübersicht für ${monthLabel} (${c.name}).\n\nViele Grüße\nPhiLina GbR`;}else if(tpl==='schluessel'){document.getElementById('mailSubject').value=`PhiLina GbR – Schlüsselübergabe (${c.name})`;document.getElementById('mailBody').value=`${greeting}\n\nhiermit bestätigen wir die Schlüsselübergabe (Schlüssel-Nr.: ${c.keyNumber||'–'}, Status: ${c.keyStatus||'Im Büro'}) für ${c.name}.\n\nViele Grüße\nPhiLina GbR`;}refreshMailtoHref();}
     function refreshMailtoHref(){const to=encodeURIComponent(document.getElementById('mailTo').value.trim());const subj=encodeURIComponent(document.getElementById('mailSubject').value.trim());const body=encodeURIComponent(document.getElementById('mailBody').value);document.getElementById('mailMailtoLink').href=`mailto:${to}?subject=${subj}&body=${body}`;}
     async function copyMailDraft(){const txt=`An: ${document.getElementById('mailTo').value}\nBetreff: ${document.getElementById('mailSubject').value}\n\n${document.getElementById('mailBody').value}`;try{await navigator.clipboard.writeText(txt);showNotice('mailCopyMsg','✅ E-Mail-Entwurf kopiert.',false);}catch(_){showNotice('mailCopyMsg','⚠️ Bitte manuell kopieren.',true);}}
     async function sendEmailDirectViaGas(){const to=document.getElementById('mailTo').value.trim();const subject=document.getElementById('mailSubject').value.trim();const body=document.getElementById('mailBody').value.trim();if(!to){showNotice('mailCopyMsg','⚠️ Bitte eine E-Mail-Adresse eingeben.',true);return;}if(demoMode){showNotice('mailCopyMsg',`🧪 Demo-Modus: E-Mail an ${to} geprüft, aber NICHT versendet.`,false);return;}if(!cfg.gasUrl||!navigator.onLine){showNotice('mailCopyMsg','⚠️ Offline – bitte „Mail-App“ nutzen.',true);return;}try{await postGas({action:'sendClientEmail',email:{to,subject,body}});showNotice('mailCopyMsg',`✅ E-Mail an ${to} versendet.`,false);}catch(e){showNotice('mailCopyMsg','⚠️ Versandfehler: '+e.message,true);}}
@@ -1100,9 +1089,9 @@
     function onDocClientChange(){rebuildDocSignerOptions(document.getElementById('docClient').value);applyDocTemplate();}
     function onDocSignerRoleChange(){const v=document.getElementById('docSignerRole').value,inp=document.getElementById('docSignerName');if(v==='__CUSTOM__'){inp.value='';inp.focus();}else inp.value=v;applyDocTemplate();}
     function setDocGbrMode(mode){document.getElementById('docGbrPhilippBox').style.display=mode!=='Zhaki'?'block':'none';document.getElementById('docGbrZhakiBox').style.display=mode!=='Philipp'?'block':'none';requestAnimationFrame(()=>{if(mode!=='Zhaki')docGbrPhilipp.resize();if(mode!=='Philipp')docGbrZhaki.resize();});}
-    function applyDocTemplate(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=fmtDateDE(document.getElementById('docDate').value||todayDate()),signer=document.getElementById('docSignerName').value.trim()||'[Unterzeichner]',cname=c?c.name:'[Kunde]',addr=c?.address||'[Anschrift]',pg=c?.careGrade??'-',kasse=c?.insuranceName||'[Pflegekasse]';if(t==='Datenschutz_DSGVO')document.getElementById('docBody').value=`DATENSCHUTZ-EINWILLIGUNG (DSGVO)\nPhiLina GbR (Philipp Kath & Zhaklina Pavlovska-Mitreva), Uelzen\nKunde: ${cname} (${addr})\nDatum: ${dt} · Unterzeichner: ${signer}\n\nIch willige ein, dass die PhiLina GbR meine für die Alltagsbegleitung und Abrechnung erforderlichen Daten verarbeitet.`;else if(t==='Schluesseluebergabe')document.getElementById('docBody').value=`SCHLÜSSELÜBERGABEPROTOKOLL\nKunde: ${cname} (${addr}) · Schlüssel-Nr.: ${c?.keyNumber||'-'}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nDie Übergabe/Rücknahme des Hausschlüssels wird hiermit quittiert.`;else document.getElementById('docBody').value=`BETREUUNGSVERTRAG (PNOG 2027 / Alltagsbegleitung)\nAuftragnehmer: PhiLina GbR, Uelzen\nKunde: ${cname} (${addr}) · PG ${pg} · Kasse: ${kasse}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nVereinbart wird die Alltags- und Haushaltsunterstützung zum vereinbarten Stundensatz zzgl. dokumentierter Fahrtkosten.`;}
+    function applyDocTemplate(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=fmtDateDE(document.getElementById('docDate').value||todayDate()),signer=document.getElementById('docSignerName').value.trim()||'[Unterzeichner]',cname=c?c.name:'[Kunde]',addr=c?.address||'[Anschrift]',pg=c?.careGrade??'-',kasse=c?.insuranceName||'[Pflegekasse]';if(t==='Datenschutz_DSGVO')document.getElementById('docBody').value=`DATENSCHUTZ-EINWILLIGUNG (DSGVO)\nPhiLina GbR (Philipp Kath & Zhaklina Pavlovska-Mitreva), Uelzen\nKunde: ${cname} (${addr})\nDatum: ${dt} · Unterzeichner: ${signer}\n\nIch willige ein, dass die PhiLina GbR meine für die Alltagsbegleitung und Abrechnung erforderlichen Daten verarbeitet.`;else if(t==='Schluesseluebergabe')document.getElementById('docBody').value=`SCHLÜSSELÜBERGABEPROTOKOLL\nKunde: ${cname} (${addr}) · Schlüssel-Nr.: ${c?.keyNumber||'-'}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nDie Übergabe/Rücknahme des Hausschlüssels wird hiermit quittiert.`;else document.getElementById('docBody').value=`BETREUUNGSVERTRAG (AZUA / PNOG 2027 – Alltagsbegleitung)\nAuftragnehmer: PhiLina GbR, Uelzen\nKunde: ${cname} (${addr}) · PG ${pg} · Kasse: ${kasse}\nDatum: ${dt} · Unterzeichner: ${signer}\n\nVereinbart wird die Alltags- und Haushaltsunterstützung (keine Grund-/Behandlungspflege) zum vereinbarten Stundensatz zzgl. dokumentierter Fahrtkosten.`;}
     async function saveClientDocument(){const clientName=document.getElementById('docClient').value;if(!clientName){showNotice('docMsg','⚠️ Bitte einen Kunden wählen.',true);return;}const signerName=document.getElementById('docSignerName').value.trim();if(!signerName){showNotice('docMsg','⚠️ Bitte den Namen des Unterzeichners angeben.',true);return;}const gbrMode=document.getElementById('docGbrMode').value,docType=document.getElementById('docType').value,date=document.getElementById('docDate').value||todayDate(),bodyText=document.getElementById('docBody').value;const doc={clientName,docType,signerRole:document.getElementById('docSignerRole').value,signerName,date,bodyText,gbrSignerMode:gbrMode,signatureDataUrl:docSigPad.getUrl(),gbrSignaturePhilippDataUrl:gbrMode!=='Zhaki'?docGbrPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:gbrMode!=='Philipp'?docGbrZhaki.getUrl():''};doc.documentHash=await sha256Hex(JSON.stringify({clientName,docType,date,signerName,gbrMode}));try{const res=await postGas({action:'saveClientDocument',doc});docSigPad.clear();docGbrPhilipp.clear();docGbrZhaki.clear();lockAllSignatures();showNotice('docMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){enqueueAction({action:'saveClientDocument',doc});showNotice('docMsg','⚠️ Offline in Warteschlange gelegt ('+e.message+')',true);}}
-    async function saveStatementPdfToDrive(){const c=clients[stmtClientIndex];if(!c)return;const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m);const signer=document.getElementById('stmtClientSignerName').value.trim()||c.name;const hash=await sha256Hex(JSON.stringify({clientName:c.name,monthKey:m,signer,gbrSignerMode:stmtGbrMode}));const statement={clientName:c.name,monthKey:m,gbrSignerMode:stmtGbrMode,clientSignerName:signer,statementHash:hash,travelTotal:fmtEur(b.travelTotal),spent:fmtEur(b.spent45b+b.spentVp+b.spentCarry),remaining:fmtEur(b.q45bRem+b.vpRem+b.carryRem),gbrSignaturePhilippDataUrl:stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',clientSignatureDataUrl:stmtSigClient.getUrl(),rows:b.list.map(e=>({date:fmtDateDE(e.date),bucket:e.budgetBucket||'45b_Quartal',service:(e.serviceType||'Einsatz')+(e.stopsSummary?' · '+e.stopsSummary:''),duration:(e.durationMinutes||0)+' Min.',travel:parseNum(e.distanceKm,0)>0?`${e.distanceKm} km (${fmtEur(e.travelFee)})`:'–',amount:fmtEur(e.totalAmount)}))};try{const res=await postGas({action:'saveStatementPdf',statement});showNotice('stmtMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){showNotice('stmtMsg','⚠️ '+e.message,true);}}
+    async function saveStatementPdfToDrive(){const c=clients[stmtClientIndex];if(!c)return;const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m);const signer=document.getElementById('stmtClientSignerName').value.trim()||c.name;const hash=await sha256Hex(JSON.stringify({clientName:c.name,monthKey:m,signer,gbrSignerMode:stmtGbrMode}));const statement={clientName:c.name,monthKey:m,gbrSignerMode:stmtGbrMode,clientSignerName:signer,statementHash:hash,travelTotal:fmtEur(b.travelTotal),spent:fmtEur(b.spent45b+b.spent45a+b.spentVp+b.spentCarry),remaining:fmtEur(b.q45bRem+b.u45aRem+b.carryRem),gbrSignaturePhilippDataUrl:stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',gbrSignatureZhakiDataUrl:stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',clientSignatureDataUrl:stmtSigClient.getUrl(),rows:b.list.map(e=>({date:fmtDateDE(e.date),bucket:e.budgetBucket||'45b_Quartal',service:(e.serviceType||'Einsatz')+(e.stopsSummary?' · '+e.stopsSummary:''),duration:(e.durationMinutes||0)+' Min.',travel:parseNum(e.distanceKm,0)>0?`${e.distanceKm} km (${fmtEur(e.travelFee)})`:'–',amount:fmtEur(e.totalAmount)}))};try{const res=await postGas({action:'saveStatementPdf',statement});showNotice('stmtMsg','✅ Im Drive archiviert: '+(res.fileName||'OK'),false);}catch(e){showNotice('stmtMsg','⚠️ '+e.message,true);}}
 
     function getEvelinEventsForDate(isoDate){return(calendarEvents||[]).filter(ev=>(ev.isBlocking||String(ev.calendarName||'').toLowerCase()==='evelin'||/\bevelin\b/i.test(String(ev.title||'')))&&(ev.isAllDay||String(ev.date||'')===String(isoDate||'')));}
     function isSchoolCovered(isoDate,s,e){if(document.getElementById('evelinSickToggle')?.checked||isNdsVacationOrHoliday(isoDate))return false;if(getEvelinEventsForDate(isoDate).some(ev=>/krank|zuhause|zu hause/i.test(String(ev.title||'')+' '+String(ev.description||''))))return false;return toMin(s)>=toMin(cfg.schoolStart||'07:30')&&toMin(e)<=toMin(getScheduleEndForDate(isoDate));}
@@ -1122,7 +1111,7 @@
     function setStmtGbrMode(mode){stmtGbrMode=mode||'Philipp';document.querySelectorAll('#stmtGbrModeChips .staff-chip').forEach(b=>b.classList.toggle('active',b.dataset.mode===stmtGbrMode));document.getElementById('stmtGbrPhilippBox').style.display=stmtGbrMode!=='Zhaki'?'block':'none';document.getElementById('stmtGbrZhakiBox').style.display=stmtGbrMode!=='Philipp'?'block':'none';}
     function openStatementSigModal(i){const c=clients[i];if(!c)return;stmtClientIndex=i;document.getElementById('stmtClientSignerName').value=c.guardianName||c.relativeContact||c.name||'';stmtSigPhilipp.clear();stmtSigZhaki.clear();stmtSigClient.clear();stmtSigPhilipp.lock();stmtSigZhaki.lock();stmtSigClient.lock();document.getElementById('stmtMsg').style.display='none';setStmtGbrMode('Philipp');document.getElementById('statementSigModal').classList.add('open');}
     function closeStatementSigModal(){stmtSigPhilipp.lock();stmtSigZhaki.lock();stmtSigClient.lock();document.getElementById('statementSigModal').classList.remove('open');}
-    function printStatementWithModalSigs(){const c=clients[stmtClientIndex];if(!c)return;const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m),pSig=stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',zSig=stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',cSig=stmtSigClient.getUrl();const rows=b.list.map(e=>`<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.budgetBucket||'45b_Quartal')}</td><td>${escapeHtml(e.billingStatus||'Entwurf')}</td><td>${escapeHtml(e.serviceType||'Einsatz')}${e.stopsSummary?'<br><small>'+escapeHtml(e.stopsSummary)+'</small>':''}</td><td>${e.durationMinutes||0} Min.</td><td>${parseNum(e.distanceKm,0)>0?escapeHtml(e.distanceKm)+' km ('+fmtEur(e.travelFee)+')':'–'}</td><td>${fmtEur(e.totalAmount)}</td></tr>`).join('')||'<tr><td colspan="7">Keine Einsätze.</td></tr>';document.getElementById('printSheet').innerHTML=`<h2>PhiLina – Leistungsnachweis</h2><div>${escapeHtml(c.name)} · ${m} · Quartal ${escapeHtml(b.qKey)}</div><div style="font-size:.82rem;margin-top:4px;">§ 45b Rest: <strong>${fmtEur(b.q45bRem)}</strong> · Altguthaben 2026 Rest (bis 30.06.27): <strong>${fmtEur(b.carryRem)}</strong> · Verhinderungspflege Rest: <strong>${fmtEur(b.vpRem)}</strong></div><table class="print-table"><thead><tr><th>Datum</th><th>Topf</th><th>Status</th><th>Leistung / Stopps</th><th>Dauer</th><th>Fahrtkosten</th><th>Gesamt</th></tr></thead><tbody>${rows}</tbody></table><div class="print-sig-grid"><div class="print-sig-line">${pSig?`<img class="print-sig-img" src="${pSig}"/>`:''}${zSig?`<img class="print-sig-img" src="${zSig}"/>`:''}<div>PhiLina GbR (App-Signatur, kein QES)</div></div><div class="print-sig-line">${cSig?`<img class="print-sig-img" src="${cSig}"/>`:''}<div>${escapeHtml(document.getElementById('stmtClientSignerName').value||'Kunde')}</div></div></div>`;closeStatementSigModal();document.body.classList.add('print-single-client');window.print();setTimeout(()=>document.body.classList.remove('print-single-client'),800);}
+    function printStatementWithModalSigs(){const c=clients[stmtClientIndex];if(!c)return;const m=document.getElementById('budgetMonth').value||currentMonth(),b=calcClientBudget(c,m),pSig=stmtGbrMode!=='Zhaki'?stmtSigPhilipp.getUrl():'',zSig=stmtGbrMode!=='Philipp'?stmtSigZhaki.getUrl():'',cSig=stmtSigClient.getUrl();const rows=b.list.map(e=>`<tr><td>${escapeHtml(fmtDateDE(e.date))}</td><td>${escapeHtml(e.budgetBucket||'45b_Quartal')}</td><td>${escapeHtml(e.billingStatus||'Entwurf')}</td><td>${escapeHtml(e.serviceType||'Einsatz')}${e.stopsSummary?'<br><small>'+escapeHtml(e.stopsSummary)+'</small>':''}</td><td>${e.durationMinutes||0} Min.</td><td>${parseNum(e.distanceKm,0)>0?escapeHtml(e.distanceKm)+' km ('+fmtEur(e.travelFee)+')':'–'}</td><td>${fmtEur(e.totalAmount)}</td></tr>`).join('')||'<tr><td colspan="7">Keine Einsätze.</td></tr>';document.getElementById('printSheet').innerHTML=`<h2>PhiLina – Leistungsnachweis (AZUA)</h2><div>${escapeHtml(c.name)} · ${m} · Quartal ${escapeHtml(b.qKey)}</div><div style="font-size:.82rem;margin-top:4px;">§ 45b Rest: <strong>${fmtEur(b.q45bRem)}</strong> · § 45a Monat Rest: <strong>${fmtEur(b.u45aRem)}</strong> · Altguthaben 2026 Rest (bis 30.06.27): <strong>${fmtEur(b.carryRem)}</strong></div><table class="print-table"><thead><tr><th>Datum</th><th>Topf</th><th>Status</th><th>Leistung / Stopps</th><th>Dauer</th><th>Fahrtkosten</th><th>Gesamt</th></tr></thead><tbody>${rows}</tbody></table><div class="print-sig-grid"><div class="print-sig-line">${pSig?`<img class="print-sig-img" src="${pSig}"/>`:''}${zSig?`<img class="print-sig-img" src="${zSig}"/>`:''}<div>PhiLina GbR (App-Signatur, kein QES)</div></div><div class="print-sig-line">${cSig?`<img class="print-sig-img" src="${cSig}"/>`:''}<div>${escapeHtml(document.getElementById('stmtClientSignerName').value||'Kunde')}</div></div></div>`;closeStatementSigModal();document.body.classList.add('print-single-client');window.print();setTimeout(()=>document.body.classList.remove('print-single-client'),800);}
     function updateTravelFeePreview(){document.getElementById('entryTravelFee').value=(parseNum(document.getElementById('entryDistanceKm').value,0)*parseNum(cfg.kmPauschale,0.30)).toFixed(2);}
     function getLastDestinationAddress(){return entries.find(e=>String(e.endAddress||'').trim())?.endAddress||cfg.homeAddr||'Wilhelm-Busch-Straße 23, 29525 Uelzen';}
     function openRouteFromEntry(){const o=document.getElementById('entryStartAddr').value.trim()||getLastDestinationAddress(),d=document.getElementById('entryEndAddr').value.trim()||clients.find(c=>c.name===document.getElementById('entryClient').value)?.address||'';if(d)window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=driving`,'_blank','noopener');}
@@ -1145,8 +1134,7 @@
       localStorage.setItem(ACTIVE_ROLE_KEY,activeRole);
       document.getElementById('setupPass1').value='';document.getElementById('setupPass2').value='';
       document.getElementById('lockOverlay').style.display='none';
-      applyRoleUi();
-      mandatorySync(true);
+      applyRoleUi(); mandatorySync(true);
     }
     async function unlockWithPassword(){
       const p=document.getElementById('loginPass').value;
@@ -1154,8 +1142,7 @@
       document.getElementById('loginPass').value='';
       localStorage.setItem(ACTIVE_ROLE_KEY,activeRole);
       document.getElementById('lockOverlay').style.display='none';
-      applyRoleUi();
-      mandatorySync(true);
+      applyRoleUi(); mandatorySync(true);
     }
     async function registerBiometrics(){
       if(!window.PublicKeyCredential)return;
@@ -1175,8 +1162,7 @@
       if(!ok){showNotice('lockMsg','⚠️ Biometrie abgebrochen.',true);return;}
       localStorage.setItem(ACTIVE_ROLE_KEY,activeRole);
       document.getElementById('lockOverlay').style.display='none';
-      applyRoleUi();
-      mandatorySync(true);
+      applyRoleUi(); mandatorySync(true);
     }
     function lockApp(){lockAllSignatures();initLockScreen();}
     async function changePasswordPrompt(){
@@ -1283,21 +1269,23 @@
     function calcClientBudget(c,m){
       const pg=parseNum(c.careGrade,0),qKey=getQuarterKey(m+'-01'),qMonths=new Set(getQuarterMonths(m));
       const q45bCap=pg>=2?(parseNum(cfg.entlastungsbetragQuartal,393)||393):0;
+      const u45aCap=UMWANDLUNG_45A_MONTHLY[pg]||0;
       const carryCap=parseNum(c.carryover2026Eur,0);
       const vpCap=VP_BUDGETS_2027[pg]||0;
       const list=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase()&&String(e.date||'').startsWith(m));
       const qEntries=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase()&&qMonths.has(String(e.date||'').slice(0,7)));
       const allEntries=entries.filter(e=>String(e.clientName||'').toLowerCase()===String(c.name||'').toLowerCase());
       const spent45b=qEntries.filter(e=>(e.budgetBucket||'45b_Quartal')==='45b_Quartal').reduce((s,e)=>s+parseNum(e.totalAmount,0),0)+parseNum(c.externalSpent45bEur,0);
+      const spent45a=list.filter(e=>e.budgetBucket==='45a_Umwandlung').reduce((s,e)=>s+parseNum(e.totalAmount,0),0);
       const spentCarry=allEntries.filter(e=>e.budgetBucket==='Altguthaben_2026').reduce((s,e)=>s+parseNum(e.totalAmount,0),0);
       const spentVp=allEntries.filter(e=>e.budgetBucket==='Verhinderungspflege').reduce((s,e)=>s+parseNum(e.totalAmount,0),0)+parseNum(c.externalSpentVpEur,0);
-      const q45bRem=q45bCap-spent45b,carryRem=carryCap-spentCarry,vpRem=vpCap-spentVp;
+      const q45bRem=q45bCap-spent45b,u45aRem=u45aCap-spent45a,carryRem=carryCap-spentCarry,vpRem=vpCap-spentVp;
       const travelTotal=list.reduce((s,e)=>s+parseNum(e.travelFee,0),0);
       const rawPct=q45bCap>0?(spent45b/q45bCap)*100:0,spentPct=Math.min(100,Math.max(0,rawPct));
-      return{qKey,q45bCap,spent45b,q45bRem,carryCap,spentCarry,carryRem,vpCap,spentVp,vpRem,travelTotal,rawPct,spentPct,remPct:Math.max(0,100-spentPct),list};
+      return{qKey,q45bCap,spent45b,q45bRem,u45aCap,spent45a,u45aRem,carryCap,spentCarry,carryRem,vpCap,spentVp,vpRem,travelTotal,rawPct,spentPct,remPct:Math.max(0,100-spentPct),list};
     }
     function toggleClientHistory(idx){const box=document.getElementById('hist_'+idx);if(box)box.classList.toggle('open');}
-    function renderBudgetPlanner(){const m=document.getElementById('budgetMonth').value||currentMonth(),q=(document.getElementById('budgetSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||String(c.name).toLowerCase().includes(q));document.getElementById('kasseClientList').innerHTML=list.map((c,i)=>{const b=calcClientBudget(c,m),isOver=b.q45bRem<0||b.carryRem<0||b.vpRem<0;const histHtml=b.list.length?b.list.map(e=>`<div class="history-item"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · <span class="pill-tag">${escapeHtml(e.budgetBucket||'45b_Quartal')}</span> · <span class="pill-tag">${escapeHtml(e.billingStatus||'Entwurf')}</span> · ${escapeHtml(e.startTime||'')}–${escapeHtml(e.endTime||'')} · ${escapeHtml(e.staff||'–')} · ${e.durationMinutes||0} Min. · ${parseNum(e.distanceKm,0)>0?escapeHtml(e.distanceKm)+' km ('+fmtEur(e.travelFee)+') · ':''}<strong>${fmtEur(e.totalAmount)}</strong>${e.serviceType?' · '+escapeHtml(e.serviceType):''}${e.stopsSummary?'<br><small style="color:var(--muted);">🛒 '+escapeHtml(e.stopsSummary)+'</small>':''}</div>`).join(''):'<div style="font-size:.8rem;color:var(--muted);margin-top:6px;">Keine Einsätze in diesem Monat.</div>';return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">PG ${c.careGrade||0}</span> <span class="pill-tag">${escapeHtml(b.qKey)}</span><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="toggleClientHistory(${i})">🕒 Verlauf (${b.list.length})</button><button type="button" class="btn-mini" onclick="openStatementSigModal(${i})">📄 Nachweis</button></div></div><div style="font-size:.82rem;">§ 45b Quartal: <strong>${fmtEur(b.spent45b)}</strong> / ${fmtEur(b.q45bCap)} (Rest: <strong>${fmtEur(b.q45bRem)}</strong>) · Alt 2026 Rest: <strong>${fmtEur(b.carryRem)}</strong> · VP Rest: <strong>${fmtEur(b.vpRem)}</strong></div><div class="budget-row"><div class="budget-bar ${isOver?'over':''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver?0:b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${b.rawPct.toFixed(1).replace('.',',')} %</span></div><div id="hist_${i}" class="history-box">${histHtml}</div></div>`;}).join('');}
+    function renderBudgetPlanner(){const m=document.getElementById('budgetMonth').value||currentMonth(),q=(document.getElementById('budgetSearch').value||'').toLowerCase(),list=clients.filter(c=>!q||String(c.name).toLowerCase().includes(q));document.getElementById('kasseClientList').innerHTML=list.map((c,i)=>{const b=calcClientBudget(c,m),isOver=b.q45bRem<0||b.u45aRem<0||b.carryRem<0;const histHtml=b.list.length?b.list.map(e=>`<div class="history-item"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> · <span class="pill-tag">${escapeHtml(e.budgetBucket||'45b_Quartal')}</span> · <span class="pill-tag">${escapeHtml(e.billingStatus||'Entwurf')}</span> · ${escapeHtml(e.startTime||'')}–${escapeHtml(e.endTime||'')} · ${escapeHtml(e.staff||'–')} · ${e.durationMinutes||0} Min. · ${parseNum(e.distanceKm,0)>0?escapeHtml(e.distanceKm)+' km ('+fmtEur(e.travelFee)+') · ':''}<strong>${fmtEur(e.totalAmount)}</strong>${e.serviceType?' · '+escapeHtml(e.serviceType):''}${e.stopsSummary?'<br><small style="color:var(--muted);">🛒 '+escapeHtml(e.stopsSummary)+'</small>':''}</div>`).join(''):'<div style="font-size:.8rem;color:var(--muted);margin-top:6px;">Keine Einsätze in diesem Monat.</div>';return `<div class="client-card"><div class="card-header"><strong>${escapeHtml(c.name)}</strong> <span class="pill-tag">PG ${c.careGrade||0}</span> <span class="pill-tag">${escapeHtml(b.qKey)}</span><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="toggleClientHistory(${i})">🕒 Verlauf (${b.list.length})</button><button type="button" class="btn-mini" onclick="openStatementSigModal(${i})">📄 Nachweis</button></div></div><div style="font-size:.82rem;">§ 45b Quartal: <strong>${fmtEur(b.spent45b)}</strong> / ${fmtEur(b.q45bCap)} (Rest: <strong>${fmtEur(b.q45bRem)}</strong>) · § 45a Monat: <strong>${fmtEur(b.u45aRem)}</strong> / ${fmtEur(b.u45aCap)} · Alt 2026: <strong>${fmtEur(b.carryRem)}</strong></div><div class="budget-row"><div class="budget-bar ${isOver?'over':''}"><div class="budget-spent" style="width:${b.spentPct.toFixed(1)}%;"></div><div class="budget-rem" style="width:${isOver?0:b.remPct.toFixed(1)}%;"></div></div><span class="budget-pct">${b.rawPct.toFixed(1).replace('.',',')} %</span></div><div id="hist_${i}" class="history-box">${histHtml}</div></div>`;}).join('');}
     function renderGlobalHistory(){const m=document.getElementById('budgetMonth').value||currentMonth(),list=entries.filter(e=>String(e.date||'').startsWith(m)),el=document.getElementById('globalHistoryList');if(!list.length){el.innerHTML='<p style="color:var(--muted);font-size:.84rem;">Keine Einsätze im gewählten Monat.</p>';return;}el.innerHTML=list.map(e=>`<div class="history-item"><strong>${escapeHtml(fmtDateDE(e.date))}</strong> (${escapeHtml(e.startTime||'')}–${escapeHtml(e.endTime||'')}) · <strong>${escapeHtml(e.clientName||'–')}</strong> · ${escapeHtml(e.budgetBucket||'45b_Quartal')} · ${escapeHtml(e.billingStatus||'Entwurf')} · ${e.durationMinutes||0} Min. · <strong>${fmtEur(e.totalAmount)}</strong>${e.stopsSummary?'<br><small style="color:var(--muted);">🛒 '+escapeHtml(e.stopsSummary)+'</small>':''}</div>`).join('');}
 
     function exportDocForExternalQes(){const c=clients.find(x=>x.name===document.getElementById('docClient').value),t=document.getElementById('docType').value,dt=document.getElementById('docDate').value||todayDate(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;max-width:720px;margin:24px auto;"><h2>PhiLina GbR – ${escapeHtml(t)}</h2><p><strong>Kunde:</strong> ${escapeHtml(c?c.name:'-')} · <strong>Datum:</strong> ${escapeHtml(fmtDateDE(dt))}</p><p><strong>Unterzeichner:</strong> ${escapeHtml(document.getElementById('docSignerName').value||'-')}</p><hr><pre style="white-space:pre-wrap;">${escapeHtml(document.getElementById('docBody').value)}</pre></body>`],{type:'text/html'}));a.download=`PhiLina_${t}_${dt}.html`;a.click();}
